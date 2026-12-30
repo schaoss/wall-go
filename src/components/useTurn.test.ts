@@ -26,6 +26,21 @@ afterEach(() => {
   vi.useRealTimers()
   useGame.setState(useGame.getInitialState(), true)
 })
+it('reports the actual automatic placement once, without treating it as a worker timeout', () => {
+  const timeout = vi.fn()
+  const notify = vi.fn()
+  const hook = renderHook(() => useTurn('easy', timeout, notify))
+  act(() => {
+    vi.advanceTimersByTime(TURN_MS)
+  })
+  expect(timeout).not.toHaveBeenCalled()
+  expect(notify).toHaveBeenCalledOnce()
+  const { side, action } = notify.mock.calls[0][0]
+  expect(side).toBe('R')
+  expect(action.type).toBe('place')
+  expect(useGame.getState().board[action.pos.y][action.pos.x].stone).toBe('R')
+  hook.unmount()
+})
 it('keeps the same deadline through movement and uses the moved stone at timeout', () => {
   useGame.setState(playing())
   const timeout = vi.fn()

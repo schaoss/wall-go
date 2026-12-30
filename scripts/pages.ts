@@ -5,21 +5,49 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createInstance } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
 import GameModeMenu from '../src/components/ui/GameModeMenu'
-import { directory, languages, localize, origin } from '../src/site'
+import RulesPage from '../src/components/RulesPage'
+import { Artwork } from '../src/components/Board/Artwork'
+import { boardStyles } from '../src/lib/boardStyles'
+import { showcase } from '../src/utils/showcase'
+import { ruleCopy } from '../src/ruleCopy'
+import { directory, languages, localize, origin, type Language } from '../src/site'
 
 // GitHub Pages and the Docker image serve the same files without a router.
 const template = readFileSync('dist/index.html', 'utf8')
-const urls = languages.map((lang) => origin + directory(lang))
-for (const lang of languages) {
-  const folder = 'dist/' + directory(lang)
-  const dom = new JSDOM(template)
-  const doc = dom.window.document
-  doc.querySelector('base')!.href = directory(lang) ? '../' : './'
-  localize(doc, lang)
-  const { menu, rule, seo } = lang.translation
+const startup = readFileSync('scripts/startup.js', 'utf8')
+const urls: string[] = []
+const append = (parent: HTMLElement, tag: string, text = '') => {
+  const node = parent.ownerDocument.createElement(tag)
+  node.textContent = text
+  parent.append(node)
+  return node
+}
+
+// The first visit uses the inline classic SVG. Only returning players with a
+// different saved theme need a matching preview before React takes over.
+const previews =
+  boardStyles
+    .filter((style) => style !== 'classic')
+    .map((style) => {
+      const file = 'assets/preview-' + style + '.svg'
+      writeFileSync(
+        'dist/' + file,
+        renderToStaticMarkup(createElement(Artwork, { style, board: showcase.board })),
+      )
+      return (
+        'html[data-loading][data-theme="' +
+        style +
+        '"] .demo-position{background:center/contain no-repeat url(./' +
+        file +
+        ')}'
+      )
+    })
+    .join('') +
+  'html[data-loading][data-theme]:not([data-theme="classic"]) .demo-position svg{visibility:hidden}'
+
+async function renderHome(doc: Document, lang: Language) {
+  const { menu, seo, rule } = lang.translation
   const root = doc.getElementById('root')!
-  // Pre-render the same menu so a slow script download doesn't swap out
-  // a text-only layout. All interactive state starts in the browser.
   const i18n = createInstance()
   await i18n.init({
     lng: lang.code,
@@ -36,21 +64,27 @@ for (const lang of languages) {
         setDark: idle,
         start: idle,
         learn: idle,
-        setShowRule: idle,
       }),
     ),
   )
-  const append = (parent: HTMLElement, tag: string, text = '') => {
-    const node = doc.createElement(tag)
-    node.textContent = text
-    parent.append(node)
-    return node
-  }
+  doc.documentElement.setAttribute('data-loading', '')
+  append(doc.head, 'style', previews)
+  const status = append(doc.body, 'div')
+  status.id = 'startup'
+  status.hidden = true
+  status.setAttribute('role', 'status')
+  append(status, 'span', seo.loading)
+  const retry = append(status, 'a', seo.failed + ' · ' + seo.retry)
+  retry.hidden = true
+  retry.setAttribute('href', './' + directory(lang))
+  append(doc.body, 'script', startup)
+
   const fallbackContent = append(root.querySelector('main')!, 'noscript')
+  // A global display:contents on noscript exposes raw HTML when JS is slow.
   append(
     fallbackContent,
     'style',
-    '.welcome header, .welcome .modes, .welcome .demo-bar {display:none} .start-grid {padding-top:2rem}',
+    '.start-grid noscript {display:contents} .welcome header, .welcome .modes, .welcome .demo-bar {display:none} .start-grid {padding-top:2rem}',
   )
   const main = append(fallbackContent, 'section')
   main.className = 'static-start'
@@ -59,26 +93,47 @@ for (const lang of languages) {
   const rules = append(main, 'details')
   append(rules, 'summary', menu.rule)
   append(rules, 'p', rule.content)
+  append(main, 'a', rule.title + ' →').setAttribute('href', './' + directory(lang) + 'rules/')
   const nav = append(main, 'nav')
-  for (const [index, language] of languages.entries()) {
+  for (const language of languages) {
     const a = doc.createElement('a')
     a.href = './' + directory(language)
     a.lang = language.code
     a.textContent = language.label
     nav.append(a)
-    const link = doc.createElement('link')
-    link.rel = 'alternate'
-    link.hreflang = language.code
-    link.href = urls[index]
-    doc.head.append(link)
   }
-  const fallback = doc.createElement('link')
-  fallback.rel = 'alternate'
-  fallback.hreflang = 'x-default'
-  fallback.href = origin
-  doc.head.append(fallback)
-  mkdirSync(folder, { recursive: true })
-  writeFileSync(folder + 'index.html', dom.serialize())
+}
+
+for (const lang of languages) {
+  for (const route of ['', 'rules/']) {
+    const folder = 'dist/' + directory(lang) + route
+    const dom = new JSDOM(template)
+    const doc = dom.window.document
+    const depth = Number(!!directory(lang)) + Number(!!route)
+    doc.querySelector('base')!.href = '../'.repeat(depth) || './'
+    localize(doc, lang, route ? ruleCopy[lang.code] : undefined)
+    if (route) {
+      doc.querySelector('script[type="module"]')!.remove()
+      doc.getElementById('root')!.innerHTML = renderToStaticMarkup(
+        createElement(RulesPage, { language: lang }),
+      )
+    } else await renderHome(doc, lang)
+    for (const language of languages) {
+      const link = doc.createElement('link')
+      link.rel = 'alternate'
+      link.hreflang = language.code
+      link.href = origin + directory(language) + route
+      doc.head.append(link)
+    }
+    const fallback = doc.createElement('link')
+    fallback.rel = 'alternate'
+    fallback.hreflang = 'x-default'
+    fallback.href = origin + route
+    doc.head.append(fallback)
+    urls.push(origin + directory(lang) + route)
+    mkdirSync(folder, { recursive: true })
+    writeFileSync(folder + 'index.html', dom.serialize())
+  }
 }
 writeFileSync(
   'dist/sitemap.xml',

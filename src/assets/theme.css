@@ -502,3 +502,48 @@ h3,
     transition: background-color 0.19s ease-out;
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-switching]
+    :is(
+      .welcome,
+      .match,
+      .tool,
+      .rules-link,
+      .game-button,
+      .directions button,
+      .finish,
+      .lesson-answers button,
+      .learn,
+      .language-list a,
+      .sides button,
+      .lesson-links button,
+      .player-score,
+      .lesson-progress span
+    ) {
+    transition: none;
+  }
+  :root[data-switching]::view-transition-old(root),
+  :root[data-switching]::view-transition-new(root),
+  :root[data-switching]::view-transition-group(root) {
+    animation-duration: 240ms;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.25, 1);
+  }
+  :root[data-switching]::view-transition {
+    pointer-events: none;
+  }
+}
+.timeout-note {
+  color: var(--accent);
+  font-weight: 650;
+  font-size: 14px;
+}
+.rulebook .timeout-note {
+  padding: 8px 16px;
+  text-align: center;
+}
+.confirm-dialog .timer {
+  text-align: center;
+  padding: 6px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}

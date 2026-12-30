@@ -37,6 +37,8 @@
     "clock": "The clock keeps running"
   },
   "game": {
+    "autoPlace": "{{color}} ran out of time. A stone was placed at {{square}}.",
+    "autoWall": "{{color}} ran out of time. A wall was built at {{square}} ({{direction}}).",
     "phase": {
       "placing": "Placement Phase",
       "playing": "Action Phase",
@@ -71,6 +73,9 @@
     "replay": "Replay AI"
   },
   "seo": {
+    "loading": "Loading game…",
+    "failed": "The game couldn’t load.",
+    "retry": "Retry",
     "title": "Wall Go | Play a territory game against AI or a friend",
     "description": "Play Wall Go free in your browser. Share a device with a friend or challenge four AI levels. Move your stones and build walls to claim the most territory on a 7×7 board.",
     "alt": "Wall Go board with red and blue stones and walls",

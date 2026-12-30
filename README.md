@@ -11,7 +11,9 @@ Move a stone, build a wall and claim territory on a 7×7 board. Play for free in
 - **Play vs AI** lets you choose a difficulty and play first as Red, second as Blue or a random color. Selecting a side starts the match.
 - **2 Players** starts a local game. Take turns on the same device. During setup, Blue places twice in a row.
 - **Guided tutorial** follows one game from setup to scoring. Use the edge and a blue wall to claim four squares, count the points, choose which stone can expand and close the last passage between the colors. Try another move to see what changes. You can go back or restart without a timer.
-- **Game Rules** explains placement, movement, timing and scoring. If you open it during a game, the clock keeps running and stays visible.
+- **[Game Rules](https://wallgo.garyc.fyi/rules/)** opens the illustrated guide with an example of scoring and tiebreaks. During a game, rules open in a dialog with the live turn clock.
+- **Touch controls** let you tap a destination to move or a line to build. Tap your selected stone again before moving to deselect it and see the AI replay. After moving, finish with the same stone.
+- **Back** closes an open dialog or asks before leaving a live match. The clock continues in the exit dialog. If time runs out, the game reports the automatic placement or wall.
 - **Board style** previews Classic, The Chamber, Ink on Paper and Night Play. The grid icon changes the board and the site's typography, background, buttons and dialogs together. The browser remembers this choice independently of light or dark mode. Your turn and clock stay intact.
 - **Go to the endgame** plays five legal turns from the current lesson. You can skip playback, go back to watch again or use reduced motion to jump straight to the final puzzle.
 - The home screen shows **AI vs AI**. Both sides play on Easy, starting from a ten-turn example. After scoring, the next game starts with the opening placements. Use the pause and play button to control the demo. With reduced motion enabled it starts paused.
@@ -20,9 +22,9 @@ Move a stone, build a wall and claim territory on a 7×7 board. Play for free in
 
 [打開繁體中文版](https://wallgo.garyc.fyi/zh-Hant/)，選「雙人對戰」共用一台裝置，或選「挑戰 AI」後挑選難度和先後手。開局依紅、藍、藍、紅的順序各補一子。接著每回合選一顆己方棋子，原地不動或移動一至兩步，再築一道牆。移動和築牆共用 90 秒。當紅藍雙方完全隔開時，領地多的一方獲勝。同分先比最大單塊領地，仍相同則和局。
 
-第一次玩可以選「互動教學」。先借用棋盤邊界和藍方的牆，從外側替角落的紅子圈出四格，再試著算分、選一顆能往中央走的棋子，最後親手築牆結束對局。選錯可以查看這一步的結果，再回到原來的局面重試。
+第一次玩可以先看[圖解規則與計分範例](https://wallgo.garyc.fyi/zh-Hant/rules/)，或選「互動教學」。先借用棋盤邊界和藍方的牆，從外側替角落的紅子圈出四格，再試著算分、選一顆能往中央走的棋子，最後親手築牆結束對局。選錯可以查看這一步的結果，再回到原來的局面重試。
 
-格子中央的記號是移動目標，棋子旁的短線是能築牆的邊。對戰 AI 時，在選子前按「重播 AI」可以再看一次對方的走法，倒數會繼續。
+格子中央的記號是移動目標，棋子旁的短線是能築牆的邊。對戰 AI 時，在選子前按「重播 AI」可以再看一次對方的走法。還沒移動時，再點同一顆棋子可取消選取並恢復重播。使用瀏覽器返回會先關閉視窗或詢問是否離局。倒數不會暫停，逾時會提示系統代下的位置。
 
 按「前往終盤」可以看雙方如何逐步分隔領地。想重看就按「上一步」，也能直接略過演示。已開啟減少動態效果時會直接進入最後一題。
 
@@ -93,9 +95,9 @@ See [quality checks and measurements](docs/quality.md) for fixtures, budgets, co
 
 The site builds into `dist/`. Keep `public/CNAME` set to `wallgo.garyc.fyi` and Vite's relative asset base to support both the domain root and the Docker image's `/wall-go/` directory.
 
-The production build runs [the page generator](scripts/pages.ts) after Vite. It writes the English and default page at `/`, plus `/zh-Hant/`, `/zh-Hans/`, `/es/`, `/ja/` and `/ko/`. Each URL has its own canonical, language links and sharing metadata. Keep [the language list](src/site.ts) and translations in sync. The sitemap is generated automatically.
+The production build runs [the page generator](scripts/pages.ts) after Vite. It writes the English and default page at `/`, plus `/zh-Hant/`, `/zh-Hans/`, `/es/`, `/ja/` and `/ko/`. Each language has a static illustrated guide under its own `rules/` directory. The twelve URLs have their own canonicals, language links and sharing metadata. The guides use the same diagrams and rule text as the match dialog. Update [the examples and FAQ](src/ruleCopy.ts) alongside the translations. Keep [the language list](src/site.ts) and translations in sync. The sitemap is generated automatically.
 
-Global theme variables live in [theme.css](src/assets/theme.css). Board colors are set in [boardStyles.ts](src/lib/boardStyles.ts). The game, live demo, picker and share cards use [Artwork.tsx](src/components/Board/Artwork.tsx). To refresh the six 1200 × 630 share cards with Chromium, Liberation Serif and Noto Serif CJK available, run `bun run cards` before the build and review the resulting images under `public/`. All cards use Ink on Paper regardless of a player's preferences.
+Saved preferences apply before the initial game render. A 240 ms crossfade runs when changing styles or toggling light and dark mode in supporting browsers. Reduced motion skips it. Global theme variables live in [theme.css](src/assets/theme.css). Board colors are set in [boardStyles.ts](src/lib/boardStyles.ts). The game, live demo, picker and share cards use [Artwork.tsx](src/components/Board/Artwork.tsx). To refresh the six 1200 × 630 share cards with Chromium, Liberation Serif and Noto Serif CJK available, run `bun run cards` before the build and review the resulting images under `public/`. All cards use Ink on Paper regardless of a player's preferences.
 
 The root honors a saved language choice or the browser language. A localized path overrides that preference. Switching language in the game preserves the current turn. The game requires JavaScript, but the rules and links to other languages remain available without it.
 

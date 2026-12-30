@@ -37,6 +37,8 @@
     "clock": "倒數持續中"
   },
   "game": {
+    "autoPlace": "{{color}}逾時，系統已在 {{square}} 放子。",
+    "autoWall": "{{color}}逾時，系統已在 {{square}} 築牆（{{direction}}）。",
     "phase": {
       "placing": "擺子階段",
       "playing": "行動階段",
@@ -71,6 +73,9 @@
     "replay": "重播 AI"
   },
   "seo": {
+    "loading": "遊戲載入中…",
+    "failed": "無法載入遊戲",
+    "retry": "重新載入",
     "title": "Wall Go 牆壁圍棋｜同機雙人對戰與四級 AI",
     "description": "在 7×7 棋盤上移動棋子、築牆圈地，領地多的一方獲勝。Wall Go 牆壁圍棋支援同機雙人對戰，也能挑戰四種難度的 AI。免費免註冊，打開瀏覽器就能玩。",
     "alt": "Wall Go 棋盤上的紅藍棋子與牆",

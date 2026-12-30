@@ -36,9 +36,14 @@ export function detectLanguage(preferences: readonly string[]) {
 }
 
 // The static build and in-game language changes update the same elements.
-export function localize(doc: Document, lang: Language) {
-  const { title, description, alt } = lang.translation.seo
-  const url = origin + directory(lang)
+export function localize(
+  doc: Document,
+  lang: Language,
+  guide?: { title: string; description: string },
+) {
+  const { alt } = lang.translation.seo
+  const { title, description } = guide ?? lang.translation.seo
+  const url = origin + directory(lang) + (guide ? 'rules/' : '')
   doc.documentElement.lang = lang.code
   doc.title = title
   doc.querySelector('link[rel=canonical]')!.setAttribute('href', url)

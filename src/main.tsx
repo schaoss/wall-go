@@ -1,13 +1,27 @@
 import './assets/theme.css'
 import './assets/welcome.css'
-import './i18n'
+import './assets/guide.css'
+import { isGuide, language, rulesAction } from './i18n'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './assets/index.css'
 import App from './App.tsx'
+import { fromRules } from './lib/analytics'
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root')!)
+// Production serves the fully static rules document without the game bundle.
+if (import.meta.env.DEV && isGuide) {
+  import('./components/RulesPage').then(({ default: RulesPage }) =>
+    root.render(<RulesPage language={language} />),
+  )
+} else {
+  if (rulesAction) {
+    fromRules(rulesAction, language.code)
+    history.replaceState(history.state, '', location.pathname + location.search)
+  }
+  root.render(
+    <StrictMode>
+      <App startLesson={rulesAction === 'tutorial'} />
+    </StrictMode>,
+  )
+}

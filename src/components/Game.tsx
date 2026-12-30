@@ -12,7 +12,9 @@ import { useGame } from '@/store'
 import { checkGameEnd } from '@/utils/game'
 import { getLegalWallActions } from '@/utils/wall'
 import { GameEvents } from '@/lib/analytics'
-import { useTurn } from './useTurn'
+import { useTurn, type AutoPlay } from './useTurn'
+import { useMatchHistory } from './useMatchHistory'
+import { wallArrow } from '@/utils/aiTrace'
 import { ReplayButton, ReplayMarks } from './Board/Replay'
 import WallChoices from './Board/WallChoices'
 
@@ -41,7 +43,8 @@ export default function Game({
   const [confirm, setConfirm] = useState(false)
   const [events] = useState(() => new GameEvents(gameMode, aiLevel, aiSide))
   const onTimeout = useCallback(() => events.timeout(useGame.getState()), [events])
-  const seconds = useTurn(aiLevel, onTimeout)
+  const [auto, setAuto] = useState<AutoPlay>()
+  const seconds = useTurn(aiLevel, onTimeout, setAuto)
   const finished = phase === 'finished'
   const thinking = !finished && gameMode === 'ai' && turn === aiSide
   const active = !finished && !thinking
@@ -59,12 +62,26 @@ export default function Game({
   useEffect(() => {
     if (finished) events.end(useGame.getState())
   }, [events, finished])
-  function home() {
-    events.end(useGame.getState())
-    state.resetGame()
-    setGameMode(null)
-  }
+  const home = useMatchHistory(
+    finished,
+    () => setConfirm(true),
+    () => {
+      events.end(useGame.getState())
+      state.resetGame()
+      setGameMode(null)
+    },
+  )
   const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+  const liveClock = finished ? undefined : t('game.turn', { color: color(turn) }) + ' · ' + clock
+  const notice =
+    auto &&
+    t(auto.action.dir ? 'game.autoWall' : 'game.autoPlace', {
+      color: color(auto.side),
+      square: squareName(auto.action.pos),
+      direction: auto.action.dir
+        ? wallArrow[auto.action.dir] + ' ' + t('game.wall.' + auto.action.dir)
+        : '',
+    })
   const showTrail = gameMode === 'ai' && !thinking && !selected && state.aiTrail.length > 0
   const placement = state.stonesPlaced.R + state.stonesPlaced.B - 3
   const instruction = thinking
@@ -84,8 +101,14 @@ export default function Game({
       <header>
         <Navbar
           clock={finished ? undefined : clock}
-          onUndo={state.undo}
-          onRedo={state.redo}
+          onUndo={() => {
+            setAuto(undefined)
+            state.undo()
+          }}
+          onRedo={() => {
+            setAuto(undefined)
+            state.redo()
+          }}
           canUndo={state.canUndo}
           canRedo={state.canRedo}
           phase={phase}
@@ -154,6 +177,11 @@ export default function Game({
               </div>
             ))}
           </div>
+          {notice && (
+            <p className="timeout-note" role="status">
+              {notice}
+            </p>
+          )}
           {finished ? (
             <div data-testid="result" className="text-sm space-y-1">
               <p>
@@ -170,7 +198,13 @@ export default function Game({
             </p>
           )}
         </section>
-        <div className="playfield" aria-busy={thinking}>
+        <div
+          className="playfield"
+          aria-busy={thinking}
+          onClickCapture={(e) => {
+            if ((e.target as Element).closest('button:enabled')) setAuto(undefined)
+          }}
+        >
           <Board
             position={state}
             placeStone={active && placing ? state.placeStone : undefined}
@@ -220,10 +254,13 @@ export default function Game({
       <RuleDialog
         open={showRule}
         onClose={() => setShowRule(false)}
-        clock={finished ? undefined : t('game.turn', { color: color(turn) }) + ' · ' + clock}
+        clock={liveClock}
+        notice={notice}
       />
       <ConfirmDialog
         open={confirm}
+        clock={liveClock}
+        notice={notice}
         title={t('menu.home')}
         message={t('menu.confirmHome')}
         confirmText={t('common.confirm')}

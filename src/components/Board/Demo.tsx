@@ -10,7 +10,7 @@ import { ReplayMarks } from './Replay'
 const pauseKey = 'wallgo.pauseDemo'
 const motion = '(prefers-reduced-motion: reduce)'
 
-export default function Demo({ suspended }: { suspended: boolean }) {
+export default function Demo() {
   const { t } = useTranslation()
   const style = useBoardStyle((s) => s.style)
   const container = useRef<HTMLDivElement>(null)
@@ -21,7 +21,7 @@ export default function Demo({ suspended }: { suspended: boolean }) {
       (typeof window !== 'undefined' && window.matchMedia(motion).matches),
   )
   const [frame, setFrame] = useState<DemoFrame>({ position: showcase, turnId: 0 })
-  const active = visible && !paused && !suspended
+  const active = visible && !paused
 
   useEffect(() => {
     let inView = false
@@ -96,6 +96,7 @@ export default function Demo({ suspended }: { suspended: boolean }) {
         <button
           type="button"
           aria-label={name}
+          data-start="demo"
           title={name}
           onClick={() => {
             writePreference(pauseKey, String(!paused))

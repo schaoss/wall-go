@@ -1,0 +1,154 @@
+import type { Language } from './site'
+
+type Guide = {
+  title: string
+  description: string
+  heading: string
+  example: string
+  points: string
+  tips: string
+  faq: [string, string][]
+}
+
+// Kept out of the playable bundle. The static article shares its four core
+// sections and diagrams with the in-game dialog.
+export const ruleCopy: Record<Language['code'], Guide> = {
+  'zh-Hant': {
+    title: '牆壁圍棋怎麼玩？Wall Go 圖解規則、計分與同分判定',
+    description:
+      '用四張圖學會 7×7 牆壁圍棋。看懂開局順序、移動與築牆限制、90 秒倒數，再用角落四格算一次領地分數。',
+    heading: '牆壁圍棋怎麼玩？',
+    example: '角落的四格，值幾分？',
+    points:
+      '紅方圍住左上角的 2×2 區域。棋子占一格，另有三格空地，一共 4 分。若仍有通路連到藍子，這一區就還沒確定歸屬。',
+    tips: '第一次對局常見問題',
+    faq: [
+      ['可以原地築牆嗎？', '可以。選好棋子後，直接點旁邊的牆線或方向按鈕。築牆就會結束這一手。'],
+      [
+        '兩人的總分一樣怎麼辦？',
+        '比各自最大的一塊領地。例如雙方都是 20 分，最大的一塊分別是 12 格和 9 格，擁有 12 格的玩家獲勝。最大領地也相同才是和局。',
+      ],
+      [
+        '第一道牆該放哪裡？',
+        '試著利用角落已有的兩條邊界，用較少的牆圍出領地。同時留一顆能走向中央的棋子，爭取更大的空間。',
+      ],
+    ],
+  },
+  'zh-Hans': {
+    title: '墙壁围棋怎么玩？Wall Go 图解规则、计分与平局判定',
+    description:
+      '用四张图学会 7×7 墙壁围棋。了解开局顺序、移动与筑墙限制、90 秒倒计时，再用角落四格算一次领地分数。',
+    heading: '墙壁围棋怎么玩？',
+    example: '角落的四格，值几分？',
+    points:
+      '红方围住左上角的 2×2 区域。棋子占一格，另有三格空地，共 4 分。如果还有通路连到蓝子，这一区的归属就还没确定。',
+    tips: '新手常见问题',
+    faq: [
+      ['可以原地筑墙吗？', '可以。选好棋子后，直接点旁边的墙线或方向按钮。筑墙就会结束这一回合。'],
+      [
+        '双方总分相同怎么办？',
+        '比较各自最大的一块领地。例如双方都是 20 分，最大的一块分别是 12 格和 9 格，拥有 12 格的玩家获胜。最大领地也相同才是平局。',
+      ],
+      [
+        '第一道墙该放在哪里？',
+        '试着利用角落已有的两条边界，用更少的墙围出领地。同时留一颗能走向中央的棋子，争取更大的空间。',
+      ],
+    ],
+  },
+  en: {
+    title: 'How to play Wall Go | Illustrated rules, scoring and tiebreaks',
+    description:
+      'Learn Wall Go on a 7×7 board. Four diagrams explain the opening, movement, walls and the 90-second clock. Count a four-square corner and learn how ties are decided.',
+    heading: 'How to play Wall Go',
+    example: 'How much is this corner worth?',
+    points:
+      'Red has sealed a 2×2 corner. One square holds a red stone and three are empty. All four score, for 4 points. If a path still leads to a blue stone, the region is contested.',
+    tips: 'Questions from new players',
+    faq: [
+      [
+        'Can I build without moving?',
+        'Yes. Select a stone and tap a wall marker beside it or a direction button. Building ends your turn.',
+      ],
+      [
+        'What if our scores are equal?',
+        'Compare the largest connected territory on each side. At 20 points each, a largest region of 12 beats one of 9. If those regions are the same size, the game is a draw.',
+      ],
+      [
+        'Where should I build first?',
+        'Try a corner. The two board edges help you claim space with fewer walls. Keep another stone free to move toward the center.',
+      ],
+    ],
+  },
+  es: {
+    title: 'Cómo jugar a Wall Go | Reglas ilustradas, puntuación y desempate',
+    description:
+      'Aprende a jugar a Wall Go en un tablero de 7×7. Descubre cómo colocar fichas, moverte y construir muros en 90 segundos, y cómo contar los puntos de una esquina.',
+    heading: 'Cómo jugar a Wall Go',
+    example: '¿Cuánto vale esta esquina?',
+    points:
+      'Rojo ha cerrado una esquina de 2×2. Una casilla tiene una ficha roja y las otras tres están vacías. Las cuatro cuentan y suman 4 puntos. Si aún hay un camino hasta una ficha azul, la zona sigue en disputa.',
+    tips: 'Preguntas frecuentes',
+    faq: [
+      [
+        '¿Puedo construir sin moverme?',
+        'Sí. Elige una ficha y toca una marca de muro a su lado o un botón de dirección. Al construir termina tu turno.',
+      ],
+      [
+        '¿Qué pasa si empatamos a puntos?',
+        'Se compara el territorio continuo más grande de cada jugador. Con 20 puntos por lado, un territorio de 12 casillas supera a uno de 9. Si también coinciden, la partida acaba en empate.',
+      ],
+      [
+        '¿Dónde construyo el primer muro?',
+        'Prueba en una esquina. Los dos bordes permiten cerrar una zona con menos muros. Deja otra ficha libre para avanzar hacia el centro.',
+      ],
+    ],
+  },
+  ja: {
+    title: 'ウォール碁の遊び方｜Wall Go の図解ルール・得点計算・同点時の判定',
+    description:
+      '7×7 のウォール碁を4枚の図で解説。石を置く順番、移動と壁の作り方、90秒の制限時間、隅の4マスを使った得点計算がわかります。',
+    heading: 'ウォール碁の遊び方',
+    example: 'この隅は何点？',
+    points:
+      '赤が左上の2×2の区画を囲みました。赤い石がある1マスと空き3マスで、合計4点です。青い石まで道がつながっていれば、まだ赤の陣地にはなりません。',
+    tips: 'よくある質問',
+    faq: [
+      [
+        '移動せずに壁を作れますか？',
+        'はい。石を選んで隣の壁の印か方向ボタンを押してください。壁を作ると手番が終わります。',
+      ],
+      [
+        '合計点が同じ場合は？',
+        '最も広い一続きの陣地を比べます。両者が20点で、最大の陣地が12マスと9マスなら、12マスの側が勝ちます。広さも同じなら引き分けです。',
+      ],
+      [
+        '最初の壁はどこに作るとよいですか？',
+        '隅なら盤の二辺を使って少ない壁で囲めます。別の石は中央へ動けるようにしておきましょう。',
+      ],
+    ],
+  },
+  ko: {
+    title: '벽 바둑 하는 법 | Wall Go 그림 규칙과 점수 계산, 동점 판정',
+    description:
+      '그림 네 장으로 7×7 벽 바둑의 돌 놓는 순서와 이동, 벽 세우기, 90초 제한 시간을 익히고 모서리 네 칸의 점수를 계산해 보세요.',
+    heading: '벽 바둑 하는 법',
+    example: '이 모서리는 몇 점일까요?',
+    points:
+      '빨강이 왼쪽 위의 2×2 영역을 둘러쌌습니다. 빨간 돌이 있는 한 칸과 빈 세 칸을 합해 4점입니다. 파란 돌까지 길이 이어져 있다면 아직 빨강의 영역이 아닙니다.',
+    tips: '자주 묻는 질문',
+    faq: [
+      [
+        '이동하지 않고 벽을 세워도 되나요?',
+        '네. 돌을 선택한 다음 옆의 벽 표시나 방향 버튼을 누르세요. 벽을 세우면 차례가 끝납니다.',
+      ],
+      [
+        '총점이 같으면 어떻게 되나요?',
+        '각자 가장 넓은 단일 영역을 비교합니다. 둘 다 20점이고 가장 넓은 영역이 각각 12칸과 9칸이면 12칸인 쪽이 이깁니다. 크기도 같으면 무승부입니다.',
+      ],
+      [
+        '첫 벽은 어디에 세울까요?',
+        '모서리에서는 두 변을 이용해 적은 수의 벽으로 영역을 확보할 수 있습니다. 다른 돌 하나는 중앙으로 나갈 수 있게 두세요.',
+      ],
+    ],
+  },
+}

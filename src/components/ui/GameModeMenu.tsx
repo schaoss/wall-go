@@ -1,3 +1,5 @@
+import { directory, languages } from '../../site'
+import { openRules } from '../../lib/analytics'
 import LanguageThemeSwitcher from './LanguageThemeSwitcher'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,21 +8,18 @@ import Demo from '../Board/Demo'
 import Footer from './Footer'
 
 export default function GameModeMenu({
-  showingRules = false,
   learn,
   start,
   dark,
   setDark,
-  setShowRule,
 }: {
-  showingRules?: boolean
   learn: () => void
   start: (mode: GameMode, level: AiLevel, side: AiSide) => void
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
-  setShowRule: (show: boolean) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = languages.find((l) => l.code === i18n.language)!
   const [showAiSelect, setShowAiSelect] = useState(false)
   const [selectedLevel, setSelectedLevel] = useState<AiLevel>('middle')
   const aiButton = useRef<HTMLButtonElement>(null)
@@ -33,7 +32,7 @@ export default function GameModeMenu({
   return (
     <div className="welcome">
       <header>
-        <button type="button" className="rules-link" onClick={() => setShowRule(true)}>
+        <a className="rules-link" href={'./' + directory(language) + 'rules/'} onClick={openRules}>
           <svg
             width="20"
             height="20"
@@ -47,7 +46,7 @@ export default function GameModeMenu({
             <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
           </svg>
           {t('menu.rule')}
-        </button>
+        </a>
         <LanguageThemeSwitcher dark={dark} setDark={setDark} />
       </header>
       <main className={'start-grid' + (showAiSelect ? ' choosing' : '')}>
@@ -63,12 +62,13 @@ export default function GameModeMenu({
           </h1>
           <p>{t('menu.intro')}</p>
         </section>
-        <Demo suspended={showingRules} />
+        <Demo />
         {!showAiSelect ? (
           <div className="modes">
             {(['ai', 'pvp'] as const).map((mode) => (
               <button
                 key={mode}
+                data-start={mode}
                 ref={mode === 'ai' ? aiButton : undefined}
                 type="button"
                 className={'mode ' + mode}
@@ -119,7 +119,7 @@ export default function GameModeMenu({
                 </svg>
               </button>
             ))}
-            <button type="button" className="learn" onClick={learn}>
+            <button type="button" className="learn" data-start="lesson" onClick={learn}>
               <svg
                 width="21"
                 height="21"

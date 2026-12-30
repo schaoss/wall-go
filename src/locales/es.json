@@ -37,6 +37,8 @@
     "clock": "El reloj sigue en marcha"
   },
   "game": {
+    "autoPlace": "Se acabó el tiempo de {{color}}. Se colocó una ficha en {{square}}.",
+    "autoWall": "Se acabó el tiempo de {{color}}. Se construyó un muro en {{square}} ({{direction}}).",
     "phase": {
       "placing": "Fase de colocación",
       "playing": "Fase de acción",
@@ -71,6 +73,9 @@
     "replay": "Repetir IA"
   },
   "seo": {
+    "loading": "Cargando partida…",
+    "failed": "No se pudo cargar el juego.",
+    "retry": "Reintentar",
     "title": "Wall Go | Juego de estrategia para dos o contra la IA",
     "description": "Juega gratis a Wall Go en el navegador. Comparte dispositivo o elige entre cuatro niveles de IA. Mueve tus fichas y levanta muros para ganar territorio en un tablero de 7×7.",
     "alt": "Tablero de Wall Go con fichas y muros rojos y azules",

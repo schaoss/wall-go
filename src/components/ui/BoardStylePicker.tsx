@@ -1,3 +1,4 @@
+import { transitionTheme } from '../../lib/transitionTheme'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { boardStyles, useBoardStyle } from '../../lib/boardStyles'
@@ -16,6 +17,7 @@ export default function BoardStylePicker({ clock }: { clock?: string }) {
       <button
         type="button"
         className="tool board-picker"
+        data-start="picker"
         aria-haspopup="dialog"
         aria-label={title}
         title={title}
@@ -57,8 +59,8 @@ export default function BoardStylePicker({ clock }: { clock?: string }) {
                   key={id}
                   aria-pressed={id === style}
                   onClick={() => {
-                    choose(id)
-                    close()
+                    if (id === style) return close()
+                    transitionTheme(() => choose(id), close)
                   }}
                 >
                   <Artwork style={id} board={showcase.board} />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { tutorialEvent } from '@/lib/analytics'
 import { lessonFrames } from '@/utils/lesson'
 import { checkGameEnd } from '@/utils/game'
 import { useLessonPlayback } from './useLessonPlayback'
@@ -21,12 +22,23 @@ export default function Tutorial({
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [frames] = useState(lessonFrames)
   const [index, setIndex] = useState(0)
   const [mistake, setMistake] = useState<'preview' | number>()
   const arena = useRef<HTMLDivElement>(null)
   const { step, name, chapter, position: original, preview, reply } = frames[index]
+  const tracked = useRef({ start: false, complete: false })
+  useEffect(() => {
+    if (!tracked.current.start) {
+      tracked.current.start = true
+      tutorialEvent('tutorial_start', i18n.language)
+    }
+    if (step.type === 'done' && !tracked.current.complete) {
+      tracked.current.complete = true
+      tutorialEvent('tutorial_complete', i18n.language)
+    }
+  }, [step.type, i18n.language])
   const reviewing = mistake === 'preview'
   const moves = step.type === 'sequence' ? step.moves : undefined
   const reel = useLessonPlayback(arena, moves, () => go(index + 1))

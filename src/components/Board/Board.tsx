@@ -5,6 +5,7 @@ import type { GameSnapshot, Pos, WallDir } from '@/lib/types'
 import { same } from '@/utils/move'
 import { getTerritoryMap } from '@/utils/territory'
 import Cell from './Cell'
+import { useTouchMove } from './useTouchMove'
 
 export interface BoardInput {
   placeStone?: (pos: Pos) => void
@@ -21,6 +22,7 @@ interface BoardProps extends BoardInput {
 
 export default function Board({ position, guide, children, ...input }: BoardProps) {
   const { board, turn, phase, selected, legal } = position
+  const touch = useTouchMove(input.moveTo)
   const style = useBoardStyle((s) => s.style)
   const territory = useMemo(() => getTerritoryMap(board), [board])
   return (
@@ -31,7 +33,7 @@ export default function Board({ position, guide, children, ...input }: BoardProp
       style={boardColors(style)}
     >
       <Artwork board={board} style={style} territory={territory} />
-      <div data-testid="board-grid" className="board-grid">
+      <div data-testid="board-grid" className="board-grid" {...touch}>
         {board.map((row, y) =>
           row.map((cell, x) => {
             const pos = { x, y }
