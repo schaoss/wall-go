@@ -1,11 +1,15 @@
+import BoardStylePicker from './BoardStylePicker'
+import { writePreference } from '../../lib/preferences'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { directory, languages } from '../../site'
 
 export default function LanguageThemeSwitcher({
+  clock,
   dark,
   setDark,
 }: {
+  clock?: string
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
 }) {
@@ -31,6 +35,7 @@ export default function LanguageThemeSwitcher({
   }
   return (
     <div className="flex gap-1 items-center">
+      <BoardStylePicker clock={clock} />
       <button
         type="button"
         className="tool"
@@ -62,7 +67,10 @@ export default function LanguageThemeSwitcher({
         className="relative"
         ref={selectRef}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') close()
+          if (open && e.key === 'Escape') {
+            e.preventDefault()
+            close()
+          }
         }}
       >
         <button
@@ -106,7 +114,7 @@ export default function LanguageThemeSwitcher({
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
                 e.preventDefault()
-                localStorage.setItem('i18nextLng', lang.code)
+                writePreference('i18nextLng', lang.code)
                 i18n.changeLanguage(lang.code)
                 close()
               }}

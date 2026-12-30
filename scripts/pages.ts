@@ -31,7 +31,13 @@ for (const lang of languages) {
     createElement(
       I18nextProvider,
       { i18n },
-      createElement(GameModeMenu, { dark: false, setDark: idle, start: idle, setShowRule: idle }),
+      createElement(GameModeMenu, {
+        dark: false,
+        setDark: idle,
+        start: idle,
+        learn: idle,
+        setShowRule: idle,
+      }),
     ),
   )
   const append = (parent: HTMLElement, tag: string, text = '') => {
@@ -44,7 +50,7 @@ for (const lang of languages) {
   append(
     fallbackContent,
     'style',
-    '.welcome header, .welcome .modes {display:none} .start-grid {padding-top:2rem}',
+    '.welcome header, .welcome .modes, .welcome .demo-bar {display:none} .start-grid {padding-top:2rem}',
   )
   const main = append(fallbackContent, 'section')
   main.className = 'static-start'
