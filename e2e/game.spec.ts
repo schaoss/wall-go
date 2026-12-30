@@ -38,7 +38,17 @@ test('place, move twice, build a wall and undo/redo', async ({ page }) => {
 test('AI plays first on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: /vs AI/ }).click()
+  const levels = page.getByRole('combobox')
+  await expect(levels.locator('option')).toHaveText([
+    '🌱 Beginner',
+    '🌿 Easy',
+    '🐵 Medium',
+    '👾 Hard',
+  ])
+  await expect(levels).toHaveValue('middle')
+  await levels.selectOption('beginner')
   await page.getByRole('button', { name: /Second/ }).click()
+  await expect(page.locator('.status')).toContainText('Beginner')
   await expect(page.locator('[data-cell-x] button.rounded-full')).toHaveCount(5)
 })
 

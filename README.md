@@ -16,6 +16,10 @@ Use the board edges or the separate direction buttons to build. Undo and redo ar
 
 The [WallZero rules overview](https://arxiv.org/html/2606.17847v1#S2.SS1) is a reference for the two-player mechanics. This project's timer, timeout handling and tiebreak are specified above. Online play and three- or four-player games are deferred.
 
+## AI difficulty
+
+Beginner picks the best of four random legal turns. Easy evaluates every legal turn and varies its choice among close alternatives. Medium is the default and keeps the previous Hard strategy. Hard looks up to five turns ahead, including the opponent's replies. Each turn in the search includes any movement and the required wall, or a single setup placement.
+
 ## Development
 
 Use Node 22.14.0 and Bun. The app uses React, TypeScript, Vite, Tailwind CSS, Zustand and i18next.

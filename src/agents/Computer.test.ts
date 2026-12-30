@@ -33,7 +33,7 @@ it('reuses a worker, ignores duplicate and canceled replies and bounds stalls', 
   first.onmessage({ data: { id: 2 } })
   expect(done).toHaveBeenCalledTimes(1)
   expect(first.terminate).toHaveBeenCalledOnce()
-  computer.request(3, playing(), 'practice', done)
+  computer.request(3, playing(), 'beginner', done)
   vi.advanceTimersByTime(501)
   expect(done).toHaveBeenLastCalledWith({ timedOut: true })
   computer.request(4, playing(), 'middle', done)

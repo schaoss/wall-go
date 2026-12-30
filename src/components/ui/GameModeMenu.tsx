@@ -2,11 +2,9 @@ import LanguageThemeSwitcher from './LanguageThemeSwitcher'
 import { useState } from 'react'
 import GameButton from './GameButton'
 import { useTranslation } from 'react-i18next'
-import type { AiLevel, GameMode, AiSide } from '@/lib/types'
+import { AI_LEVELS, type AiLevel, type GameMode, type AiSide } from '@/lib/types'
 
 const GAME_MODES: GameMode[] = ['pvp', 'ai']
-
-const AI_LEVELS: AiLevel[] = ['practice', 'easy', 'middle', 'hard']
 
 export default function GameModeMenu({
   start,

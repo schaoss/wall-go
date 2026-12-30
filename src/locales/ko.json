@@ -14,8 +14,8 @@
       "select": "AI 난이도 및 선/후 선택:",
       "level": "AI 수준:",
       "levels": {
-        "practice": "🎲 연습",
-        "easy": "🌱 초급",
+        "beginner": "🌱 입문",
+        "easy": "🌿 초급",
         "middle": "🐵 중급",
         "hard": "👾 고급"
       },

@@ -14,10 +14,10 @@
       "select": "選擇難易度與先後手：",
       "level": "AI 強度：",
       "levels": {
-        "practice": "🎲 練習",
-        "easy": "🌱 初階",
-        "middle": "🐵 中階",
-        "hard": "👾 高階"
+        "beginner": "🌱 入門",
+        "easy": "🌿 簡單",
+        "middle": "🐵 中等",
+        "hard": "👾 困難"
       },
       "first": "🐰 先手",
       "second": "🐢 後手",

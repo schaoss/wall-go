@@ -14,8 +14,8 @@
       "select": "Selecciona nivel y turno de IA:",
       "level": "Nivel de IA:",
       "levels": {
-        "practice": "🎲 Práctica",
-        "easy": "🌱 Fácil",
+        "beginner": "🌱 Principiante",
+        "easy": "🌿 Fácil",
         "middle": "🐵 Medio",
         "hard": "👾 Difícil"
       },

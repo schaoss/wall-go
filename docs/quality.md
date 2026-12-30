@@ -2,27 +2,31 @@
 
 ## Playing strength and response time
 
-Run the commands in the README after changing the search, scoring or movement code. Keep the long self-play experiments separate from the routine browser checks. These measurements used Bun 1.5.0 and headless Chromium 156 on Linux. Timings vary with hardware and browser load.
+The former Easy, Medium and Hard strategies now appear as Beginner, Easy and Medium. Purely random play has been removed. To compare analytics across this release, split by deployment date and map the old `ai_level` values to their new names.
 
 | Level | Decision | Target p95 | Observed p50 | Observed p95 |
 | --- | --- | ---: | ---: | ---: |
-| Practice | Random legal turn | 500 ms | 0.4 ms | 8.8 ms |
-| Easy | Best of four sampled turns | 1,000 ms | 1.1 ms | 8.2 ms |
-| Medium | Choose among up to eight close options after evaluating every turn | 2,000 ms | 3.8 ms | 15.9 ms |
-| Hard | Iterative deepening to three plies with alpha-beta pruning and ordered candidates | 3,500 ms | 25.4 ms | 170.6 ms |
+| Beginner | Best of four sampled turns | 500 ms | 3.2 ms | 18.1 ms |
+| Easy | Vary among the top eight within three points of the best score | 1,000 ms | 2.6 ms | 12.3 ms |
+| Medium | Up to three plies, eight initial choices | 2,000 ms | 12 ms | 37 ms |
+| Hard | Up to five plies, ten initial choices | 3,500 ms | 88.3 ms | 307.6 ms |
 
-- `bench:ai` sends 30 positions per level through the production Worker, including the cold first request. Seeds 1–10 each contribute an early, middle and final playable position. Measure elapsed time from post to reply, use nearest-rank percentiles and reject illegal actions or timeouts. The run above had zero invalid replies and zero timeouts in 120 requests.
-- `bench:positions` generates 1,000 distinct reachable boards from seed 500 onward. All four levels returned a complete legal turn without changing the input board in all 4,000 decisions.
-- Vitest covers another 30 seeded endgames. Fifteen offer an immediate win and fifteen offer a losing finish that can be avoided. Medium and Hard must both pass each case.
-- `bench:matches 100` plays 50 pairs per adjacent level from seeds 31000–31049, swapping colors. The stronger level must earn at least 60% of points, with one point per win and half per draw. The command exits unsuccessfully on a missed target, an illegal or unfinished turn, a stalled game or a timeout.
+Both search levels consider up to four replies at each subsequent node. They use iterative deepening with alpha-beta pruning and retain the last completed iteration on deadline. The search ranks legal actions on reusable arrays of open edges and stone locations. It calls the game rules for expanded positions and terminal scores, including tied totals. Limiting the candidate list can miss a strong move.
 
-| Stronger level | Opponent | Wins | Draws | Losses | Points |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Easy | Practice | 99 | 0 | 1 | 99% |
-| Medium | Easy | 99 | 0 | 1 | 99% |
-| Hard | Medium | 93 | 0 | 7 | 93% |
+Run the commands in the README after changing search, scoring or movement. These results used Bun 1.5.0 and headless Chromium 156 on Linux. Timings vary by hardware and load.
 
-All 300 games ended without a timeout. These results measure separation between policies. Human win rates and the perceived jump from Easy to Medium still need observation. The Hard search considers eight first moves and four replies per node. Its scores are estimates except at terminal positions.
+- `bench:ai` measures time from posting a position to receiving a reply from the production Worker, including the first request to a fresh Worker per level. Seeds 1–10 each contribute an early, middle and final playable position. Use nearest-rank percentiles. All 120 replies were legal and within budget.
+- `bench:positions` checks four levels on 1,000 distinct reachable boards from seed 500 onward. All 4,000 decisions completed legally without changing the input.
+- The tactical tests cover 15 immediate wins and 15 avoidable losing finishes for Easy, Medium and Hard. Another position from seed 79 checks a five-ply win by enumerating every legal defense independently of the search's shortlist.
+- `bench:matches 100` uses 50 distinct setups per adjacent pair of levels, swapping colors on each setup. The two AIs take over after the four additional placements. The seeds 31000–31049 are spaced with a multiplicative factor before generating placements to cover all 45 first squares. Starting both deterministic search levels from the empty setup every time would repeat the same two games.
+
+| Stronger level | Opponent | Wins as Red | Wins as Blue | Draws | Losses | Points |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Easy | Beginner | 49 | 49 | 0 | 2 | 98% |
+| Medium | Easy | 48 | 48 | 0 | 4 | 96% |
+| Hard | Medium | 38 | 39 | 1 | 22 | 77.5% |
+
+All 300 games finished without a timeout. Each win earns one point and a draw earns half. The command fails below 60%, on a duplicate setup, or on an invalid, unfinished or timed-out turn. Run `bun run bench:matches 100 hard` to test only the top pair. Human win rates require separate playtesting.
 
 ## Browser and lifecycle coverage
 
