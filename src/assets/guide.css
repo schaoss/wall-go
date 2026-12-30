@@ -34,8 +34,9 @@
 .guide-brand b {
   color: var(--accent);
 }
-.guide a:hover {
+.guide nav a:hover {
   text-decoration: underline;
+  text-decoration-skip-ink: none;
   text-underline-offset: 4px;
 }
 .guide-intro {

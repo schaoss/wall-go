@@ -18,7 +18,7 @@ export default function Footer() {
         </svg>
         by
         <a href="https://garyc.fyi/" target="_blank" rel="author noopener noreferrer">
-          Gary
+          <span className="link-label">Gary</span>
         </a>
       </span>
       <a
@@ -27,10 +27,12 @@ export default function Footer() {
         target="_blank"
         rel="noopener noreferrer"
       >
-        GitHub
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
+        <span className="link-label">
+          GitHub
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
+        </span>
       </a>
     </footer>
   )
