@@ -48,6 +48,16 @@
       gtag('js', new Date());
       gtag('config', 'G-LMY1430F3G');
     </script>
+    <script>
+      // GitHub Pages serves this DNS-only host directly. Keep local games and forks out of the report.
+      if (location.origin === 'https://wallgo.garyc.fyi') {
+        const beacon = document.createElement('script');
+        beacon.type = 'module';
+        beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+        beacon.dataset.cfBeacon = JSON.stringify({ token: 'd4254813f17047939b8ff885e544afb5' });
+        document.head.append(beacon);
+      }
+    </script>
     <script type="module" crossorigin="" src="./assets/index-DlOMTOSa.js"></script>
     <link rel="stylesheet" crossorigin="" href="./assets/index-DQnBQqLk.css">
   <style>html[data-loading][data-theme="chamber"] .demo-position{background:center/contain no-repeat url(./assets/preview-chamber.svg)}html[data-loading][data-theme="ink"] .demo-position{background:center/contain no-repeat url(./assets/preview-ink.svg)}html[data-loading][data-theme="night"] .demo-position{background:center/contain no-repeat url(./assets/preview-night.svg)}html[data-loading][data-theme]:not([data-theme="classic"]) .demo-position svg{visibility:hidden}</style><link rel="alternate" hreflang="en" href="https://wallgo.garyc.fyi/"><link rel="alternate" hreflang="es" href="https://wallgo.garyc.fyi/es/"><link rel="alternate" hreflang="ko" href="https://wallgo.garyc.fyi/ko/"><link rel="alternate" hreflang="ja" href="https://wallgo.garyc.fyi/ja/"><link rel="alternate" hreflang="zh-Hans" href="https://wallgo.garyc.fyi/zh-Hans/"><link rel="alternate" hreflang="zh-Hant" href="https://wallgo.garyc.fyi/zh-Hant/"><link rel="alternate" hreflang="x-default" href="https://wallgo.garyc.fyi/"></head>
