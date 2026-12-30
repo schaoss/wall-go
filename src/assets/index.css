@@ -123,6 +123,7 @@ body {
 .controls {
   min-width: 0;
   margin-top: 4px;
+  container-type: inline-size;
 }
 .player-score {
   display: flex;
@@ -171,6 +172,16 @@ body {
 }
 .dark .directions button span {
   color: #8ae6c7;
+}
+@container (max-width: 345px) {
+  .match:not(.lesson) .directions button {
+    flex-direction: column;
+    gap: 0;
+    padding: 2px 4px;
+    min-width: 44px;
+    font-size: 13px;
+    line-height: 1.1;
+  }
 }
 .replay {
   color: var(--brand);
@@ -338,6 +349,25 @@ body {
   }
 }
 @media (max-height: 650px) and (max-width: 559px) {
+  .match:not(.lesson) {
+    padding-block: 4px;
+  }
+  .arena {
+    margin-top: 5px;
+    gap: 8px;
+  }
+  .status {
+    gap: 3px;
+  }
+  .turn-title {
+    font-size: 20px;
+  }
+  .player-score {
+    padding-block: 3px;
+  }
+  .controls {
+    margin-top: 0;
+  }
   .welcome .modes {
     gap: 10px;
   }
@@ -347,7 +377,6 @@ body {
   .lesson .arena {
     width: min(100%, max(256px, 100dvh - 305px));
     margin-top: 6px;
-    gap: 8px;
   }
   .lesson .controls {
     margin-top: 2px;

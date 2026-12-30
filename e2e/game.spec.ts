@@ -35,6 +35,23 @@ test('place, move twice, build a wall and undo/redo', async ({ page }) => {
   await expect(wall).toHaveCount(0)
 })
 
+test('all four Spanish wall choices fit on a small phone in both orientations', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await start(page)
+  await page.getByRole('button', { name: 'Change language' }).click()
+  await page.getByRole('link', { name: 'Español' }).click()
+  await page.getByRole('button', { name: 'Rojo B6' }).click()
+  const choices = page.locator('.directions')
+  await expect(choices.getByRole('button')).toHaveCount(4)
+  await expect(choices).toBeInViewport({ ratio: 1 })
+  await page.setViewportSize({ width: 568, height: 320 })
+  await expect(choices).toBeInViewport({ ratio: 1 })
+  await choices.getByRole('button', { name: 'izquierda' }).click()
+  await expect(page.getByRole('heading')).toHaveText('Turno de Azul')
+})
+
 test('AI plays first on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: /vs AI/ }).click()
