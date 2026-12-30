@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
+  // Count only match workers here. The self-play worker is covered in demo.spec.ts.
+  await page.addInitScript(() => localStorage.setItem('wallgo.pauseDemo', 'true'))
   await page.route('https://www.googletagmanager.com/**', (route) => route.fulfill({ body: '' }))
   await page.goto('/?utm_source=check#play')
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
@@ -33,6 +35,23 @@ test('place, move twice, build a wall and undo/redo', async ({ page }) => {
   await expect(wall).toBeVisible()
   await page.getByRole('button', { name: 'Redo' }).click()
   await expect(wall).toHaveCount(0)
+})
+
+test('all four Spanish wall choices fit on a small phone in both orientations', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await start(page)
+  await page.getByRole('button', { name: 'Change language' }).click()
+  await page.getByRole('link', { name: 'Español' }).click()
+  await page.getByRole('button', { name: 'Rojo B6' }).click()
+  const choices = page.locator('.directions')
+  await expect(choices.getByRole('button')).toHaveCount(4)
+  await expect(choices).toBeInViewport({ ratio: 1 })
+  await page.setViewportSize({ width: 568, height: 320 })
+  await expect(choices).toBeInViewport({ ratio: 1 })
+  await choices.getByRole('button', { name: 'izquierda' }).click()
+  await expect(page.getByRole('heading')).toHaveText('Turno de Azul')
 })
 
 test('AI plays first on a phone', async ({ page }) => {
@@ -131,8 +150,13 @@ test('a real worker plays a full turn, survives undo/redo and releases the board
   await expect(page.getByRole('heading')).toHaveText('Blue to play')
   expect(workers).toHaveLength(1)
   const grid = page.getByTestId('board-grid')
+  const trace = page.getByTestId('ai-trace')
+  await expect(trace.locator('.trace-wall')).toHaveCount(1)
   const after = await grid.innerHTML()
+  await page.getByTestId('replay').click()
+  expect(await grid.innerHTML()).toBe(after)
   await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(trace).toHaveCount(0)
   await expect(grid.locator('button.rounded-full')).toHaveCount(6)
   await page.getByRole('button', { name: 'Redo' }).click()
   expect(await grid.innerHTML()).toBe(after)

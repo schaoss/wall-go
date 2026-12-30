@@ -2,14 +2,19 @@ import LanguageThemeSwitcher from './LanguageThemeSwitcher'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AI_LEVELS, type AiLevel, type GameMode, type AiSide } from '../../lib/types'
+import Demo from '../Board/Demo'
 import Footer from './Footer'
 
 export default function GameModeMenu({
+  showingRules = false,
+  learn,
   start,
   dark,
   setDark,
   setShowRule,
 }: {
+  showingRules?: boolean
+  learn: () => void
   start: (mode: GameMode, level: AiLevel, side: AiSide) => void
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
@@ -58,13 +63,7 @@ export default function GameModeMenu({
           </h1>
           <p>{t('menu.intro')}</p>
         </section>
-        <img
-          className="sample-board"
-          src="./board.svg"
-          width="600"
-          height="570"
-          alt={t('seo.alt')}
-        />
+        <Demo suspended={showingRules} />
         {!showAiSelect ? (
           <div className="modes">
             {(['ai', 'pvp'] as const).map((mode) => (
@@ -120,6 +119,22 @@ export default function GameModeMenu({
                 </svg>
               </button>
             ))}
+            <button type="button" className="learn" onClick={learn}>
+              <svg
+                width="21"
+                height="21"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M10 8l6 4-6 4Z" />
+              </svg>
+              {t('lesson.title')}
+            </button>
           </div>
         ) : (
           <div

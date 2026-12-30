@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { directory, languages, origin } from '../src/site'
+import { directory, languages, origin, shareImage } from '../src/site'
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://www.googletagmanager.com/**', (route) => route.fulfill({ body: '' }))
@@ -37,6 +37,18 @@ test('six indexable language pages work without client scripts', async ({
           'href',
           origin + directory(other),
         )
+      for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+        await expect(page.locator(selector)).toHaveAttribute(
+          'content',
+          origin + shareImage(language),
+        )
+      }
+      const card = await request.get('/' + shareImage(language))
+      expect(card.status()).toBe(200)
+      const png = await card.body()
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
+      await expect(page.locator('.demo-position svg.board-art')).toBeVisible()
+      await expect(page.locator('.demo-bar')).toBeHidden()
       await expect(page.locator('h1')).toHaveText(menu.title)
       await expect(page.locator('main')).toContainText(menu.intro)
       await expect(page.locator('details')).toContainText(rule.content)

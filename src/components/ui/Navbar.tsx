@@ -11,6 +11,7 @@ export default function Navbar({
   canRedo,
   onHome,
   phase,
+  clock,
   dark,
   setDark,
 }: {
@@ -20,6 +21,7 @@ export default function Navbar({
   canRedo: boolean
   onHome: () => void
   phase: Phase
+  clock?: string
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
 }) {
@@ -32,23 +34,33 @@ export default function Navbar({
           disabled={!canUndo || phase === 'finished'}
           ariaLabel={t('nav.undoAria', 'Undo')}
         >
-          ↶ <span className="max-[370px]:sr-only">{t('nav.undo')}</span>
+          ↶ <span className="max-[480px]:sr-only">{t('nav.undo')}</span>
         </GameButton>
         <GameButton
           onClick={onRedo}
           disabled={!canRedo || phase === 'finished'}
           ariaLabel={t('nav.redoAria', 'Redo')}
         >
-          ↷ <span className="max-[370px]:sr-only">{t('nav.redo')}</span>
+          ↷ <span className="max-[480px]:sr-only">{t('nav.redo')}</span>
         </GameButton>
       </div>
       <div className="flex gap-2 items-center">
         <GameButton onClick={onHome} ariaLabel={t('nav.menu', 'Menu')}>
-          <span role="img" aria-label={t('nav.menu', 'Menu')} className="text-xl">
-            🏠
-          </span>
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z" />
+          </svg>
         </GameButton>
-        <LanguageThemeSwitcher dark={dark} setDark={setDark} />
+        <LanguageThemeSwitcher clock={clock} dark={dark} setDark={setDark} />
       </div>
     </div>
   )

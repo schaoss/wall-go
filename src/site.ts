@@ -16,6 +16,8 @@ export const languages = [
 
 export type Language = (typeof languages)[number]
 export const origin = 'https://wallgo.garyc.fyi/'
+export const shareImage = (language: Language) =>
+  language.code === 'en' ? 'share.png' : 'share-' + language.code + '.png'
 export const directory = (language: Language) => (language.code === 'en' ? '' : language.code + '/')
 
 export function detectLanguage(preferences: readonly string[]) {
@@ -40,7 +42,10 @@ export function localize(doc: Document, lang: Language) {
   doc.documentElement.lang = lang.code
   doc.title = title
   doc.querySelector('link[rel=canonical]')!.setAttribute('href', url)
+  const image = origin + shareImage(lang)
   const metadata = {
+    'og:image': image,
+    'twitter:image': image,
     description,
     'og:title': title,
     'og:description': description,

@@ -1,0 +1,207 @@
+/* One square SVG sits under a grid of native controls. The 6.25% inset
+   is the 50-unit margin in Artwork's 800-unit viewBox. */
+.playfield {
+  container-type: inline-size;
+  isolation: isolate;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.board-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+.board-frame,
+.demo-position {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.board-grid,
+.demo-trail {
+  position: absolute;
+  inset: 6.25%;
+}
+.board-grid {
+  display: grid;
+  grid-template: repeat(7, 1fr) / repeat(7, 1fr);
+}
+.square {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+[data-player='R'] {
+  --piece: var(--red);
+}
+[data-player='B'] {
+  --piece: var(--blue);
+}
+.square button {
+  position: absolute;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.square button:disabled {
+  cursor: default;
+}
+.square button:focus-visible {
+  outline: 3px solid var(--goal);
+  outline-offset: -2px;
+  z-index: 8;
+}
+.stone {
+  width: 84%;
+  height: 84%;
+}
+.stone[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 max(1.5px, 0.53cqi) var(--goal);
+}
+[data-board-style='chamber'] :is(.move-target, .place-target)::before {
+  transform: rotate(45deg) scale(0.83);
+  border-radius: 1px;
+  box-shadow: none;
+}
+.playfield .disc {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: land 150ms ease-out;
+}
+@keyframes land {
+  from {
+    transform: scale(0.84);
+  }
+}
+.wall-target {
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+}
+.wall-target.top,
+.wall-target.bottom {
+  width: 60%;
+  height: clamp(20px, 5cqi, 30px);
+}
+.wall-target.left,
+.wall-target.right {
+  height: 60%;
+  width: clamp(20px, 5cqi, 30px);
+}
+.wall-target.top {
+  top: 0;
+  transform: translateY(-50%);
+}
+.wall-target.bottom {
+  bottom: 0;
+  transform: translateY(50%);
+}
+.wall-target.left {
+  left: 0;
+  transform: translateX(-50%);
+}
+.wall-target.right {
+  right: 0;
+  transform: translateX(50%);
+}
+.wall-target::after {
+  content: '';
+  background: var(--goal);
+  box-shadow:
+    0 0 0 1.5px var(--mark),
+    0 1px 4px #0007;
+  width: 100%;
+  height: clamp(5px, 1.5cqi, 10px);
+  border-radius: 8px;
+}
+.wall-target.left::after,
+.wall-target.right::after {
+  height: 100%;
+  width: clamp(5px, 1.5cqi, 10px);
+}
+.move-target,
+.place-target {
+  inset: 0;
+  border-radius: 1cqi;
+  display: grid;
+  place-items: center;
+}
+.move-target::before,
+.square[data-guide] .place-target::before {
+  content: '';
+  width: 19%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--goal);
+  box-shadow: 0 0 0 0.35cqi var(--mark);
+}
+.square[data-guide]::after {
+  position: absolute;
+  content: '';
+  inset: 4%;
+  border-radius: 1.2cqi;
+  border: 0.76cqi solid var(--goal);
+  box-shadow: inset 0 0 0 0.35cqi var(--mark);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .stone:enabled:hover {
+    outline: 1px dashed var(--goal);
+  }
+  .wall-target:hover::after {
+    background: #dc6219;
+  }
+  .place-target:hover,
+  .move-target:hover {
+    background: #087a613a;
+  }
+}
+.ai-trace {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 5;
+  fill: none;
+  color: #27324b;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trace-move polyline {
+  stroke-dasharray: 1;
+  animation: trace-route 0.44s ease-out both;
+  animation-delay: inherit;
+}
+.trace-land,
+.trace-wall,
+.trace-move {
+  animation: trace-focus 2.65s ease-out both;
+}
+@keyframes trace-route {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes trace-focus {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  64% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-trace {
+    opacity: 0.84;
+  }
+}

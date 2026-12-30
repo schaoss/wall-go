@@ -1,12 +1,17 @@
 import { create } from 'zustand'
-import type { GameSnapshot, Player, State } from '@/lib/types'
+import type { GameSnapshot, HistoryFrame, Player, State } from '@/lib/types'
 import { makeInitialState, snapshotFromState } from './gameState'
+import { traceAction } from '@/utils/aiTrace'
 import { applyAction, select } from '@/utils/rules'
 
 const human = (s: GameSnapshot, side: Player | null) =>
   !side || s.turn === side || s.phase === 'finished'
 
-function history(past: GameSnapshot[], future: GameSnapshot[], side: Player | null) {
+function checkpoint(s: State): HistoryFrame {
+  return { ...snapshotFromState(s), aiTrail: s.aiTrail }
+}
+
+function history(past: HistoryFrame[], future: HistoryFrame[], side: Player | null) {
   return {
     _history: past,
     _future: future,
@@ -19,9 +24,15 @@ export const useGame = create<State>((set, get) => ({
   ...makeInitialState(),
   ...history([], [], null),
   humanSide: null,
+  aiTrail: [],
   turnId: 0,
   resetGame() {
-    set((s) => ({ ...makeInitialState(), ...history([], [], s.humanSide), turnId: s.turnId + 1 }))
+    set((s) => ({
+      ...makeInitialState(),
+      aiTrail: [],
+      ...history([], [], s.humanSide),
+      turnId: s.turnId + 1,
+    }))
   },
   setHumanSide(humanSide) {
     set({ humanSide })
@@ -33,7 +44,7 @@ export const useGame = create<State>((set, get) => ({
     const s = get()
     if (!s.canUndo) return
     const past = s._history.slice()
-    const future = [snapshotFromState(s), ...s._future]
+    const future = [checkpoint(s), ...s._future]
     while (past.length && !human(past[past.length - 1], s.humanSide)) future.unshift(past.pop()!)
     // A partial move and its reversal belong to the same human turn.
     // Crossing a wall or placement still cancels obsolete Worker replies.
@@ -47,7 +58,7 @@ export const useGame = create<State>((set, get) => ({
   redo() {
     const s = get()
     if (!s.canRedo) return
-    const past = [...s._history, snapshotFromState(s)]
+    const past = [...s._history, checkpoint(s)]
     const future = s._future.slice()
     while (future.length > 1 && !human(future[0], s.humanSide)) past.push(future.shift()!)
     const next = future.shift()!
@@ -80,9 +91,14 @@ export const useGame = create<State>((set, get) => ({
     const before = snapshotFromState(s)
     const next = applyAction(before, action)
     if (!next) return false
+    // Keep double placements (and Red's first move) together. If the other
+    // side is blocked, do not accumulate a whole endgame of computer turns.
+    const placements = s.aiTrail.some((turn) => turn.wall) ? [] : s.aiTrail
     set({
       ...next,
-      ...history([...s._history, before], [], s.humanSide),
+      aiTrail:
+        s.humanSide && s.humanSide !== s.turn ? [...placements, traceAction(s.board, action)] : [],
+      ...history([...s._history, { ...before, aiTrail: s.aiTrail }], [], s.humanSide),
       turnId: s.turnId + Number(!next.stepsTaken),
     })
     return true
