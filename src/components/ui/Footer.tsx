@@ -27,7 +27,10 @@ export default function Footer() {
         target="_blank"
         rel="noopener noreferrer"
       >
-        GitHub <span aria-hidden="true">↗</span>
+        GitHub
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 13 13 3M4 3h9v9" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
       </a>
     </footer>
   )
