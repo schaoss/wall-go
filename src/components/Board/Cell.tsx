@@ -101,6 +101,7 @@ export default function Cell({
         territoryOwner === 'R' && 'bg-rose-100 dark:bg-rose-900/60',
         territoryOwner === 'B' && 'bg-indigo-100 dark:bg-indigo-900/60',
       )}
+      data-testid={`cell-${x}-${y}`}
       data-cell-x={x}
       data-cell-y={y}
     >
