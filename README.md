@@ -1,8 +1,21 @@
 # Wall Go
 
-[Play Wall Go](https://wallgo.garyc.fyi/) in a browser. Share one device with a friend or play against four levels of AI. Choose who starts, switch between light and dark themes and play in English, 繁體中文, 简体中文, 日本語, 한국어 or Español.
+**[Play Wall Go](https://wallgo.garyc.fyi/)** · [繁體中文](https://wallgo.garyc.fyi/zh-Hant/) · [简体中文](https://wallgo.garyc.fyi/zh-Hans/) · [日本語](https://wallgo.garyc.fyi/ja/) · [한국어](https://wallgo.garyc.fyi/ko/) · [Español](https://wallgo.garyc.fyi/es/)
 
-![Wall Go](./public/share.png)
+Move a stone, build a wall and claim territory on a 7×7 board. Play for free in a browser on a phone, tablet or desktop. No account is required.
+
+[![Wall Go on a 7×7 board with red and blue stones and walls](./public/share.png)](https://wallgo.garyc.fyi/)
+
+## Start a game
+
+- **Play vs AI** lets you choose a difficulty and play first as Red, second as Blue or a random color. Selecting a side starts the match.
+- **2 Players** starts a local game. Take turns on the same device. During setup, Blue places twice in a row.
+- **Game Rules** explains placement, movement, timing and scoring. If you open it during a game, the clock keeps running and stays visible.
+- Use the globe to change languages and the sun or moon to switch themes. Your current game stays in place.
+
+### 牆壁圍棋快速入門
+
+[打開繁體中文版](https://wallgo.garyc.fyi/zh-Hant/)，選「雙人對戰」共用一台裝置，或選「挑戰 AI」後挑選難度和先後手。開局依紅、藍、藍、紅的順序各補一子。接著每回合選一顆己方棋子，原地不動或移動一至兩步，再築一道牆。移動和築牆共用 90 秒。當紅藍雙方完全隔開時，領地多的一方獲勝。同分先比最大單塊領地，仍相同則和局。
 
 ## How to play
 
@@ -12,13 +25,20 @@
 4. Each placement gets 90 seconds. Moving and building share one 90-second deadline. At timeout the game places a stone on a random empty square during setup or builds a random legal wall during play. If a stone has moved, the wall must touch it.
 5. When no region contains both colors, the game ends. Count every square in each region occupied by one color, including the stones. Empty regions are neutral. Compare totals, then the largest individual region, then declare a draw if still tied.
 
-Use the board edges or the separate direction buttons to build. Undo and redo are available until scoring. Against AI, undo returns to a human decision. Play Again keeps your mode, color and difficulty and clears both history stacks.
+Tap an open edge of the selected square or use a direction button below the board. Coordinates run from A7 in the upper left to G1 in the lower right. Undo and redo are available until scoring. Undoing or redoing a move within the same turn preserves the time remaining. Against AI, undo returns to a human decision. Play Again keeps your mode, color and difficulty and clears both history stacks.
 
 The [WallZero rules overview](https://arxiv.org/html/2606.17847v1#S2.SS1) is a reference for the two-player mechanics. This project's timer, timeout handling and tiebreak are specified above. Online play and three- or four-player games are deferred.
 
 ## AI difficulty
 
-Beginner picks the best of four random legal turns. Easy evaluates every legal turn and varies its choice among close alternatives. Medium is the default and keeps the previous Hard strategy. Hard looks up to five turns ahead, including the opponent's replies. Each turn in the search includes any movement and the required wall, or a single setup placement.
+| Difficulty | How the AI chooses |
+| --- | --- |
+| Beginner · 入門 | Picks the best of four randomly sampled legal turns. |
+| Easy · 簡單 | Evaluates all legal turns and varies its choice among close alternatives. |
+| Medium · 中等 | Searches up to three moves ahead. This is the default. |
+| Hard · 困難 | Considers up to ten initial choices and searches up to five moves ahead. |
+
+Each move in the search is a single setup placement or one player's movement and required wall. Both search depths include the opponent's replies.
 
 ## Development
 
