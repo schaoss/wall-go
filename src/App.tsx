@@ -1,3 +1,4 @@
+import { readPreference, writePreference } from './lib/preferences'
 import { useEffect, useState } from 'react'
 import { useGame } from './store'
 import { openRules } from './lib/analytics'
@@ -18,7 +19,7 @@ export default function App() {
   const [aiLevel, setAiLevel] = useState<AiLevel>('middle')
   const [dark, setDark] = useState(() => {
     if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('theme')
+      const stored = readPreference('theme')
       if (stored === 'dark') return true
       if (stored === 'light') return false
       return window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -30,10 +31,10 @@ export default function App() {
     const root = document.documentElement
     if (dark) {
       root.classList.add('dark')
-      localStorage.setItem('theme', 'dark')
+      writePreference('theme', 'dark')
     } else {
       root.classList.remove('dark')
-      localStorage.setItem('theme', 'light')
+      writePreference('theme', 'light')
     }
   }, [dark])
 
@@ -42,6 +43,7 @@ export default function App() {
     <>
       {mode === null || mode === undefined ? (
         <GameModeMenu
+          showingRules={showRule}
           learn={() => setLearning(true)}
           start={(m, level, side) => {
             useGame.getState().resetGame()

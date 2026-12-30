@@ -31,7 +31,8 @@ export default function Tutorial({
   }, [index])
   useEffect(() => {
     function leave(e: KeyboardEvent) {
-      if (e.key === 'Escape' && !e.defaultPrevented) exit()
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]'))
+        exit()
     }
     document.addEventListener('keydown', leave)
     return () => document.removeEventListener('keydown', leave)

@@ -12,17 +12,20 @@ Move a stone, build a wall and claim territory on a 7×7 board. Play for free in
 - **2 Players** starts a local game. Take turns on the same device. During setup, Blue places twice in a row.
 - **Guided tutorial** lets you practice a corner enclosure in six steps. Use the highlighted squares and edges to score your first point. Go back or restart at any time. The tutorial has no timer and keeps its own board.
 - **Game Rules** explains placement, movement, timing and scoring. If you open it during a game, the clock keeps running and stays visible.
-- Use the globe to change languages and the sun or moon to switch themes. Your current game stays in place.
+- **Board style** opens a preview of Classic, The Chamber, Ink on Paper and Night Play. Use the grid icon on the home screen, in a match or during the tutorial. The browser remembers your choice independently of the sun and moon control. Changing boards keeps the current turn and clock.
+- The home screen shows **AI vs AI**. Both sides play on Easy, starting from a ten-turn example. After scoring, the next game starts with the opening placements. Use the pause and play button to control the demo. With reduced motion enabled it starts paused.
 
 ### 牆壁圍棋快速入門
 
 [打開繁體中文版](https://wallgo.garyc.fyi/zh-Hant/)，選「雙人對戰」共用一台裝置，或選「挑戰 AI」後挑選難度和先後手。開局依紅、藍、藍、紅的順序各補一子。接著每回合選一顆己方棋子，原地不動或移動一至兩步，再築一道牆。移動和築牆共用 90 秒。當紅藍雙方完全隔開時，領地多的一方獲勝。同分先比最大單塊領地，仍相同則和局。
 
-第一次玩可以選「互動教學」，照著提示在 A7 圍出第一分。棋盤上的綠點是能移動到的格子，綠線是能築牆的邊。對戰 AI 時，在選子前按「重播 AI」可以再看一次對方的走法，倒數會繼續。
+第一次玩可以選「互動教學」，照著提示在 A7 圍出第一分。格子中央的記號是移動目標，棋子旁的短線是能築牆的邊。對戰 AI 時，在選子前按「重播 AI」可以再看一次對方的走法，倒數會繼續。
 
-| 互動教學 | 移動與築牆 | AI 落子回放 |
-| :---: | :---: | :---: |
-| ![教學中標出的 A7 目標格](docs/screenshots/guide.png) | ![棋盤上的移動圓點與可築牆的邊](docs/screenshots/board.png) | ![深色模式下的 AI 移動路徑和新牆](docs/screenshots/replay.png) |
+點右上角的棋盤圖示，就能在「原版精修」、「密室對局」、「紙上棋譜」和「夜間競技」之間切換。首頁的兩個 AI 會即時對弈，可以隨時暫停。開局後，示範棋局會結束。
+
+| 棋盤樣式 | 互動教學 | 移動與築牆 | AI 落子回放 |
+| :---: | :---: | :---: | :---: |
+| ![四款棋盤預覽](docs/screenshots/styles.png) | ![教學中標出的 A7 目標格](docs/screenshots/guide.png) | ![棋盤上的移動圓點與可築牆的邊](docs/screenshots/board.png) | ![深色模式下的 AI 移動路徑和新牆](docs/screenshots/replay.png) |
 
 ## How to play
 
@@ -34,7 +37,7 @@ Move a stone, build a wall and claim territory on a 7×7 board. Play for free in
 
 ### Reading the board
 
-- Green dots indicate legal destinations. Green bars mark edges where you can build. Tap an edge or use a direction button. Coordinates run from A7 in the upper left to G1 in the lower right.
+- Dots or diamonds indicate legal destinations. Short bars around your stone mark edges where you can build. Tap an edge or use a direction button. Coordinates run from A7 in the upper left to G1 in the lower right.
 - Red and blue shading marks claimed squares. A region containing both colors is still contested. Wall color shows who built the wall. The stones inside the region determine ownership.
 - **Replay AI** repeats the last computer response before you select a stone. The route shows one shortest legal path between the recorded endpoints. The last arrow and direction indicate the wall. Consecutive computer placements appear in order. The clock keeps running, and replay never advances the game. With reduced motion enabled the marks are static.
 - Undo and redo are available until scoring. Undoing or redoing a move within the same turn preserves the time remaining. Against AI, undo returns to a human decision. Play Again keeps your mode, color and difficulty and clears both history stacks.
@@ -86,6 +89,8 @@ See [quality checks and measurements](docs/quality.md) for fixtures, budgets, co
 The site builds into `dist/`. Keep `public/CNAME` set to `wallgo.garyc.fyi` and Vite's relative asset base to support both the domain root and the Docker image's `/wall-go/` directory.
 
 The production build runs [the page generator](scripts/pages.ts) after Vite. It writes the English and default page at `/`, plus `/zh-Hant/`, `/zh-Hans/`, `/es/`, `/ja/` and `/ko/`. Each URL has its own canonical, language links and sharing metadata. Keep [the language list](src/site.ts) and translations in sync. The sitemap is generated automatically.
+
+Board colors are set in [boardStyles.ts](src/lib/boardStyles.ts). The game, live demo, picker and share cards use [Artwork.tsx](src/components/Board/Artwork.tsx). To refresh the six 1200 × 630 share cards with Chromium, Liberation Serif and Noto Serif CJK available, run `bun run cards` before the build and review the resulting images under `public/`. All cards use Ink on Paper regardless of a player's preferences.
 
 The root honors a saved language choice or the browser language. A localized path overrides that preference. Switching language in the game preserves the current turn. The game requires JavaScript, but the rules and links to other languages remain available without it.
 

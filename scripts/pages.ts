@@ -50,7 +50,7 @@ for (const lang of languages) {
   append(
     fallbackContent,
     'style',
-    '.welcome header, .welcome .modes {display:none} .start-grid {padding-top:2rem}',
+    '.welcome header, .welcome .modes, .welcome .demo-bar {display:none} .start-grid {padding-top:2rem}',
   )
   const main = append(fallbackContent, 'section')
   main.className = 'static-start'

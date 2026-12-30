@@ -1,3 +1,4 @@
+import { boardColors, useBoardStyle } from '@/lib/boardStyles'
 import { PLAYER_LIST, type AiLevel, type GameMode, type Player } from '@/lib/types'
 import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -31,6 +32,7 @@ export default function Game({
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
 }) {
   const { t } = useTranslation()
+  const style = useBoardStyle((s) => s.style)
   const state = useGame()
   const { board, players, turn, phase, stepsTaken, selected, legal, result } = state
   const live = useMemo(() => result ?? checkGameEnd(board, players), [board, players, result])
@@ -78,9 +80,10 @@ export default function Game({
           : t('game.steps', { count: 2 - stepsTaken })
 
   return (
-    <main className="match" data-turn={turn}>
+    <main style={boardColors(style)} className="match" data-turn={turn}>
       <header>
         <Navbar
+          clock={finished ? undefined : clock}
           onUndo={state.undo}
           onRedo={state.redo}
           canUndo={state.canUndo}

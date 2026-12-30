@@ -2,15 +2,18 @@ import LanguageThemeSwitcher from './LanguageThemeSwitcher'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AI_LEVELS, type AiLevel, type GameMode, type AiSide } from '../../lib/types'
+import Demo from '../Board/Demo'
 import Footer from './Footer'
 
 export default function GameModeMenu({
+  showingRules = false,
   learn,
   start,
   dark,
   setDark,
   setShowRule,
 }: {
+  showingRules?: boolean
   learn: () => void
   start: (mode: GameMode, level: AiLevel, side: AiSide) => void
   dark: boolean
@@ -60,13 +63,7 @@ export default function GameModeMenu({
           </h1>
           <p>{t('menu.intro')}</p>
         </section>
-        <img
-          className="sample-board"
-          src="./board.svg"
-          width="600"
-          height="570"
-          alt={t('seo.alt')}
-        />
+        <Demo suspended={showingRules} />
         {!showAiSelect ? (
           <div className="modes">
             {(['ai', 'pvp'] as const).map((mode) => (

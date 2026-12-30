@@ -1,3 +1,4 @@
+import { readPreference } from './lib/preferences'
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { detectLanguage, directory, languages, localize } from './site'
@@ -10,7 +11,7 @@ const explicit = languages.find(
   (lang) => directory(lang) && current.pathname.endsWith('/' + directory(lang)),
 )
 base.href = new URL(explicit ? '../' : './', current).href
-const saved = localStorage.getItem('i18nextLng')
+const saved = readPreference('i18nextLng')
 const lng = explicit?.code ?? detectLanguage([saved || '', ...navigator.languages])
 
 i18n.on('languageChanged', (code) => {

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && bun scripts/pages.ts",
+    "build": "tsc -b && vite build && bun --tsconfig-override ./tsconfig.app.json scripts/pages.ts",
+    "cards": "node scripts/cards.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "preview": "vite preview",

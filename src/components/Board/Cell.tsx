@@ -34,7 +34,7 @@ export default function Cell({
   const { t } = useTranslation()
   const { x, y } = pos
   const square = squareName(pos)
-  const { stone, wallTop, wallLeft } = cell
+  const { stone } = cell
   const canSelect =
     !!selectStone &&
     stone === turn &&
@@ -49,8 +49,6 @@ export default function Cell({
       data-owner={territory}
       data-guide={(guide && !guideDir) || undefined}
     >
-      {wallTop && <span className="wall top" data-player={wallTop} />}
-      {wallLeft && <span className="wall left" data-player={wallLeft} />}
       {stone && (
         <button
           type="button"

@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
+  // Count only match workers here. The self-play worker is covered in demo.spec.ts.
+  await page.addInitScript(() => localStorage.setItem('wallgo.pauseDemo', 'true'))
   await page.route('https://www.googletagmanager.com/**', (r) => r.fulfill({ body: '' }))
   await page.goto('/')
 })
@@ -22,10 +24,7 @@ test('finish the tutorial, revisit a step and start a clean local game', async (
   const bottom = page.getByRole('button', { name: 'Build bottom wall at A7' })
   await expect(bottom).toBeInViewport({ ratio: 1 })
   await bottom.click()
-  await expect(page.getByTestId('cell-6-0').locator('.wall.left')).toHaveAttribute(
-    'data-player',
-    'B',
-  )
+  await expect(page.locator('[data-square="6-0"] .wall.left')).toHaveAttribute('data-player', 'B')
   await page.getByRole('button', { name: /Previous/ }).click()
   await expect(bottom).toBeVisible()
   await expect(page.locator('.wall')).toHaveCount(0)
@@ -37,7 +36,7 @@ test('finish the tutorial, revisit a step and start a clean local game', async (
   await expect(page.getByRole('button', { name: 'Choose a game' })).toBeInViewport({ ratio: 1 })
   await page.getByRole('button', { name: 'Choose a game' }).click()
   await page.getByRole('button', { name: /2 Players/ }).click()
-  await expect(grid.locator('.wall')).toHaveCount(0)
+  await expect(page.locator('.wall')).toHaveCount(0)
   await expect(grid.locator('.stone')).toHaveCount(4)
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
   await expect(page.getByTestId('replay')).toHaveCount(0)

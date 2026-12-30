@@ -1,5 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
-import { BOARD_SIZE, type GameSnapshot, type Pos, type WallDir } from '@/lib/types'
+import { Artwork } from './Artwork'
+import { useBoardStyle, boardColors } from '@/lib/boardStyles'
+import type { GameSnapshot, Pos, WallDir } from '@/lib/types'
 import { same } from '@/utils/move'
 import { getTerritoryMap } from '@/utils/territory'
 import Cell from './Cell'
@@ -17,23 +19,18 @@ interface BoardProps extends BoardInput {
   children?: ReactNode
 }
 
-const files = Array.from({ length: BOARD_SIZE }, (_, x) => String.fromCharCode(65 + x))
-
 export default function Board({ position, guide, children, ...input }: BoardProps) {
   const { board, turn, phase, selected, legal } = position
+  const style = useBoardStyle((s) => s.style)
   const territory = useMemo(() => getTerritoryMap(board), [board])
   return (
-    <div data-testid="board-container" className="board-frame">
-      <div aria-hidden="true" className="board-files">
-        {files.map((file) => (
-          <span key={file}>{file}</span>
-        ))}
-      </div>
-      <div aria-hidden="true" className="board-ranks">
-        {files.map((file, i) => (
-          <span key={file}>{BOARD_SIZE - i}</span>
-        ))}
-      </div>
+    <div
+      data-testid="board-container"
+      className="board-frame"
+      data-board-style={style}
+      style={boardColors(style)}
+    >
+      <Artwork board={board} style={style} territory={territory} />
       <div data-testid="board-grid" className="board-grid">
         {board.map((row, y) =>
           row.map((cell, x) => {

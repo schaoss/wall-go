@@ -104,7 +104,7 @@
     },
     "build": {
       "title": "Termina con un muro",
-      "body": "Construye junto a la ficha que moviste. Toca la línea verde debajo de A7 o el botón ↓."
+      "body": "Construye junto a la ficha que moviste. Toca la línea resaltada debajo de A7 o el botón ↓."
     },
     "stay": {
       "title": "Quédate en tu sitio",
@@ -112,11 +112,22 @@
     },
     "close": {
       "title": "Cierra la salida",
-      "body": "Los bordes del tablero cuentan como muros. Toca la línea verde a la derecha de A7 o el botón →."
+      "body": "Los bordes del tablero cuentan como muros. Toca la línea resaltada a la derecha de A7 o el botón →."
     },
     "done": {
       "title": "¡Tu primer punto!",
       "body": "Solo tu ficha roja queda dentro de A7. Ganas {{score}} punto. Cuando los dos colores queden separados, gana quien tenga más territorio."
     }
+  },
+  "boards": {
+    "title": "Estilo del tablero",
+    "classic": "Clásico",
+    "chamber": "La cámara",
+    "ink": "Tinta y papel",
+    "night": "Nocturno"
+  },
+  "demo": {
+    "pause": "Pausar la partida de IA",
+    "play": "Reproducir la partida de IA"
   }
 }

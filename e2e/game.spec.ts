@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
+  // Count only match workers here. The self-play worker is covered in demo.spec.ts.
+  await page.addInitScript(() => localStorage.setItem('wallgo.pauseDemo', 'true'))
   await page.route('https://www.googletagmanager.com/**', (route) => route.fulfill({ body: '' }))
   await page.goto('/?utm_source=check#play')
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute(

@@ -104,7 +104,7 @@
     },
     "build": {
       "title": "Build to end your turn",
-      "body": "Build beside the stone you moved. Tap the green edge below A7 or choose “↓ bottom”."
+      "body": "Build beside the stone you moved. Tap the highlighted edge below A7 or choose “↓ bottom”."
     },
     "stay": {
       "title": "Try staying put",
@@ -112,11 +112,22 @@
     },
     "close": {
       "title": "Close the last gap",
-      "body": "The board edges count as walls. Tap the green edge to the right of A7 or choose “→ right”."
+      "body": "The board edges count as walls. Tap the highlighted edge to the right of A7 or choose “→ right”."
     },
     "done": {
       "title": "Your first point!",
       "body": "A7 is sealed with only your red stone inside. That earns {{score}} point. When the colors are fully separated, the larger territory wins."
     }
+  },
+  "boards": {
+    "title": "Board style",
+    "classic": "Classic",
+    "chamber": "The Chamber",
+    "ink": "Ink on Paper",
+    "night": "Night Play"
+  },
+  "demo": {
+    "pause": "Pause AI demo",
+    "play": "Play AI demo"
   }
 }

@@ -95,7 +95,7 @@ body {
   }
 }
 
-.match header button:not(.tool),
+.match header button:not(.tool, dialog button),
 .player-score,
 .directions button,
 .replay {
@@ -105,7 +105,7 @@ body {
   color: var(--ink);
   box-shadow: 0 2px 1px #15284009;
 }
-.match header button:not(.tool) {
+.match header button:not(.tool, dialog button) {
   min-width: 40px;
   display: inline-flex;
   align-items: center;
@@ -137,8 +137,7 @@ body {
   box-shadow: inset 0 0 0 1px var(--piece);
 }
 .player-score > span:first-child {
-  background: linear-gradient(140deg, var(--mid), var(--piece));
-  box-shadow: 0 1px var(--base);
+  background: var(--piece);
 }
 .turn-title {
   font-size: clamp(22px, 2.6vw, 32px);
@@ -371,8 +370,19 @@ body {
   .welcome .modes {
     gap: 10px;
   }
-  .welcome .sample-board {
-    max-width: 110px;
+  .welcome .start-grid:not(.choosing) .sample-board {
+    width: 244px;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+  }
+  .welcome .start-grid:not(.choosing) .demo-position {
+    width: 102px;
+  }
+  .welcome .start-grid:not(.choosing) .demo-bar {
+    flex-direction: column;
+    width: 104px;
+    gap: 0;
   }
   .lesson .arena {
     width: min(100%, max(256px, 100dvh - 305px));
