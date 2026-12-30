@@ -41,13 +41,27 @@
   z-index: 2;
 }
 .welcome footer {
+  flex-wrap: wrap;
+  column-gap: 12px;
   color: var(--muted);
   font-size: 0.83rem;
   font-weight: 500;
 }
 .welcome footer a {
-  padding: 10px 0;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
+.welcome footer a:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.welcome footer a:focus-visible,
 .welcome footer a:hover,
 .back:hover {
   text-decoration: underline;

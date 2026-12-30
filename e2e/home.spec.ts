@@ -41,6 +41,16 @@ test('six indexable language pages work without client scripts', async ({
       await expect(page.locator('main')).toContainText(menu.intro)
       await expect(page.locator('details')).toContainText(rule.content)
       await expect(page.locator('.static-start nav a')).toHaveCount(languages.length)
+      const footer = page.getByRole('contentinfo')
+      await expect(footer.getByRole('link')).toHaveCount(2)
+      await expect(footer.getByRole('link', { name: 'Gary Chu' })).toHaveAttribute(
+        'href',
+        'https://garyc.fyi/',
+      )
+      await expect(footer.getByRole('link', { name: 'Wall Go · GitHub' })).toHaveAttribute(
+        'href',
+        'https://github.com/schaoss/wall-go',
+      )
     }
   } finally {
     await page.close()
