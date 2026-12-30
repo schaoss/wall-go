@@ -12,7 +12,7 @@ interface CellProps extends BoardInput, Pick<GameSnapshot, 'board' | 'phase' | '
   legal: boolean
   territory: Player | null
   guide: boolean
-  guideDir?: WallDir
+  guideDirs?: WallDir[]
 }
 
 export default function Cell({
@@ -25,7 +25,7 @@ export default function Cell({
   legal,
   territory,
   guide,
-  guideDir,
+  guideDirs,
   selectStone,
   placeStone,
   moveTo,
@@ -47,7 +47,7 @@ export default function Cell({
       data-cell-x={x}
       data-cell-y={y}
       data-owner={territory}
-      data-guide={(guide && !guideDir) || undefined}
+      data-guide={(guide && !guideDirs) || undefined}
     >
       {stone && (
         <button
@@ -81,7 +81,7 @@ export default function Cell({
         getLegalWallActions(board, x, y).map(
           ({ dir }) =>
             dir &&
-            (!guideDir || dir === guideDir) && (
+            (!guideDirs || guideDirs.includes(dir)) && (
               <WallButton key={dir} dir={dir} square={square} onBuild={() => buildWall(pos, dir)} />
             ),
         )}

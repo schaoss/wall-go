@@ -90,33 +90,91 @@
     "prev": "Atrás",
     "restart": "Reiniciar",
     "play": "Elegir modo",
+    "chapters": {
+      "basics": "Mover y construir",
+      "corner": "Territorio",
+      "strategy": "Estrategia",
+      "endgame": "Final"
+    },
+    "preview": "¿Qué pasó?",
+    "retry": "Reintentar",
     "place": {
       "title": "Coloca la última ficha",
-      "body": "Juegas con rojas. El orden es rojo, azul, azul, rojo. Ya hay tres fichas nuevas. Toca C7 para colocar la última."
+      "body": "Juegas con rojas. Se colocan en orden rojo, azul, azul, rojo. Ya hay tres nuevas. Toca D6 para poner la última."
     },
     "select": {
-      "title": "Elige una ficha",
-      "body": "Empieza el rojo. Toca la ficha roja que acabas de colocar en C7."
+      "title": "Elige tu ficha",
+      "body": "Empieza el rojo. Ya tienes una ficha en B6. Elige D6 para rodear la esquina desde fuera."
     },
     "move": {
       "title": "Avanza dos casillas",
-      "body": "Toca A7 para pasar por B7. Puedes dar hasta dos pasos y girar, sin atravesar muros ni fichas."
+      "body": "Toca C7 para girar en C6. Puedes dar hasta dos pasos por turno, sin cruzar muros ni saltar fichas."
     },
     "build": {
-      "title": "Termina con un muro",
-      "body": "Construye junto a la ficha que moviste. Toca la línea resaltada debajo de A7 o el botón ↓."
+      "title": "Cierra el turno con un muro",
+      "body": "Construye junto a la ficha que moviste. Toca el borde izquierdo de C7 o pulsa «← izquierda»."
     },
-    "stay": {
-      "title": "Quédate en tu sitio",
-      "body": "El azul levantó un muro a la izquierda de G7. Vuelve a tocar tu ficha de A7. Puedes construir sin moverte."
+    "edge": {
+      "title": "Aprovecha los bordes",
+      "body": "Los bordes son muros. El muro azul sobre A5 ayuda a rodear las cuatro casillas marcadas. Toca C7."
+    },
+    "slide": {
+      "title": "Quédate fuera",
+      "body": "Toca C6 para dar un solo paso. Deja la ficha de B6 dentro de la esquina y esta fuera."
+    },
+    "extend": {
+      "title": "Une los muros",
+      "body": "Construye a la izquierda de C6 para alargar el muro. No se puede quitar. Mantén unidas las casillas que quieres."
+    },
+    "gap": {
+      "title": "Busca el último paso",
+      "body": "B6 aún conecta por abajo con las azules. Si hay dos colores en una zona, nadie puntúa. Toca C6."
+    },
+    "approach": {
+      "title": "Rodea el muro",
+      "body": "Toca B5. Baja hasta C5 y gira a la izquierda para esquivar el muro."
     },
     "close": {
-      "title": "Cierra la salida",
-      "body": "Los bordes del tablero cuentan como muros. Toca la línea resaltada a la derecha de A7 o el botón →."
+      "title": "¿Cómo cierras la esquina?",
+      "body": "Construye arriba o a la izquierda de B5. ¿Qué muro dejará solo fichas rojas en la zona marcada?",
+      "retry": "El muro izquierdo bloquea A5, pero B6 sigue conectado con las azules por B5. Aún no puntúas. Mira la línea discontinua."
+    },
+    "count": {
+      "title": "¿Cuántos puntos ganas?",
+      "body": "En la esquina hay una ficha roja y tres casillas vacías. ¿Cuántos puntos suma el rojo?",
+      "hint1": "Has contado la ficha. Las tres casillas vacías también cuentan. Inténtalo otra vez.",
+      "hint3": "Has contado los huecos. Suma también la casilla que ocupa tu ficha."
+    },
+    "expand": {
+      "title": "¿Con cuál avanzas?",
+      "body": "¡Bien, {{score}} puntos! La zona pertenece a las fichas que contiene, sin importar el color del muro. Elige B6 o B5 para ir al centro.",
+      "retry": "B6 solo se mueve dentro de tus cuatro casillas. Para ganar terreno, prueba con la ficha de fuera."
+    },
+    "advance": {
+      "title": "Deja espacio para avanzar",
+      "body": "B5 puede llegar al centro. Toca B4 para acercarte mientras la otra ficha guarda la esquina."
+    },
+    "divide": {
+      "title": "Traza una frontera",
+      "body": "Construye debajo de B4. Deja libres los lados para extender el muro a lo ancho del tablero."
+    },
+    "pause": {
+      "title": "¿Por qué no sumas más?",
+      "body": "Sigue caminos en horizontal y vertical sin cruzar muros. Los dos colores siguen unidos. Solo puntúa la esquina.",
+      "skip": "Avanzar 5 turnos"
+    },
+    "stay": {
+      "title": "Construye sin moverte",
+      "body": "Cinco turnos después, solo queda un paso entre D4 y D3. Elige D4 y deja la ficha ahí."
+    },
+    "finish": {
+      "title": "¿Qué muro acaba la partida?",
+      "body": "La partida termina cuando ninguna zona tiene los dos colores. Elige el último muro en D4.",
+      "retry": "Con el muro arriba, D4 sigue conectado con D3. La línea discontinua une los dos colores."
     },
     "done": {
-      "title": "¡Tu primer punto!",
-      "body": "Solo tu ficha roja queda dentro de A7. Ganas {{score}} punto. Cuando los dos colores queden separados, gana quien tenga más territorio."
+      "title": "Gana el rojo {{score}} a {{blue}}",
+      "body": "Las 4 casillas de la esquina más otras 24 suman {{score}}. Las zonas sin fichas no puntúan. En caso de empate decide la mayor zona."
     }
   },
   "boards": {

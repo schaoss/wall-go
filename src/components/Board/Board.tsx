@@ -15,7 +15,7 @@ export interface BoardInput {
 
 interface BoardProps extends BoardInput {
   position: GameSnapshot
-  guide?: { pos: Pos; dir?: WallDir }
+  guide?: { pos: Pos; other?: Pos; dirs?: WallDir[] }
   children?: ReactNode
 }
 
@@ -35,7 +35,7 @@ export default function Board({ position, guide, children, ...input }: BoardProp
         {board.map((row, y) =>
           row.map((cell, x) => {
             const pos = { x, y }
-            const target = same(guide?.pos, pos)
+            const target = same(guide?.pos, pos) || same(guide?.other, pos)
             return (
               <Cell
                 key={x + ',' + y}
@@ -48,7 +48,7 @@ export default function Board({ position, guide, children, ...input }: BoardProp
                 legal={legal.has(x + ',' + y)}
                 territory={territory[y][x]}
                 guide={target}
-                guideDir={guide?.dir}
+                guideDirs={guide?.dirs}
                 {...(!guide || target ? input : {})}
               />
             )
