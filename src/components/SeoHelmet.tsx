@@ -38,8 +38,6 @@ export default function SeoHelmet() {
           'Wall Go – Free online strategy board game inspired by Devil’s Plan. Play solo or with friends, territory scoring, undo/redo, and a modern UI. No signup needed, just play!',
         )}
       />
-      <meta property="og:url" content="https://schaoss.github.io/wall-go/" />
-      <meta property="og:image" content="https://schaoss.github.io/wall-go/cover.png" />
       <meta name="twitter:card" content="summary_large_image" />
       <meta
         name="twitter:title"
@@ -52,9 +50,6 @@ export default function SeoHelmet() {
           'Wall Go – Free online strategy board game inspired by Devil’s Plan. Play solo or with friends, territory scoring, undo/redo, and a modern UI. No signup needed, just play!',
         )}
       />
-      <meta name="twitter:image" content="https://schaoss.github.io/wall-go/cover.png" />
-      <link rel="icon" type="image" href="/wall-go/favicon.ico" />
-      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     </Helmet>
   )

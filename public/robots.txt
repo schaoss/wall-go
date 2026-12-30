@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://schaoss.github.io/wall-go/sitemap.xml
+Sitemap: https://wallgo.garyc.fyi/sitemap.xml
