@@ -51,7 +51,11 @@ The existing Google tag is optional. Browser tests stub the network script and i
 | `game_abandon` | Confirmed exit or nonpersisted pagehide during play | Phase and elapsed seconds |
 | `game_restart` | Same-settings rematch | Mode and optional AI settings |
 | `ai_timeout` | Search deadline or Worker watchdog | Phase and elapsed seconds |
-| `rules_open` | Rules opened | Screen and, in play, mode, optional AI settings and phase |
+| `rules_open` | Home rules link or in-match dialog | Screen and, in play, mode, optional AI settings and phase |
+| `rules_cta` | Game loads from a guide link | `action` (play or tutorial), `language` |
+| `tutorial_start`, `tutorial_complete` | Enter the tutorial or reach its result for the first time in that visit | `language` |
+
+For the guide funnel, compare sessions viewing a rules path with sessions that follow a guide link, complete a tutorial or start and finish a match. Split by device and language. These events use the existing tag and carry no move coordinates. Direct visits to a guide appear as page views.
 
 After release, compare completions per start, rematches per completion, abandonments by phase and AI timeouts per AI start. Split by mode and AI level. The AI winner is determined by comparing `winner` with `ai_side`. A rematch emits a restart and a fresh start. Browser exits can be missed, so abandonment and completion need not sum to 100%. Use DebugView to confirm receipt before interpreting live trends.
 
@@ -59,7 +63,7 @@ After release, compare completions per start, rematches per completion, abandonm
 
 - The first position is a fixed legal example. Each side uses the Easy strategy on a shared demo Worker. Expect roughly one turn every three seconds and a longer pause for the score. Reaching the end starts a new game. Stopping the demo, hiding the page or board, opening the rules, entering the tutorial or starting a match must release the Worker. Demo actions never enter match history or game analytics.
 - Compare the four styles on the same partial turn. Changing a style should preserve the deadline, selected stone, legal squares and undo stack. Check the stored style on reload, the Classic fallback with blocked storage, the separate dark mode toggle, and the four previews in portrait and landscape.
-- The six static pages should declare their own 1200 × 630 PNG in Open Graph and Twitter metadata. They all use the Ink on Paper palette. Search and social platforms control when they refresh cached previews.
+- The six home pages and six rules pages should declare their own 1200 × 630 PNG in Open Graph and Twitter metadata. They all use the Ink on Paper palette. Search and social platforms control when they refresh cached previews.
 
 ## Board, replay and tutorial
 

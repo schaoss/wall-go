@@ -12,6 +12,19 @@
       {"@context":"https://schema.org","@type":"WebSite","name":"Wall Go","url":"https://wallgo.garyc.fyi/"}
     </script>
     <meta name="theme-color" content="#f8f6ef" />
+    <script>
+      // Apply the stored palette before the first paint, including static rule pages.
+      (() => {
+        const root = document.documentElement
+        let theme, style
+        try {
+          theme = localStorage.getItem('theme')
+          style = localStorage.getItem('wallgo.boardStyle')
+        } catch { /* Use system colors when storage is unavailable. */ }
+        root.classList.toggle('dark', theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches))
+        if (['classic','chamber','ink','night'].includes(style)) root.dataset.theme = style
+      })()
+    </script>
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta property="og:type" content="website" />
@@ -39,6 +52,10 @@
     </script>
   </head>
   <body>
+    <script>
+      document.querySelector('meta[name="theme-color"]').content =
+        getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#f8f6ef'
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

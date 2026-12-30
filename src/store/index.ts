@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { GameSnapshot, HistoryFrame, Player, State } from '@/lib/types'
 import { makeInitialState, snapshotFromState } from './gameState'
 import { traceAction } from '@/utils/aiTrace'
+import { same } from '@/utils/move'
 import { applyAction, select } from '@/utils/rules'
 
 const human = (s: GameSnapshot, side: Player | null) =>
@@ -71,7 +72,8 @@ export const useGame = create<State>((set, get) => ({
   selectStone(pos) {
     const s = get()
     const selection = select(s, pos)
-    if (selection && human(s, s.humanSide)) set(selection)
+    if (selection && human(s, s.humanSide))
+      set(same(s.selected, pos) ? { selected: undefined, legal: new Set<string>() } : selection)
   },
   placeStone(pos) {
     get().play({ type: 'place', pos })

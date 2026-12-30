@@ -1,3 +1,4 @@
+import { transitionTheme } from '../../lib/transitionTheme'
 import BoardStylePicker from './BoardStylePicker'
 import { writePreference } from '../../lib/preferences'
 import { useTranslation } from 'react-i18next'
@@ -41,8 +42,9 @@ export default function LanguageThemeSwitcher({
         className="tool"
         aria-label={t('nav.theme')}
         title={t('nav.theme')}
+        data-start="theme"
         aria-pressed={dark}
-        onClick={() => setDark((d) => !d)}
+        onClick={() => transitionTheme(() => setDark((d) => !d))}
       >
         <svg
           aria-hidden="true"
@@ -79,6 +81,7 @@ export default function LanguageThemeSwitcher({
           ref={trigger}
           aria-expanded={open}
           title={t('nav.language')}
+          data-start="language"
           aria-label={t('nav.language')}
           className="tool"
           onClick={() => setOpen(!open)}

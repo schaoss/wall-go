@@ -34,6 +34,23 @@ describe('Game Store', () => {
     expect(result.current.phase).toBe('playing')
   })
 
+  it('allows deselection only before movement, preserving the turn and history', () => {
+    startPlay()
+    const s = useGame.getState()
+    const origin = { x: 0, y: 0 }
+    const next = { x: 0, y: 1 }
+    s.selectStone(origin)
+    s.selectStone(origin)
+    expect(useGame.getState().selected).toBeUndefined()
+    expect(useGame.getState().legal.size).toBe(0)
+    expect(useGame.getState()._history).toBe(s._history)
+    s.selectStone(origin)
+    s.moveTo(next)
+    s.selectStone(next)
+    expect(useGame.getState().selected).toEqual(next)
+    expect(useGame.getState().turnId).toBe(s.turnId)
+  })
+
   it('moveTo: 棋子移動與步數', () => {
     const { result } = renderHook(() => useGame())
     startPlay()

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { AiLevel } from '@/lib/types'
+import type { AiLevel, Player, PlayerAction } from '@/lib/types'
 import { useGame } from '@/store'
 import { snapshotFromState } from '@/store/gameState'
 import { fallback } from '@/utils/rules'
@@ -7,7 +7,9 @@ import { Computer } from '@/agents/Computer'
 
 export const TURN_MS = 90000
 
-export function useTurn(level: AiLevel, onTimeout: () => void) {
+export type AutoPlay = { side: Player; action: PlayerAction }
+
+export function useTurn(level: AiLevel, onTimeout: () => void, notify?: (play: AutoPlay) => void) {
   const [computer] = useState(() => new Computer())
   const [seconds, setSeconds] = useState(TURN_MS / 1000)
   const turnId = useGame((s) => s.turnId)
@@ -20,29 +22,30 @@ export function useTurn(level: AiLevel, onTimeout: () => void) {
     }
     const deadline = Date.now() + TURN_MS
     setSeconds(TURN_MS / 1000)
-    const finish = () => {
+    const finish = (timedOut: boolean) => {
       const current = useGame.getState()
       if (current.turnId !== turnId) return
       const action = fallback(current)
-      if (action) current.play(action, turnId)
+      if (action && current.play(action, turnId) && timedOut)
+        notify?.({ side: current.turn, action })
     }
     const timer = setInterval(() => {
       const left = Math.max(0, deadline - Date.now())
       setSeconds(Math.ceil(left / 1000))
-      if (!left) finish()
+      if (!left) finish(true)
     }, 250)
     const cancel =
       s.humanSide && s.turn !== s.humanSide
         ? computer.request(turnId, snapshotFromState(s), level, ({ action, timedOut }) => {
             if (useGame.getState().turnId !== turnId) return
             if (timedOut) onTimeout()
-            if (!action || !s.play(action, turnId)) finish()
+            if (!action || !s.play(action, turnId)) finish(!!timedOut)
           })
         : undefined
     return () => {
       clearInterval(timer)
       cancel?.()
     }
-  }, [turnId, level, computer, onTimeout])
+  }, [turnId, level, computer, onTimeout, notify])
   return seconds
 }

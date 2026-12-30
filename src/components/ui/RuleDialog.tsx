@@ -5,11 +5,12 @@ interface RuleDialogProps {
   open: boolean
   onClose: () => void
   clock?: string
+  notice?: string
 }
 
 // The four diagrams follow the same setup, movement, clock and scoring
-// sections as the text-only version of the rules on each static page.
-function Diagram({ index }: { index: number }) {
+// sections as the illustrated guide in each language.
+export function Diagram({ index }: { index: number }) {
   const size = index === 0 ? 7 : 3
   return (
     <svg viewBox="0 0 84 84" aria-hidden="true" className="rule-diagram" fill="none">
@@ -74,7 +75,7 @@ function Diagram({ index }: { index: number }) {
   )
 }
 
-export default function RuleDialog({ open, onClose, clock }: RuleDialogProps) {
+export default function RuleDialog({ open, onClose, clock, notice }: RuleDialogProps) {
   const { t } = useTranslation()
   if (!open) return null
   const label = t('rule.title')
@@ -120,6 +121,11 @@ export default function RuleDialog({ open, onClose, clock }: RuleDialogProps) {
               )
             })}
         </div>
+        {notice && (
+          <p className="timeout-note" role="status">
+            {notice}
+          </p>
+        )}
         {clock && (
           <p role="timer">
             {t('rule.clock')} · {clock}

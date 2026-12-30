@@ -229,9 +229,6 @@
   grid-area: actions;
   line-height: 1.65;
 }
-.start-grid noscript {
-  display: contents;
-}
 .static-start p {
   white-space: pre-line;
   margin: 12px 0;
@@ -480,4 +477,24 @@
     gap: 5px;
     font-size: 13px;
   }
+}
+
+#startup {
+  position: fixed;
+  z-index: 80;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--primary);
+  color: var(--on-primary);
+  border-radius: var(--curve);
+  padding: 12px 18px;
+  width: max-content;
+  max-width: 94%;
+  text-align: center;
+  box-shadow: var(--lift-primary);
+}
+#startup a {
+  text-decoration: underline;
+  padding-block: 12px;
 }

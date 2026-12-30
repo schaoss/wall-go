@@ -13,6 +13,9 @@ type Event =
   | 'game_restart'
   | 'ai_timeout'
   | 'rules_open'
+  | 'rules_cta'
+  | 'tutorial_start'
+  | 'tutorial_complete'
 
 function send(name: Event, fields: Record<string, string | number>) {
   try {
@@ -20,6 +23,14 @@ function send(name: Event, fields: Record<string, string | number>) {
   } catch {
     // Analytics is optional even when a blocker replaces gtag.
   }
+}
+
+export function fromRules(action: 'tutorial' | 'play', language: string) {
+  send('rules_cta', { action, language })
+}
+
+export function tutorialEvent(event: 'tutorial_start' | 'tutorial_complete', language: string) {
+  send(event, { language })
 }
 
 export function openRules() {

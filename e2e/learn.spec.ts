@@ -91,7 +91,7 @@ test('finish the tutorial, revisit a step and start a clean local game', async (
       .filter((event) => event[0] === 'event')
       .map((event) => event[1]),
   )
-  expect(starts).toEqual(['game_start'])
+  expect(starts).toEqual(['tutorial_start', 'tutorial_complete', 'game_start'])
 })
 
 test('the endgame plays each real turn and going back cancels pending moves', async ({ page }) => {
