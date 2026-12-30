@@ -12,8 +12,8 @@ import { checkGameEnd } from '@/utils/game'
 import { getLegalWallActions } from '@/utils/wall'
 import { GameEvents } from '@/lib/analytics'
 import { useTurn } from './useTurn'
-
-const arrows = { top: '↑', left: '←', right: '→', bottom: '↓' }
+import { ReplayButton, ReplayMarks } from './Board/Replay'
+import WallChoices from './Board/WallChoices'
 
 export default function Game({
   gameMode,
@@ -34,6 +34,7 @@ export default function Game({
   const state = useGame()
   const { board, players, turn, phase, stepsTaken, selected, legal, result } = state
   const live = useMemo(() => result ?? checkGameEnd(board, players), [board, players, result])
+  const [replay, setReplay] = useState(0)
   const [showRule, setShowRule] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [events] = useState(() => new GameEvents(gameMode, aiLevel, aiSide))
@@ -62,6 +63,7 @@ export default function Game({
     setGameMode(null)
   }
   const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+  const showTrail = gameMode === 'ai' && !thinking && !selected && state.aiTrail.length > 0
   const placement = state.stonesPlaced.R + state.stonesPlaced.B - 3
   const instruction = thinking
     ? t('game.thinking')
@@ -76,7 +78,7 @@ export default function Game({
           : t('game.steps', { count: 2 - stepsTaken })
 
   return (
-    <main className="match min-h-dvh bg-gradient-to-br from-rose-50 via-indigo-50 to-amber-50 dark:from-zinc-900 dark:via-zinc-800 dark:to-zinc-900 text-zinc-900 dark:text-zinc-100">
+    <main className="match" data-turn={turn}>
       <header>
         <Navbar
           onUndo={state.undo}
@@ -98,7 +100,7 @@ export default function Game({
                 {placing && ' ' + placement + '/4'}
                 {gameMode === 'ai' ? ' · ' + t('menu.ai.levels.' + aiLevel) : ''}
               </p>
-              <h1 className="text-xl font-extrabold" aria-live="polite">
+              <h1 className="turn-title font-extrabold" aria-live="polite">
                 {finished ? (
                   result?.winner ? (
                     t('game.won', { color: color(result.winner) })
@@ -145,7 +147,9 @@ export default function Game({
             {PLAYER_LIST.map((p) => (
               <div
                 key={p}
-                className="flex flex-1 items-center gap-2 rounded-lg bg-white/80 dark:bg-zinc-900/70 px-3 py-1 border border-zinc-200 dark:border-zinc-700"
+                className="player-score"
+                data-current={(!finished && p === turn) || undefined}
+                data-player={p}
               >
                 <span
                   className={
@@ -180,18 +184,21 @@ export default function Game({
         </section>
         <div className="playfield" aria-busy={thinking}>
           <Board
-            board={board}
-            phase={phase}
-            turn={turn}
-            selected={selected ?? null}
-            legal={legal}
+            position={state}
             placeStone={active && placing ? state.placeStone : undefined}
             selectStone={active && !stepsTaken ? state.selectStone : undefined}
             moveTo={active ? state.moveTo : undefined}
             buildWall={active ? state.buildWall : undefined}
-          />
+          >
+            {showTrail && (
+              <ReplayMarks side={aiSide} key={state.turnId + '-' + replay} trail={state.aiTrail} />
+            )}
+          </Board>
         </div>
-        <div className="controls flex flex-col items-center gap-2">
+        <div className="controls">
+          {showTrail && (
+            <ReplayButton trail={state.aiTrail} replay={() => setReplay((n) => n + 1)} />
+          )}
           {finished ? (
             <div className="flex gap-2">
               <GameButton
@@ -205,24 +212,12 @@ export default function Game({
               </GameButton>
               <GameButton onClick={home}>{t('menu.home')}</GameButton>
             </div>
-          ) : (
-            <div className="flex flex-wrap gap-2 justify-center min-h-11">
-              {selected &&
-                choices.map(
-                  ({ dir }) =>
-                    dir && (
-                      <button
-                        key={dir}
-                        type="button"
-                        className="cursor-pointer min-w-12 h-11 rounded-lg text-sm font-semibold bg-white dark:bg-zinc-800 shadow-sm border border-zinc-300 dark:border-zinc-600 hover:border-indigo-500 px-2"
-                        onClick={() => state.buildWall(selected, dir)}
-                      >
-                        {arrows[dir]} {t('game.wall.' + dir)}
-                      </button>
-                    ),
-                )}
-            </div>
-          )}
+          ) : selected && active ? (
+            <WallChoices
+              dirs={choices.flatMap(({ dir }) => (dir ? [dir] : []))}
+              choose={(dir) => state.buildWall(selected, dir)}
+            />
+          ) : null}
           <GameButton
             text
             onClick={() => {

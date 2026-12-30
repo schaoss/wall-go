@@ -44,9 +44,19 @@ export default function Navbar({
       </div>
       <div className="flex gap-2 items-center">
         <GameButton onClick={onHome} ariaLabel={t('nav.menu', 'Menu')}>
-          <span role="img" aria-label={t('nav.menu', 'Menu')} className="text-xl">
-            🏠
-          </span>
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 10 12 3l9 7v10h-6v-7H9v7H3Z" />
+          </svg>
         </GameButton>
         <LanguageThemeSwitcher dark={dark} setDark={setDark} />
       </div>

@@ -67,7 +67,8 @@
       "largest": "Totals tied. The largest single territory wins.",
       "draw": "Both totals and largest territories match."
     },
-    "againBlue": "Blue places a second stone"
+    "againBlue": "Blue places a second stone",
+    "replay": "Replay AI"
   },
   "seo": {
     "title": "Wall Go | Play a territory game against AI or a friend",
@@ -83,5 +84,39 @@
     "menu": "Menu",
     "theme": "Toggle theme",
     "language": "Change language"
+  },
+  "lesson": {
+    "title": "Guided tutorial",
+    "prev": "Previous",
+    "restart": "Restart",
+    "play": "Choose a game",
+    "place": {
+      "title": "Place the final stone",
+      "body": "You’re Red. Setup goes Red, Blue, Blue, Red. Three stones are in place. Tap C7 to add the last one."
+    },
+    "select": {
+      "title": "Choose your stone",
+      "body": "Red goes first. Tap your new stone on C7 to select it."
+    },
+    "move": {
+      "title": "Move two squares",
+      "body": "Tap A7 to move through B7. You can take up to two steps and turn, but cannot cross walls or stones."
+    },
+    "build": {
+      "title": "Build to end your turn",
+      "body": "Build beside the stone you moved. Tap the green edge below A7 or choose “↓ bottom”."
+    },
+    "stay": {
+      "title": "Try staying put",
+      "body": "Blue built a wall to the left of G7. Tap your stone on A7 again. This time you can build without moving."
+    },
+    "close": {
+      "title": "Close the last gap",
+      "body": "The board edges count as walls. Tap the green edge to the right of A7 or choose “→ right”."
+    },
+    "done": {
+      "title": "Your first point!",
+      "body": "A7 is sealed with only your red stone inside. That earns {{score}} point. When the colors are fully separated, the larger territory wins."
+    }
   }
 }

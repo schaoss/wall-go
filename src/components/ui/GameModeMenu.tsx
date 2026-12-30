@@ -5,11 +5,13 @@ import { AI_LEVELS, type AiLevel, type GameMode, type AiSide } from '../../lib/t
 import Footer from './Footer'
 
 export default function GameModeMenu({
+  learn,
   start,
   dark,
   setDark,
   setShowRule,
 }: {
+  learn: () => void
   start: (mode: GameMode, level: AiLevel, side: AiSide) => void
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
@@ -120,6 +122,22 @@ export default function GameModeMenu({
                 </svg>
               </button>
             ))}
+            <button type="button" className="learn" onClick={learn}>
+              <svg
+                width="21"
+                height="21"
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M10 8l6 4-6 4Z" />
+              </svg>
+              {t('lesson.title')}
+            </button>
           </div>
         ) : (
           <div

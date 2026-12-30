@@ -1,5 +1,6 @@
 /* The menu has two primary actions at every viewport size. */
-.welcome {
+.welcome,
+.match {
   --paper: #f8f6ef;
   --ink: #19273f;
   --muted: #535f72;
@@ -11,7 +12,8 @@
   font-family: ui-sans-serif, system-ui, sans-serif;
   background: var(--paper);
 }
-.dark .welcome {
+.dark .welcome,
+.dark .match {
   --paper: #131c2e;
   --ink: #fffaf0;
   --muted: #bdc9df;

@@ -67,7 +67,8 @@
       "largest": "Empate en puntos. Decide el mayor territorio.",
       "draw": "Empate en puntos y en territorio mayor."
     },
-    "againBlue": "El azul coloca otra ficha"
+    "againBlue": "El azul coloca otra ficha",
+    "replay": "Repetir IA"
   },
   "seo": {
     "title": "Wall Go | Juego de estrategia para dos o contra la IA",
@@ -83,5 +84,39 @@
     "menu": "Menú",
     "theme": "Cambiar tema",
     "language": "Cambiar idioma"
+  },
+  "lesson": {
+    "title": "Tutorial interactivo",
+    "prev": "Atrás",
+    "restart": "Reiniciar",
+    "play": "Elegir modo",
+    "place": {
+      "title": "Coloca la última ficha",
+      "body": "Juegas con rojas. El orden es rojo, azul, azul, rojo. Ya hay tres fichas nuevas. Toca C7 para colocar la última."
+    },
+    "select": {
+      "title": "Elige una ficha",
+      "body": "Empieza el rojo. Toca la ficha roja que acabas de colocar en C7."
+    },
+    "move": {
+      "title": "Avanza dos casillas",
+      "body": "Toca A7 para pasar por B7. Puedes dar hasta dos pasos y girar, sin atravesar muros ni fichas."
+    },
+    "build": {
+      "title": "Termina con un muro",
+      "body": "Construye junto a la ficha que moviste. Toca la línea verde debajo de A7 o el botón ↓."
+    },
+    "stay": {
+      "title": "Quédate en tu sitio",
+      "body": "El azul levantó un muro a la izquierda de G7. Vuelve a tocar tu ficha de A7. Puedes construir sin moverte."
+    },
+    "close": {
+      "title": "Cierra la salida",
+      "body": "Los bordes del tablero cuentan como muros. Toca la línea verde a la derecha de A7 o el botón →."
+    },
+    "done": {
+      "title": "¡Tu primer punto!",
+      "body": "Solo tu ficha roja queda dentro de A7. Ganas {{score}} punto. Cuando los dos colores queden separados, gana quien tenga más territorio."
+    }
   }
 }

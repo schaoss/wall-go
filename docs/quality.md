@@ -54,3 +54,9 @@ The existing Google tag is optional. Browser tests stub the network script and i
 | `rules_open` | Rules opened | Screen and, in play, mode, optional AI settings and phase |
 
 After release, compare completions per start, rematches per completion, abandonments by phase and AI timeouts per AI start. Split by mode and AI level. The AI winner is determined by comparing `winner` with `ai_side`. A rematch emits a restart and a fresh start. Browser exits can be missed, so abandonment and completion need not sum to 100%. Use DebugView to confirm receipt before interpreting live trends.
+
+## Board, replay and tutorial
+
+- Play a two-step turn with a bend. The marks must respect occupied squares and walls. A replay of a stationary wall only highlights the stone and its wall. The Worker supplies endpoints, so the displayed route follows the first shortest legal path in the move generator's direction order.
+- Replay must leave the position, active clock and Worker untouched. Test both AI colors, including consecutive placements and Red's final placement followed by its first wall. Undo and redo restore the corresponding marks. Rematches clear them. Reduced motion shows the same marks without animation.
+- The guided tutorial uses local positions and the shared rules. Try the board edges and separate direction controls, navigate with the keyboard, change languages midway, repeat a step and restart. Closing A7 should award Red one point. Starting a real match afterwards must show four initial stones, no walls and no undo history. The tutorial emits no match events.

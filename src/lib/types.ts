@@ -48,7 +48,12 @@ export interface GameSnapshot {
   skipReason?: string
 }
 
-export interface State extends GameSnapshot {
+// Presentation history stays out of Worker inputs and the search tree.
+export interface HistoryFrame extends GameSnapshot {
+  aiTrail: import('@/utils/aiTrace').AiTrace[]
+}
+
+export interface State extends HistoryFrame {
   placeStone: (pos: Pos) => void
   selectStone: (pos: Pos) => void
   moveTo: (to: Pos) => void
@@ -61,8 +66,8 @@ export interface State extends GameSnapshot {
   setPhase: (phase: Phase) => void
   turnId: number
   play: (action: PlayerAction, expectedTurn?: number) => boolean
-  _history: GameSnapshot[]
-  _future: GameSnapshot[]
+  _history: HistoryFrame[]
+  _future: HistoryFrame[]
   humanSide: Player | null
   setHumanSide: (side: Player | null) => void
 }

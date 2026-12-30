@@ -31,7 +31,13 @@ for (const lang of languages) {
     createElement(
       I18nextProvider,
       { i18n },
-      createElement(GameModeMenu, { dark: false, setDark: idle, start: idle, setShowRule: idle }),
+      createElement(GameModeMenu, {
+        dark: false,
+        setDark: idle,
+        start: idle,
+        learn: idle,
+        setShowRule: idle,
+      }),
     ),
   )
   const append = (parent: HTMLElement, tag: string, text = '') => {

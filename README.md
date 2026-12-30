@@ -10,12 +10,19 @@ Move a stone, build a wall and claim territory on a 7×7 board. Play for free in
 
 - **Play vs AI** lets you choose a difficulty and play first as Red, second as Blue or a random color. Selecting a side starts the match.
 - **2 Players** starts a local game. Take turns on the same device. During setup, Blue places twice in a row.
+- **Guided tutorial** lets you practice a corner enclosure in six steps. Use the highlighted squares and edges to score your first point. Go back or restart at any time. The tutorial has no timer and keeps its own board.
 - **Game Rules** explains placement, movement, timing and scoring. If you open it during a game, the clock keeps running and stays visible.
 - Use the globe to change languages and the sun or moon to switch themes. Your current game stays in place.
 
 ### 牆壁圍棋快速入門
 
 [打開繁體中文版](https://wallgo.garyc.fyi/zh-Hant/)，選「雙人對戰」共用一台裝置，或選「挑戰 AI」後挑選難度和先後手。開局依紅、藍、藍、紅的順序各補一子。接著每回合選一顆己方棋子，原地不動或移動一至兩步，再築一道牆。移動和築牆共用 90 秒。當紅藍雙方完全隔開時，領地多的一方獲勝。同分先比最大單塊領地，仍相同則和局。
+
+第一次玩可以選「互動教學」，照著提示在 A7 圍出第一分。棋盤上的綠點是能移動到的格子，綠線是能築牆的邊。對戰 AI 時，在選子前按「重播 AI」可以再看一次對方的走法，倒數會繼續。
+
+| 互動教學 | 移動與築牆 | AI 落子回放 |
+| :---: | :---: | :---: |
+| ![教學中標出的 A7 目標格](docs/screenshots/guide.png) | ![棋盤上的移動圓點與可築牆的邊](docs/screenshots/board.png) | ![深色模式下的 AI 移動路徑和新牆](docs/screenshots/replay.png) |
 
 ## How to play
 
@@ -25,7 +32,12 @@ Move a stone, build a wall and claim territory on a 7×7 board. Play for free in
 4. Each placement gets 90 seconds. Moving and building share one 90-second deadline. At timeout the game places a stone on a random empty square during setup or builds a random legal wall during play. If a stone has moved, the wall must touch it.
 5. When no region contains both colors, the game ends. Count every square in each region occupied by one color, including the stones. Empty regions are neutral. Compare totals, then the largest individual region, then declare a draw if still tied.
 
-Tap an open edge of the selected square or use a direction button below the board. Coordinates run from A7 in the upper left to G1 in the lower right. Undo and redo are available until scoring. Undoing or redoing a move within the same turn preserves the time remaining. Against AI, undo returns to a human decision. Play Again keeps your mode, color and difficulty and clears both history stacks.
+### Reading the board
+
+- Green dots indicate legal destinations. Green bars mark edges where you can build. Tap an edge or use a direction button. Coordinates run from A7 in the upper left to G1 in the lower right.
+- Red and blue shading marks claimed squares. A region containing both colors is still contested. Wall color shows who built the wall. The stones inside the region determine ownership.
+- **Replay AI** repeats the last computer response before you select a stone. The route shows one shortest legal path between the recorded endpoints. The last arrow and direction indicate the wall. Consecutive computer placements appear in order. The clock keeps running, and replay never advances the game. With reduced motion enabled the marks are static.
+- Undo and redo are available until scoring. Undoing or redoing a move within the same turn preserves the time remaining. Against AI, undo returns to a human decision. Play Again keeps your mode, color and difficulty and clears both history stacks.
 
 The [WallZero rules overview](https://arxiv.org/html/2606.17847v1#S2.SS1) is a reference for the two-player mechanics. This project's timer, timeout handling and tiebreak are specified above. Online play and three- or four-player games are deferred.
 

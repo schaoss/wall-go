@@ -62,7 +62,10 @@ export default function LanguageThemeSwitcher({
         className="relative"
         ref={selectRef}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') close()
+          if (open && e.key === 'Escape') {
+            e.preventDefault()
+            close()
+          }
         }}
       >
         <button
