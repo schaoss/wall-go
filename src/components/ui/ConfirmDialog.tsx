@@ -23,10 +23,10 @@ export default function ConfirmDialog({
   if (!open) return null
   return (
     <Modal title={title} onCancel={onCancel}>
-      <section className="flex flex-col gap-4 p-6 max-w-xs w-[90vw]">
+      <section className="confirm-dialog flex flex-col gap-4 p-6">
         <h2 className="text-lg font-extrabold text-center">{title}</h2>
         <p className="whitespace-pre-line text-center">{message}</p>
-        <div className="flex gap-4 justify-end">
+        <div className="flex gap-4 flex-wrap justify-end">
           <GameButton className="min-h-11" onClick={onCancel}>
             {cancelText}
           </GameButton>

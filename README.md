@@ -12,7 +12,8 @@ Move a stone, build a wall and claim territory on a 7×7 board. Play for free in
 - **2 Players** starts a local game. Take turns on the same device. During setup, Blue places twice in a row.
 - **Guided tutorial** follows one game from setup to scoring. Use the edge and a blue wall to claim four squares, count the points, choose which stone can expand and close the last passage between the colors. Try another move to see what changes. You can go back or restart without a timer.
 - **Game Rules** explains placement, movement, timing and scoring. If you open it during a game, the clock keeps running and stays visible.
-- **Board style** opens a preview of Classic, The Chamber, Ink on Paper and Night Play. Use the grid icon on the home screen, in a match or during the tutorial. The browser remembers your choice independently of the sun and moon control. Changing boards keeps the current turn and clock.
+- **Board style** previews Classic, The Chamber, Ink on Paper and Night Play. The grid icon changes the board and the site's typography, background, buttons and dialogs together. The browser remembers this choice independently of light or dark mode. Your turn and clock stay intact.
+- **Go to the endgame** plays five legal turns from the current lesson. You can skip playback, go back to watch again or use reduced motion to jump straight to the final puzzle.
 - The home screen shows **AI vs AI**. Both sides play on Easy, starting from a ten-turn example. After scoring, the next game starts with the opening placements. Use the pause and play button to control the demo. With reduced motion enabled it starts paused.
 
 ### 牆壁圍棋快速入門
@@ -23,7 +24,9 @@ Move a stone, build a wall and claim territory on a 7×7 board. Play for free in
 
 格子中央的記號是移動目標，棋子旁的短線是能築牆的邊。對戰 AI 時，在選子前按「重播 AI」可以再看一次對方的走法，倒數會繼續。
 
-點右上角的棋盤圖示，就能在「原版精修」、「密室對局」、「紙上棋譜」和「夜間競技」之間切換。首頁的兩個 AI 會即時對弈，可以隨時暫停。開局後，示範棋局會結束。
+按「前往終盤」可以看雙方如何逐步分隔領地。想重看就按「上一步」，也能直接略過演示。已開啟減少動態效果時會直接進入最後一題。
+
+點右上角的棋盤圖示，就能在「原版精修」、「密室對局」、「紙上棋譜」和「夜間競技」之間切換。字體、背景、按鈕與規則說明會一起換樣式，明暗模式仍可獨立選擇。首頁的兩個 AI 會即時對弈，可以隨時暫停。開局後，示範棋局會結束。
 
 | 棋盤樣式 | 互動教學 | 移動與築牆 | AI 落子回放 |
 | :---: | :---: | :---: | :---: |
@@ -92,7 +95,7 @@ The site builds into `dist/`. Keep `public/CNAME` set to `wallgo.garyc.fyi` and 
 
 The production build runs [the page generator](scripts/pages.ts) after Vite. It writes the English and default page at `/`, plus `/zh-Hant/`, `/zh-Hans/`, `/es/`, `/ja/` and `/ko/`. Each URL has its own canonical, language links and sharing metadata. Keep [the language list](src/site.ts) and translations in sync. The sitemap is generated automatically.
 
-Board colors are set in [boardStyles.ts](src/lib/boardStyles.ts). The game, live demo, picker and share cards use [Artwork.tsx](src/components/Board/Artwork.tsx). To refresh the six 1200 × 630 share cards with Chromium, Liberation Serif and Noto Serif CJK available, run `bun run cards` before the build and review the resulting images under `public/`. All cards use Ink on Paper regardless of a player's preferences.
+Global theme variables live in [theme.css](src/assets/theme.css). Board colors are set in [boardStyles.ts](src/lib/boardStyles.ts). The game, live demo, picker and share cards use [Artwork.tsx](src/components/Board/Artwork.tsx). To refresh the six 1200 × 630 share cards with Chromium, Liberation Serif and Noto Serif CJK available, run `bun run cards` before the build and review the resulting images under `public/`. All cards use Ink on Paper regardless of a player's preferences.
 
 The root honors a saved language choice or the browser language. A localized path overrides that preference. Switching language in the game preserves the current turn. The game requires JavaScript, but the rules and links to other languages remain available without it.
 

@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { lessonFrames } from '@/utils/lesson'
 import { checkGameEnd } from '@/utils/game'
+import { useLessonPlayback } from './useLessonPlayback'
+import { squareName } from '@/utils/region'
+import { wallArrow } from '@/utils/aiTrace'
 import { same } from '@/utils/move'
 import { BOARD_SIZE, type WallDir } from '@/lib/types'
 import Board from './Board/Board'
@@ -25,7 +28,10 @@ export default function Tutorial({
   const arena = useRef<HTMLDivElement>(null)
   const { step, name, chapter, position: original, preview, reply } = frames[index]
   const reviewing = mistake === 'preview'
-  const position = reviewing && preview ? preview : original
+  const moves = step.type === 'sequence' ? step.moves : undefined
+  const reel = useLessonPlayback(arena, moves, () => go(index + 1))
+  const playing = reel.active
+  const position = playing?.position ?? (reviewing && preview ? preview : original)
   const { score } = checkGameEnd(position.board, position.players)
   const points = { score: score.R, blue: score.B }
   const dirs =
@@ -39,6 +45,7 @@ export default function Tutorial({
       ? { pos: step.pos, other: step.type === 'select' ? step.alternative : undefined, dirs }
       : undefined
   const go = (to: number) => {
+    reel.stop()
     setMistake(undefined)
     setIndex(to)
   }
@@ -100,8 +107,29 @@ export default function Tutorial({
             ))}
           </div>
           <div role="status" aria-atomic="true">
-            <h1>{t(reviewing ? 'lesson.preview' : 'lesson.' + name + '.title', points)}</h1>
-            <p>{t(typeof mistake === 'number' ? 'lesson.count.hint' + mistake : prompt, points)}</p>
+            {playing ? (
+              <div className="lesson-turn" data-ply={reel.number} key={reel.number}>
+                <h1>
+                  {t('lesson.pause.watching')} · {reel.number} / {moves?.length}
+                </h1>
+                <p>
+                  {t(playing.side === 'R' ? 'game.red' : 'game.blue')} ·{' '}
+                  {playing.trace.path.map(squareName).join(' → ')}
+                  {playing.trace.wall &&
+                    ' · ' +
+                      wallArrow[playing.trace.wall] +
+                      ' ' +
+                      t('game.wall.' + playing.trace.wall)}
+                </p>
+              </div>
+            ) : (
+              <>
+                <h1>{t(reviewing ? 'lesson.preview' : 'lesson.' + name + '.title', points)}</h1>
+                <p>
+                  {t(typeof mistake === 'number' ? 'lesson.count.hint' + mistake : prompt, points)}
+                </p>
+              </>
+            )}
           </div>
         </section>
         <div className="playfield">
@@ -119,6 +147,9 @@ export default function Tutorial({
           >
             {chapter === 'corner' && step.type !== 'count' && !reviewing && (
               <span className="corner-goal" aria-hidden="true" />
+            )}
+            {playing && (
+              <ReplayMarks key={reel.number} side={playing.side} trail={[playing.trace]} />
             )}
             {reply && !reviewing && <ReplayMarks key={index} side="B" trail={[reply]} />}
             {gap && (
@@ -167,16 +198,21 @@ export default function Tutorial({
               ))}
             </div>
           )}
-          {(step.type === 'done' || step.type === 'skip') && (
-            <button type="button" className="finish" onClick={step.type === 'skip' ? next : exit}>
-              {step.type === 'skip' ? t('lesson.pause.skip') : t('lesson.play')}
+          {moves && (
+            <button type="button" className="finish" onClick={playing ? next : reel.start}>
+              {t(playing ? 'lesson.pause.skip' : 'lesson.pause.start')}
+            </button>
+          )}
+          {step.type === 'done' && (
+            <button type="button" className="finish" onClick={exit}>
+              {t('lesson.play')}
             </button>
           )}
           <div className="lesson-links">
             <button
               type="button"
               disabled={!index}
-              onClick={() => go(reviewing ? index : index - 1)}
+              onClick={() => go(reviewing || playing ? index : index - 1)}
             >
               ← {t('lesson.prev')}
             </button>

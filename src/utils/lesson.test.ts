@@ -52,6 +52,24 @@ it('keeps both stones mobile and shows why only the outside stone reaches the ce
   expect(checkGameEnd(board, players).score).toEqual({ R: 4, B: 0 })
 })
 
+it('shows all five turns in order before the player gets the last decision', () => {
+  const { step, position } = frame('pause')
+  if (step.type !== 'sequence') throw Error('Missing sequence')
+  let previous = position
+  expect(step.moves.map((m) => m.side)).toEqual(['B', 'R', 'B', 'R', 'B'])
+  for (const { side, trace, position: next } of step.moves) {
+    const from = trace.path[0]
+    const to = trace.path[trace.path.length - 1]
+    expect(previous.turn).toBe(side)
+    expect(previous.board[from.y][from.x].stone).toBe(side)
+    expect(next.board[to.y][to.x].stone).toBe(side)
+    expect(trace.wall).toBeDefined()
+    expect(next.phase).toBe('playing')
+    previous = next
+  }
+  expect(previous).toBe(frame('stay').position)
+})
+
 it('compares an open passage with a real endgame and adds both red regions', () => {
   const { position, preview } = frame('finish')
   for (const s of [position, preview!]) {

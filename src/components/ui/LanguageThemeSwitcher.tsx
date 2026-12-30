@@ -40,6 +40,7 @@ export default function LanguageThemeSwitcher({
         type="button"
         className="tool"
         aria-label={t('nav.theme')}
+        title={t('nav.theme')}
         aria-pressed={dark}
         onClick={() => setDark((d) => !d)}
       >
@@ -77,6 +78,7 @@ export default function LanguageThemeSwitcher({
           type="button"
           ref={trigger}
           aria-expanded={open}
+          title={t('nav.language')}
           aria-label={t('nav.language')}
           className="tool"
           onClick={() => setOpen(!open)}
@@ -94,15 +96,8 @@ export default function LanguageThemeSwitcher({
             <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
             <path d="M3 9h18M3 15h18" />
           </svg>
-          <span className="current-language">
-            {languages.find((l) => l.code === i18n.language)?.label}
-          </span>
         </button>
-        <nav
-          hidden={!open}
-          aria-label={t('nav.language')}
-          className="absolute right-0 mt-1 w-36 max-h-[calc(100dvh-80px)] overflow-auto bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-lg z-50"
-        >
+        <nav hidden={!open} aria-label={t('nav.language')} className="language-list">
           {languages.map((lang) => (
             <a
               key={lang.code}
@@ -110,7 +105,6 @@ export default function LanguageThemeSwitcher({
               lang={lang.code}
               hrefLang={lang.code}
               aria-current={lang.code === i18n.language ? 'page' : undefined}
-              className="block px-4 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 aria-current:font-bold"
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
                 e.preventDefault()

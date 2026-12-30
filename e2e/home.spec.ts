@@ -118,3 +118,54 @@ for (const [width, height] of [
     )
   })
 }
+
+test('site styles reach the header, typography, surface and scrollable rulebook', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' })
+  await page.goto('/')
+  const tools = page.locator('.welcome header .tool')
+  await expect(tools).toHaveCount(3)
+  await expect(tools).toHaveText(['', '', ''])
+  for (const tool of await tools.all()) {
+    expect(await tool.getAttribute('aria-label')).toBeTruthy()
+    expect(await tool.getAttribute('title')).toBe(await tool.getAttribute('aria-label'))
+  }
+  const papers = new Set<string>()
+  const fonts = new Set<string>()
+  for (const [name, style] of [
+    ['Classic', 'classic'],
+    ['The Chamber', 'chamber'],
+    ['Ink on Paper', 'ink'],
+    ['Night Play', 'night'],
+  ]) {
+    await page.getByRole('button', { name: 'Board style' }).click()
+    await page.getByRole('button', { name, exact: true }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', style)
+    const { paper, font, color } = await page.evaluate(() => ({
+      paper: getComputedStyle(document.documentElement).getPropertyValue('--paper').trim(),
+      font: getComputedStyle(document.querySelector('h1')!).fontFamily,
+      color: getComputedStyle(document.querySelector('.welcome')!).backgroundColor,
+    }))
+    papers.add(paper)
+    fonts.add(font)
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', paper)
+    await page.getByRole('button', { name: 'Game Rules' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toHaveCSS('background-color', color)
+    await expect(dialog.locator('h3')).toHaveCount(4)
+    await expect(dialog.locator('.rule-diagram')).toHaveCount(4)
+    await expect(dialog).toHaveCSS('animation-name', 'none')
+    await page.keyboard.press('Escape')
+  }
+  expect(papers.size).toBe(4)
+  expect(fonts.size).toBe(4)
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
+  await page.getByRole('button', { name: 'Game Rules' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('region').evaluate((el) => (el.scrollTop = el.scrollHeight))
+  await expect(dialog.locator('p').last()).toBeInViewport()
+  await expect(dialog.getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 })
+})

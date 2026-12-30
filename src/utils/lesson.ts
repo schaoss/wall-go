@@ -7,7 +7,14 @@ type Step =
   | { type: 'place' | 'move'; pos: Pos }
   | { type: 'select'; pos: Pos; alternative?: Pos }
   | { type: 'wall'; pos: Pos; dir: WallDir; alternative?: WallDir }
-  | { type: 'count' | 'skip' | 'done' }
+  | { type: 'count' | 'done' }
+  | { type: 'sequence'; moves: LessonMove[] }
+
+export interface LessonMove {
+  side: GameSnapshot['turn']
+  trace: AiTrace
+  position: GameSnapshot
+}
 
 export interface LessonFrame {
   chapter: 'basics' | 'corner' | 'strategy' | 'endgame'
@@ -39,7 +46,7 @@ const turn = (from: Pos, pos: Pos, dir: WallDir): PlayerAction => ({
   followUp: wall(pos, dir),
 })
 
-// One legal game, including all the turns skipped on the way to the final puzzle.
+// One legal game, including the turns played on the way to the final puzzle.
 // A preview shows a real alternative without committing it to the lesson's timeline.
 export function lessonFrames() {
   const frames: LessonFrame[] = []
@@ -101,7 +108,8 @@ export function lessonFrames() {
   teach('expand', { type: 'select', pos: b5, alternative: b6 })
   teach('advance', { type: 'move', pos: b4 })
   teach('divide', { type: 'wall', pos: b4, dir: 'bottom' })
-  teach('pause', { type: 'skip' })
+  const moves: LessonMove[] = []
+  teach('pause', { type: 'sequence', moves })
 
   // Continue the same position until D4–D3 is the last passage between colors.
   for (const action of [
@@ -110,8 +118,12 @@ export function lessonFrames() {
     wall(g3, 'top'),
     turn(b4, at(2, 3), 'bottom'),
     wall(at(1, 5), 'right'),
-  ])
+  ]) {
+    const side = position.turn
+    const trace = traceAction(position.board, action)
     position = play(position, action)
+    moves.push({ side, trace, position })
+  }
   chapter = 'endgame'
   teach('stay', { type: 'select', pos: d4 })
   teach('finish', { type: 'wall', pos: d4, dir: 'bottom', alternative: 'top' })

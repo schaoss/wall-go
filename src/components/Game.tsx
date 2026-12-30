@@ -98,7 +98,7 @@ export default function Game({
         <section className="status flex flex-col gap-2" aria-label="Wall Go">
           <div className="flex justify-between items-center gap-1">
             <div>
-              <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+              <p className="game-phase text-xs font-semibold">
                 Wall Go · {t('game.phase.' + phase)}
                 {placing && ' ' + placement + '/4'}
                 {gameMode === 'ai' ? ' · ' + t('menu.ai.levels.' + aiLevel) : ''}
@@ -111,15 +111,7 @@ export default function Game({
                     t('game.tie')
                   )
                 ) : (
-                  <span
-                    className={
-                      turn === 'R'
-                        ? 'text-rose-700 dark:text-rose-300'
-                        : 'text-indigo-700 dark:text-indigo-300'
-                    }
-                  >
-                    {t('game.turn', { color: color(turn) })}
-                  </span>
+                  <span className="side-name">{t('game.turn', { color: color(turn) })}</span>
                 )}
               </h1>
             </div>
@@ -127,21 +119,18 @@ export default function Game({
               <div
                 role="timer"
                 data-testid="countdown"
-                className={
-                  'tabular-nums font-bold rounded-lg px-3 py-1 text-xl ' +
-                  (seconds <= 10 ? 'bg-rose-700 text-white' : 'bg-white/70 dark:bg-zinc-800')
-                }
+                className="timer tabular-nums font-bold px-3 py-1 text-xl"
+                data-urgent={seconds <= 10 || undefined}
               >
                 {clock}
               </div>
             )}
           </div>
           {!finished && (
-            <div className="h-1 overflow-hidden rounded-full bg-zinc-300/60">
+            <div className="time-bar h-1 overflow-hidden rounded-full">
               <div
-                className={
-                  'h-full transition-all ' + (turn === 'R' ? 'bg-rose-500' : 'bg-indigo-500')
-                }
+                data-player={turn}
+                className="h-full"
                 style={{ width: (100 * seconds) / 90 + '%' }}
               />
             </div>
@@ -154,11 +143,7 @@ export default function Game({
                 data-current={(!finished && p === turn) || undefined}
                 data-player={p}
               >
-                <span
-                  className={
-                    'rounded-full w-3 h-3 ' + (p === 'R' ? 'bg-rose-500' : 'bg-indigo-500')
-                  }
-                />
+                <span className="rounded-full w-3 h-3" />
                 <span className="text-sm">
                   {color(p)}
                   {gameMode === 'ai' && aiSide === p ? ' · AI' : ''}

@@ -1,5 +1,6 @@
 import { readPreference, writePreference } from './lib/preferences'
-import { useEffect, useState } from 'react'
+import { useBoardStyle } from './lib/boardStyles'
+import { useLayoutEffect, useState } from 'react'
 import { useGame } from './store'
 import { openRules } from './lib/analytics'
 import Game from './components/Game'
@@ -27,15 +28,16 @@ export default function App() {
     return false
   })
 
-  useEffect(() => {
+  const style = useBoardStyle((s) => s.style)
+  useLayoutEffect(() => {
     const root = document.documentElement
-    if (dark) {
-      root.classList.add('dark')
-      writePreference('theme', 'dark')
-    } else {
-      root.classList.remove('dark')
-      writePreference('theme', 'light')
-    }
+    root.dataset.theme = style
+    root.classList.toggle('dark', dark)
+    const paper = getComputedStyle(root).getPropertyValue('--paper').trim()
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', paper)
+  }, [style, dark])
+  useLayoutEffect(() => {
+    writePreference('theme', dark ? 'dark' : 'light')
   }, [dark])
 
   if (learning) return <Tutorial exit={() => setLearning(false)} dark={dark} setDark={setDark} />
