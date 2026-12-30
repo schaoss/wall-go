@@ -1,5 +1,5 @@
 import LanguageThemeSwitcher from './LanguageThemeSwitcher'
-import { useState, useRef, useEffect } from 'react'
+import { useState } from 'react'
 import GameButton from './GameButton'
 import { useTranslation } from 'react-i18next'
 import type { AiLevel, GameMode, AiSide } from '@/lib/types'
@@ -9,54 +9,22 @@ const GAME_MODES: GameMode[] = ['pvp', 'ai']
 const AI_LEVELS: AiLevel[] = ['practice', 'easy', 'middle', 'hard']
 
 export default function GameModeMenu({
-  setMode,
-  setAiSide,
-  setAiLevel,
+  start,
+  dark,
+  setDark,
   setShowRule,
 }: {
-  setMode: (m: GameMode) => void
-  setAiSide: (s: AiSide) => void
-  setAiLevel: (l: AiLevel) => void
+  start: (mode: GameMode, level: AiLevel, side: AiSide) => void
+  dark: boolean
+  setDark: (d: boolean | ((d: boolean) => boolean)) => void
   setShowRule: (show: boolean) => void
 }) {
   const { t } = useTranslation()
   const [showAiSelect, setShowAiSelect] = useState(false)
   const [selectedLevel, setSelectedLevel] = useState<AiLevel>('middle')
-  const [dark, setDark] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('theme')
-      if (stored === 'dark') return true
-      if (stored === 'light') return false
-      return window.matchMedia('(prefers-color-scheme: dark)').matches
-    }
-    return false
-  })
-  useEffect(() => {
-    const root = document.documentElement
-    if (dark) {
-      root.classList.add('dark')
-      localStorage.setItem('theme', 'dark')
-    } else {
-      root.classList.remove('dark')
-      localStorage.setItem('theme', 'light')
-    }
-  }, [dark])
-  // Language switcher dropdown
-  const [open, setOpen] = useState(false)
-  const selectRef = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      if (selectRef.current && !selectRef.current.contains(e.target as Node)) {
-        setOpen(false)
-      }
-    }
-    if (open) document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
-  }, [open])
-  // Removed the original toggle button and language dropdown, replaced with a shared component
   return (
-    <div className="flex flex-col items-center justify-center min-h-dvh bg-gradient-to-br from-rose-50 via-indigo-50 to-amber-50 dark:from-zinc-900 dark:via-zinc-800 dark:to-zinc-900 p-4">
-      <div className="fixed top-0 w-full flex justify-end gap-2 mb-2 p-4">
+    <div className="flex flex-col items-center justify-center min-h-dvh bg-gradient-to-br from-rose-50 via-indigo-50 to-amber-50 dark:from-zinc-900 dark:via-zinc-800 dark:to-zinc-900 px-4 pt-20 pb-20">
+      <div className="absolute top-0 w-full flex justify-end gap-2 mb-2 p-4">
         <LanguageThemeSwitcher dark={dark} setDark={setDark} />
       </div>
       <h1 className="text-3xl font-extrabold mb-6 text-zinc-800 dark:text-zinc-100 drop-shadow animate-fade-in">
@@ -66,7 +34,7 @@ export default function GameModeMenu({
         {GAME_MODES.map((m) => (
           <GameButton
             key={m}
-            onClick={m === 'ai' ? () => setShowAiSelect(true) : () => setMode(m as GameMode)}
+            onClick={m === 'ai' ? () => setShowAiSelect(true) : () => start(m, selectedLevel, 'B')}
             className="text-lg py-3"
             active={m === 'ai' && showAiSelect}
           >
@@ -76,11 +44,12 @@ export default function GameModeMenu({
       </div>
       {/* AI difficulty and turn order selection merged (difficulty is a dropdown menu) */}
       <div
+        inert={!showAiSelect}
         style={{ transition: 'opacity 0.3s, max-height 0.3s, margin 0.3s' }}
         className={
           'w-full flex justify-center' +
           (showAiSelect
-            ? ' opacity-100 max-h-60 mt-6 flex-col gap-2 items-center animate-fade-in transition-all duration-500'
+            ? ' opacity-100 max-h-96 mt-6 flex-col gap-2 items-center animate-fade-in transition-all duration-500'
             : ' opacity-0 max-h-0 overflow-hidden pointer-events-none flex-col gap-2 items-center transition-all duration-500')
         }
       >
@@ -103,12 +72,10 @@ export default function GameModeMenu({
                 ))}
               </select>
             </label>
-            <div className="flex gap-4 justify-center w-full">
+            <div className="flex gap-2 justify-center flex-wrap w-full">
               <GameButton
                 onClick={() => {
-                  setAiLevel(selectedLevel)
-                  setAiSide('B')
-                  setMode('ai')
+                  start('ai', selectedLevel, 'B')
                 }}
                 className="!bg-rose-400 !dark:!bg-rose-500 !text-white !shadow-lg hover:!bg-rose-500 hover:!dark:bg-rose-400 focus:!ring-rose-400 focus:!dark:ring-rose-300 transition-colors px-4 py-2 text-base font-semibold"
               >
@@ -117,9 +84,7 @@ export default function GameModeMenu({
               <GameButton
                 onClick={() => {
                   const side = Math.random() < 0.5 ? 'B' : 'R'
-                  setAiLevel(selectedLevel)
-                  setAiSide(side)
-                  setMode('ai')
+                  start('ai', selectedLevel, side)
                 }}
                 className="px-4 py-2 text-base font-semibold"
                 ariaLabel={t('menu.ai.random', '🎲 Random')}
@@ -128,9 +93,7 @@ export default function GameModeMenu({
               </GameButton>
               <GameButton
                 onClick={() => {
-                  setAiLevel(selectedLevel)
-                  setAiSide('R')
-                  setMode('ai')
+                  start('ai', selectedLevel, 'R')
                 }}
                 className="!bg-indigo-500 !dark:!bg-indigo-400 !text-white !shadow-lg hover:!bg-indigo-600 hover:!dark:bg-indigo-300 focus:!ring-indigo-400 focus:!dark:ring-indigo-300 transition-colors px-4 py-2 text-base font-semibold"
               >

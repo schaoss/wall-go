@@ -1,0 +1,137 @@
+import { expect, test, type Page } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://www.googletagmanager.com/**', (route) => route.fulfill({ body: '' }))
+  await page.goto('/?utm_source=check#play')
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href',
+    'https://wallgo.garyc.fyi/',
+  )
+})
+
+async function start(page: Page) {
+  await page.getByRole('button', { name: /2 Players/ }).click()
+  await expect(page.getByTestId('board-grid').locator('[data-cell-x]')).toHaveCount(49)
+  for (const xy of ['0-0', '6-0', '6-6', '0-6']) {
+    const cell = page.getByTestId('cell-' + xy)
+    await cell.locator('button').click()
+    await expect(cell.locator('button.rounded-full')).toHaveCount(1)
+  }
+}
+
+test('place, move twice, build a wall and undo/redo', async ({ page }) => {
+  await start(page)
+  for (const x of [0, 1, 2])
+    await page
+      .getByTestId('cell-' + x + '-0')
+      .locator('button')
+      .click()
+  const wall = page.getByRole('button', { name: /Build bottom wall/ })
+  await wall.click()
+  await expect(wall).toHaveCount(0)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(wall).toBeVisible()
+  await page.getByRole('button', { name: 'Redo' }).click()
+  await expect(wall).toHaveCount(0)
+})
+
+test('AI plays first on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: /vs AI/ }).click()
+  await page.getByRole('button', { name: /Second/ }).click()
+  await expect(page.locator('[data-cell-x] button.rounded-full')).toHaveCount(5)
+})
+
+test('one deadline covers both steps, then a legal wall ends the turn', async ({ page }) => {
+  await page.clock.install()
+  await start(page)
+  await page.clock.fastForward(35000)
+  await page.getByTestId('cell-0-0').locator('button').click()
+  await page.getByTestId('cell-1-0').locator('button').click()
+  await expect(page.getByTestId('instruction')).toContainText('1')
+  await page.clock.fastForward(47000)
+  await expect(page.getByTestId('countdown')).toHaveText(/^0:0[0-9]$/)
+  await page.getByTestId('cell-2-0').locator('button').click()
+  await expect(page.getByTestId('instruction')).toContainText('Build a wall')
+  await page.clock.fastForward(9000)
+  await expect(page.getByRole('heading')).toHaveText('Blue to play')
+  await expect(page.getByTestId('cell-2-0').locator('button.rounded-full')).toHaveCount(1)
+})
+
+for (const [width, height] of [
+  [390, 844],
+  [844, 390],
+  [768, 1024],
+  [1280, 800],
+]) {
+  test('finish and restart a local game at ' + width + 'x' + height, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    let workers = 0
+    page.on('worker', () => workers++)
+    await start(page)
+    const board = await page.getByTestId('board-container').boundingBox()
+    expect(board!.y + board!.height).toBeLessThanOrEqual(height)
+    expect(board!.x + board!.width).toBeLessThanOrEqual(width)
+    // Repeatedly build a wall in place until the territories separate.
+    await page.evaluate(async () => {
+      for (let i = 0; i < 84 && !document.querySelector('[data-testid=result]'); i++) {
+        for (const stone of Array.from(
+          document.querySelectorAll<HTMLButtonElement>('[data-cell-x] button.rounded-full:enabled'),
+        )) {
+          stone.click()
+          await Promise.resolve()
+          const wall = document.querySelector<HTMLButtonElement>(
+            '.controls button:not(.bg-transparent)',
+          )
+          if (!wall) continue
+          wall.click()
+          await Promise.resolve()
+          break
+        }
+      }
+    })
+    await expect(page.getByTestId('result')).toContainText('Largest territory')
+    await page.getByRole('button', { name: 'Play Again' }).click()
+    await expect(page.getByTestId('instruction')).toContainText('Place a stone')
+    await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
+    expect(workers).toBe(0)
+    const events = await page.evaluate(() =>
+      (window as unknown as { dataLayer: Array<[string, string]> }).dataLayer
+        .filter((row) => row[0] === 'event')
+        .map((row) => row[1]),
+    )
+    expect(events).toEqual(['game_start', 'game_complete', 'game_restart', 'game_start'])
+  })
+}
+
+test('a real worker plays a full turn, survives undo/redo and releases the board on exit', async ({
+  page,
+}) => {
+  const workers: string[] = []
+  page.on('worker', (worker) => workers.push(worker.url()))
+  await page.getByRole('button', { name: /vs AI/ }).click()
+  await page.getByRole('combobox').selectOption('hard')
+  await page.getByRole('button', { name: /Second/ }).click()
+  for (let i = 0; i < 2; i++)
+    await page
+      .getByRole('button', { name: /Place a stone/ })
+      .first()
+      .click()
+  await expect(page.getByTestId('instruction')).toHaveText(/Select one/, { timeout: 12000 })
+  await expect(page.getByRole('heading')).toHaveText('Blue to play')
+  expect(workers).toHaveLength(1)
+  const grid = page.getByTestId('board-grid')
+  const after = await grid.innerHTML()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(grid.locator('button.rounded-full')).toHaveCount(6)
+  await page.getByRole('button', { name: 'Redo' }).click()
+  expect(await grid.innerHTML()).toBe(after)
+  await page.getByRole('button', { name: 'Game Rules' }).click()
+  await page.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('button', { name: 'Menu' }).click()
+  await page.getByRole('button', { name: 'Confirm' }).click()
+  await page.getByRole('button', { name: /2 Players/ }).click()
+  await expect(grid.locator('button.rounded-full')).toHaveCount(4)
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
+  expect(workers).toHaveLength(1)
+})

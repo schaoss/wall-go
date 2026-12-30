@@ -36,9 +36,10 @@ function Board({
 
   return (
     <div
+      data-testid="board-container"
       className={clsx(
-        'relative w-full min-w-[266px] p-8 border-4 border-zinc-300 dark:border-zinc-700 rounded-2xl shadow-xl transition-all duration-500',
-        'box-border aspect-ratio-1',
+        'relative w-full p-[6%] border-4 border-zinc-300 dark:border-zinc-700 rounded-2xl shadow-xl transition-all duration-500',
+        'box-border aspect-square',
         'bg-gradient-to-br from-zinc-50 to-zinc-200 dark:from-zinc-900 dark:to-zinc-800',
         phase === 'playing' || phase === 'placing'
           ? turn === 'R'
@@ -49,11 +50,12 @@ function Board({
     >
       {/* Chessboard body */}
       <div
+        data-testid="board-grid"
         className={clsx(
           'relative',
           'grid',
-          `grid-cols-${BOARD_SIZE}`,
-          `grid-rows-${BOARD_SIZE}`,
+          'grid-cols-7',
+          'grid-rows-7 aspect-square',
           'gap-[2px]',
           'bg-white/80 dark:bg-zinc-900/80',
           'rounded-xl',

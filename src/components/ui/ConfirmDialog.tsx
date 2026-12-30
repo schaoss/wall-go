@@ -65,10 +65,10 @@ export default function ConfirmDialog({
             )}
             <div className="mb-2 whitespace-pre-line text-center text-base">{message}</div>
             <div className="flex gap-4 justify-end mt-2">
-              <GameButton onClick={onCancel} ariaLabel="取消">
+              <GameButton onClick={onCancel} ariaLabel={cancelText}>
                 {cancelText}
               </GameButton>
-              <GameButton onClick={onConfirm} variant="danger" ariaLabel="確定">
+              <GameButton onClick={onConfirm} variant="danger" ariaLabel={confirmText}>
                 {confirmText}
               </GameButton>
             </div>

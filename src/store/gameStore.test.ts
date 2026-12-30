@@ -1,20 +1,18 @@
-import { beforeAll } from 'vitest'
-import { JSDOM } from 'jsdom'
-
-beforeAll(() => {
-  if (typeof window === 'undefined') {
-    const dom = new JSDOM('<!doctype html><html><body></body></html>')
-    globalThis.window = dom.window as DOMWindow & typeof globalThis
-    globalThis.document = dom.window.document
-    globalThis.navigator = dom.window.navigator
-  }
-})
-
 import { act, renderHook } from '@testing-library/react'
 import { useGame } from './index'
-import { BOARD_SIZE, PLAYER_LIST, STONES_PER_PLAYER, type Pos } from '@/lib/types'
-import { describe, it, expect } from 'vitest'
-import type { DOMWindow } from 'jsdom'
+import { PLAYER_LIST, type Pos } from '@/lib/types'
+import { beforeEach, describe, it, expect } from 'vitest'
+import { placements } from '../test/fixtures'
+
+beforeEach(() => {
+  useGame.setState(useGame.getInitialState(), true)
+})
+
+function startPlay() {
+  act(() => {
+    for (const pos of placements) useGame.getState().placeStone(pos)
+  })
+}
 
 describe('Game Store', () => {
   it('placeStone: 正確擺子與換手', () => {
@@ -30,31 +28,15 @@ describe('Game Store', () => {
 
   it('placeStone: 擺滿進入 playing', () => {
     const { result } = renderHook(() => useGame())
-    for (let i = 0; i < PLAYER_LIST.length * STONES_PER_PLAYER; i++) {
-      const pos: Pos = { x: Math.floor(i / BOARD_SIZE), y: i % BOARD_SIZE }
-      act(() => {
-        result.current.placeStone(pos)
-      })
-    }
+    startPlay()
+    expect(result.current.board[0].slice(0, 4).map((c) => c.stone)).toEqual(['R', 'B', 'B', 'R'])
+    expect(result.current.turn).toBe('R')
     expect(result.current.phase).toBe('playing')
   })
 
   it('moveTo: 棋子移動與步數', () => {
     const { result } = renderHook(() => useGame())
-    act(() => {
-      result.current.placeStone({ x: 0, y: 0 })
-    })
-    act(() => {
-      result.current.placeStone({ x: 1, y: 0 })
-    })
-    for (let i = 2; i < PLAYER_LIST.length * STONES_PER_PLAYER; i++) {
-      act(() => {
-        result.current.placeStone({
-          x: i % BOARD_SIZE,
-          y: Math.floor(i / BOARD_SIZE),
-        })
-      })
-    }
+    startPlay()
     act(() => {
       result.current.selectStone({ x: 0, y: 0 })
     })
@@ -67,27 +49,14 @@ describe('Game Store', () => {
 
   it('buildWall: 能建牆', () => {
     const { result } = renderHook(() => useGame())
-    act(() => {
-      result.current.placeStone({ x: 0, y: 0 })
-    })
-    act(() => {
-      result.current.placeStone({ x: 1, y: 0 })
-    })
-    for (let i = 2; i < PLAYER_LIST.length * STONES_PER_PLAYER; i++) {
-      act(() => {
-        result.current.placeStone({
-          x: i % BOARD_SIZE,
-          y: Math.floor(i / BOARD_SIZE),
-        })
-      })
-    }
+    startPlay()
     act(() => {
       result.current.selectStone({ x: 0, y: 0 })
     })
     act(() => {
-      result.current.buildWall({ x: 0, y: 0 }, 'top')
+      result.current.buildWall({ x: 0, y: 0 }, 'bottom')
     })
-    expect(result.current.board[0][0].wallTop).toBe(PLAYER_LIST[0])
+    expect(result.current.board[1][0].wallTop).toBe(PLAYER_LIST[0])
   })
 
   it('undo/redo: 歷史紀錄正確', () => {
@@ -109,7 +78,7 @@ describe('Game Store', () => {
     expect(result.current.board[0][1].stone).toBe(PLAYER_LIST[1])
   })
 
-  it('resetGame: 可 undo 回到前局', () => {
+  it('resetGame: 清除上一局歷史', () => {
     const { result } = renderHook(() => useGame())
     act(() => {
       result.current.placeStone({ x: 0, y: 0 })
@@ -121,7 +90,9 @@ describe('Game Store', () => {
     act(() => {
       result.current.undo()
     })
-    expect(result.current.board[0][0].stone).toBe(PLAYER_LIST[0])
+    expect(result.current.board[0][0].stone).toBeNull()
+    expect(result.current.canUndo).toBe(false)
+    expect(result.current.canRedo).toBe(false)
   })
 
   it('多步 undo/redo', () => {
@@ -162,14 +133,7 @@ describe('Game Store', () => {
 
   it('moveTo: 非法移動不會改變狀態', () => {
     const { result } = renderHook(() => useGame())
-    for (let i = 0; i < PLAYER_LIST.length * STONES_PER_PLAYER; i++) {
-      act(() => {
-        result.current.placeStone({
-          x: i % BOARD_SIZE,
-          y: Math.floor(i / BOARD_SIZE),
-        })
-      })
-    }
+    startPlay()
     act(() => {
       result.current.selectStone({ x: 0, y: 0 })
     })
@@ -182,14 +146,7 @@ describe('Game Store', () => {
 
   it('buildWall: 非法建牆不會改變狀態', () => {
     const { result } = renderHook(() => useGame())
-    for (let i = 0; i < PLAYER_LIST.length * STONES_PER_PLAYER; i++) {
-      act(() => {
-        result.current.placeStone({
-          x: i % BOARD_SIZE,
-          y: Math.floor(i / BOARD_SIZE),
-        })
-      })
-    }
+    startPlay()
     act(() => {
       result.current.selectStone({ x: 0, y: 0 })
     })
@@ -199,7 +156,11 @@ describe('Game Store', () => {
     act(() => {
       result.current.buildWall({ x: 0, y: 0 }, 'top')
     })
-    expect(result.current.board[0][0].wallTop).toBe(PLAYER_LIST[0])
+    expect(result.current.board[0][0].wallTop).toBeNull()
+    expect(result.current.turn).toBe('R')
+    act(() => result.current.buildWall({ x: 0, y: 0 }, 'bottom'))
+    expect(result.current.board[1][0].wallTop).toBe('R')
+    expect(result.current.turn).toBe('B')
   })
 
   it('遊戲結束後操作無效', () => {
@@ -245,11 +206,17 @@ describe('Game Store', () => {
       result.current.placeStone({ x: 0, y: 0 })
     })
     act(() => {
-      result.current.placeStone({ x: 1, y: 0 })
+      const ai = useGame.getState()
+      expect(ai.play({ type: 'place', pos: { x: 1, y: 0 } }, ai.turnId)).toBe(true)
+      const second = useGame.getState()
+      expect(second.play({ type: 'place', pos: { x: 2, y: 0 } }, second.turnId)).toBe(true)
     })
     act(() => {
       result.current.undo()
     })
+    expect(result.current.board[0][0].stone).toBe(null)
+    act(() => result.current.redo())
+    expect(result.current.board[0][2].stone).toBe('B')
     expect(result.current.turn).toBe('R')
   })
 })

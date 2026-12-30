@@ -10,6 +10,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    maxWorkers: 2,
+    minWorkers: 1,
     globals: true,
     setupFiles: [],
     coverage: {

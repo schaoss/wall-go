@@ -1,5 +1,5 @@
 // src/utils/territory.ts
-import type { GameSnapshot, Player, Cell } from '@/lib/types'
+import type { Player, Cell } from '@/lib/types'
 import { floodRegions } from './region'
 
 // 回傳每格領地歸屬（純淨區域才標記，否則為 null）
@@ -19,15 +19,4 @@ export function getTerritoryMap(board: Cell[][]): (Player | null)[][] {
     }
   })
   return territory
-}
-
-export function isInPureTerritory(
-  gameState: GameSnapshot,
-  pos: { x: number; y: number },
-  player: string,
-  territoryMap = getTerritoryMap(gameState.board),
-): boolean {
-  if (territoryMap[pos.y][pos.x] !== player) return false
-
-  return true
 }

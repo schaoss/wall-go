@@ -29,7 +29,7 @@ html, body {
 }
 @keyframes player-glow-blue {
   0% { box-shadow: 0 0 0 0 rgba(99,102,241,0.12); }
-  100 { box-shadow: 0 0 0 0.4rem rgba(99,102,241,0.22), 0 0 80px 16px rgba(99,102,241,0.18); }
+  100% { box-shadow: 0 0 0 0.4rem rgba(99,102,241,0.22), 0 0 80px 16px rgba(99,102,241,0.18); }
 }
 .animate-player-glow-red {
   animation: player-glow-red ease-out 1s infinite alternate;
@@ -53,4 +53,43 @@ html, body {
 }
 .animate-fade-out {
   animation: fade-out 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+.match { padding: 12px clamp(10px, 3vw, 32px) 16px; }
+.match header { max-width: 1080px; margin: auto; position: relative; z-index: 30; }
+.match header button { min-height: 40px; }
+.arena {
+  display: grid;
+  grid-template-areas: "status" "board" "controls";
+  gap: 18px;
+  width: min(100%, max(278px, 100dvh - 354px), 660px);
+  margin: 16px auto 0;
+}
+.status { grid-area: status; }
+.playfield { grid-area: board; min-width: 0; touch-action: manipulation; }
+.controls { grid-area: controls; }
+.controls button { min-height: 44px; touch-action: manipulation; }
+@media (min-width: 950px), (orientation: landscape) and (min-width: 575px) {
+  .arena {
+    width: min(100%, 1060px);
+    grid-template-areas: "board status" "board controls";
+    grid-template-columns: minmax(260px, min(100dvh - 100px, 64%, 700px)) minmax(260px, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: clamp(14px, 3vw, 42px);
+    margin-top: 24px;
+    align-items: start;
+  }
+  .status { margin-top: clamp(0px, 10dvh - 42px, 80px); gap: 14px; }
+  .controls { align-items: flex-start; }
+}
+@media (max-width: 400px), (max-height: 520px) {
+  .match { padding: 8px 10px; }
+  .match header button { padding: 4px 8px; font-size: 13px; }
+  .arena { gap: 12px; margin-top: 12px; }
+  .status { gap: 6px; }
+  .controls { gap: 0; }
+  .controls button { font-size: 13px; padding: 4px 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

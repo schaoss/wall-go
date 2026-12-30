@@ -29,16 +29,6 @@ export interface PlayerAction {
   followUp?: PlayerAction // if present, means auto-build wall after move
 }
 
-export interface Stone {
-  player: Player
-  position: Pos
-}
-
-export interface FindBestActionsResult {
-  actions: PlayerAction[]
-  score: number
-}
-
 export interface GameSnapshot {
   board: Cell[][]
   turn: Player
@@ -64,7 +54,8 @@ export interface State extends GameSnapshot {
   canUndo: boolean
   canRedo: boolean
   setPhase: (phase: Phase) => void
-  setPlayers: (players: Player[]) => void
+  turnId: number
+  play: (action: PlayerAction, expectedTurn?: number) => boolean
   _history: GameSnapshot[]
   _future: GameSnapshot[]
   humanSide: Player | null

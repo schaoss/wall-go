@@ -29,7 +29,7 @@
   },
   "rule": {
     "title": "Game Rules",
-    "content": "【Objective】\n\nMove your pieces on a 7×7 board and build walls to carve out your own ‘territory’ (an enclosed area containing only your pieces). When the game ends, count the squares in each player’s territory; the player with the most wins.\n\n【Equipment & Players】\n&nbsp;•&nbsp;Board: 7×7 squares\n&nbsp;•&nbsp;Players:\n&nbsp;&nbsp;&nbsp;•&nbsp;2-player: Red and Blue, each with 4 pieces\n&nbsp;&nbsp;&nbsp;•&nbsp;3/4-player: Add Yellow/Light Blue, each color has 2 pieces\n&nbsp;•&nbsp;Walls: Unlimited, color-coded by player\n\n【Game Flow】\nPlacement Phase\n&nbsp;•&nbsp;2-player: Starting positions fixed: Red [1,1],[5,5]; Blue [1,5],[5,1]. The other two are placed alternately: Red, Blue, Blue, Red\n&nbsp;•&nbsp;3/4-player: Each player places 2 pieces, in alternating order (e.g. A→B→C→C→B→A)\n\nAction Phase (turn-based)\n&nbsp;1.&nbsp;Choose any of your pieces that can still act\n&nbsp;2.&nbsp;Move 0, 1, or 2 steps:\n&nbsp;&nbsp;&nbsp;•&nbsp;Each step must be up, down, left, or right\n&nbsp;&nbsp;&nbsp;•&nbsp;Cannot cross or pass through walls or other pieces\n&nbsp;3.&nbsp;After moving, you must place a wall on an open side of that piece’s square (even if you moved 0 steps)\n\n【Walls & Borders】\n&nbsp;•&nbsp;The board’s outer edge counts as a wall\n&nbsp;•&nbsp;2-player: Walls cannot be removed once placed\n&nbsp;•&nbsp;3/4-player: Each player gets one “wall break” per game, usable on their turn\n\n【Time Limit】\n&nbsp;•&nbsp;90 seconds per turn\n&nbsp;•&nbsp;If time runs out, a wall is placed randomly and the turn ends\n\n【End Condition】\n&nbsp;•&nbsp;The game ends when all players’ pieces are in separate territories\n\n【Scoring】\n&nbsp;•&nbsp;Each square in a territory is worth 1 point\n&nbsp;•&nbsp;If total scores are tied, the player with the largest single territory wins\n\n【Victory】\n&nbsp;•&nbsp;Highest score wins\n&nbsp;•&nbsp;If both total and largest territory are tied, it’s a draw\n\n──&nbsp;Enjoy the game!",
+    "content": "Setup\nPlay on one device with a friend or against AI. On the 7×7 board Red starts at B6 and F2, Blue at B2 and F6. Place one stone on an empty square in the order Red, Blue, Blue, Red. Each side now has four stones. Red plays first.\n\nMove and build\nChoose one of your stones. Stay put or take one or two steps up, down, left or right. You can turn but cannot cross walls or other stones. Once you move, keep using that stone. Build one wall on any open side of its square to end the turn. The board edge counts as a wall. Walls are permanent. Skip a player who has no legal action.\n\nTime\nEach placement has 90 seconds. A random empty square is used when time runs out. Moving and building share a single 90-second clock. At timeout a legal wall is built at random, next to the moved stone if you moved.\n\nScoring\nSquares connect through open sides. When no region contains both colors, the game ends. Each region with stones of one color belongs to that side. Count one point per square, including occupied squares. Empty regions score nothing. Higher total wins. Break ties by the largest single region, then declare a draw if still tied.",
     "close": "Close"
   },
   "game": {
@@ -38,7 +38,6 @@
       "playing": "Action Phase",
       "finished": "Scoring Phase"
     },
-    "winner": "🥇 Winner:",
     "tie": " 🤜🤛 Draw!",
     "again": "Play Again",
     "red": "Red",
@@ -49,6 +48,20 @@
       "left": "left",
       "right": "right",
       "aria": "Build {{dir}} wall at ({{x}},{{y}})"
+    },
+    "turn": "{{color}} to play",
+    "won": "{{color}} wins",
+    "thinking": "AI is thinking…",
+    "place": "Place a stone on an empty square",
+    "select": "Select one of your movable stones",
+    "move": "Move to",
+    "steps": "Steps left · {{count}} · Move or build a wall",
+    "build": "Build a wall to end your turn",
+    "largest": "Largest territory",
+    "reason": {
+      "total": "The higher total wins.",
+      "largest": "Totals tied. The largest single territory wins.",
+      "draw": "Both totals and largest territories match."
     }
   },
   "seo": {
@@ -61,6 +74,8 @@
     "redo": "Redo",
     "undoAria": "Undo",
     "redoAria": "Redo",
-    "menu": "Menu"
+    "menu": "Menu",
+    "theme": "Toggle theme",
+    "language": "Change language"
   }
 }

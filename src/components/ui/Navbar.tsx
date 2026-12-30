@@ -32,14 +32,14 @@ export default function Navbar({
           disabled={!canUndo || phase === 'finished'}
           ariaLabel={t('nav.undoAria', 'Undo')}
         >
-          ↶ {t('nav.undo', 'Undo')}
+          ↶ <span className="max-[370px]:sr-only">{t('nav.undo')}</span>
         </GameButton>
         <GameButton
           onClick={onRedo}
           disabled={!canRedo || phase === 'finished'}
           ariaLabel={t('nav.redoAria', 'Redo')}
         >
-          ↷ {t('nav.redo', 'Redo')}
+          ↷ <span className="max-[370px]:sr-only">{t('nav.redo')}</span>
         </GameButton>
       </div>
       <div className="flex gap-2 items-center">
