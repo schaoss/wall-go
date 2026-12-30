@@ -5,40 +5,32 @@ import { useTranslation } from 'react-i18next'
 
 interface WallButtonProps {
   dir: WallDir
-  show: boolean
   x: number
   y: number
   turn: Player
   onBuild: (dir: WallDir) => void
-  btnClass: string
-  divClass: string
 }
 
-export default function WallButton({
-  dir,
-  show,
-  x,
-  y,
-  turn,
-  onBuild,
-  btnClass,
-  divClass,
-}: WallButtonProps) {
+export default function WallButton({ dir, x, y, turn, onBuild }: WallButtonProps) {
   const { t } = useTranslation()
-  if (!show) return null
-  const dirLabel =
-    dir === 'top'
-      ? t('game.wall.top', 'top')
-      : dir === 'bottom'
-        ? t('game.wall.bottom', 'bottom')
-        : dir === 'left'
-          ? t('game.wall.left', 'left')
-          : t('game.wall.right', 'right')
+  const dirLabel = t('game.wall.' + dir)
+  const horizontal = dir === 'top' || dir === 'bottom'
+  const offset = {
+    top: '-top-[11px]',
+    bottom: '-bottom-[11px]',
+    left: '-left-[11px]',
+    right: '-right-[11px]',
+  }
+  const btnClass = horizontal
+    ? 'left-1/2 -translate-x-1/2 w-[60%] h-[18px]'
+    : 'top-1/2 -translate-y-1/2 h-[60%] w-[18px]'
+  const divClass = horizontal ? 'w-full h-1.5' : 'h-full w-1.5'
   return (
     <button
       onClick={() => onBuild(dir)}
       className={clsx(
-        'group bg-transparent cursor-pointer z-1',
+        'absolute flex items-center justify-center group bg-transparent cursor-pointer z-10',
+        offset[dir],
         btnClass,
         'transition-all duration-200',
         'hover:scale-110',
@@ -53,7 +45,7 @@ export default function WallButton({
     >
       <div
         className={clsx(
-          'bg-gray-500/60 transition-all duration-200 shadow',
+          'rounded bg-gray-500/70 transition-all duration-200 shadow',
           divClass,
           turn === 'R'
             ? 'group-hover:bg-rose-300/60 dark:group-hover:bg-rose-400/60'

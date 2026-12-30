@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useGame } from './store'
+import { openRules } from './lib/analytics'
 import Game from './components/Game'
 import Footer from './components/ui/Footer'
 import GameModeMenu from './components/ui/GameModeMenu'
@@ -40,12 +42,19 @@ export default function App() {
       <SeoHelmet />
       {mode === null || mode === undefined ? (
         <GameModeMenu
-          setMode={(m) => {
+          start={(m, level, side) => {
+            useGame.getState().resetGame()
+            useGame.getState().setHumanSide(m === 'ai' ? (side === 'R' ? 'B' : 'R') : null)
+            setAiLevel(level)
+            setAiSide(side)
             setMode(m)
           }}
-          setAiSide={setAiSide}
-          setAiLevel={setAiLevel}
-          setShowRule={setShowRule}
+          dark={dark}
+          setDark={setDark}
+          setShowRule={() => {
+            openRules()
+            setShowRule(true)
+          }}
         />
       ) : (
         <Game
@@ -58,7 +67,7 @@ export default function App() {
           setDark={setDark}
         />
       )}
-      <Footer />
+      {!mode && <Footer />}
       <RuleDialog open={showRule} onClose={() => setShowRule(false)} />
     </>
   )

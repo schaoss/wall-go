@@ -206,11 +206,17 @@ describe('Game Store', () => {
       result.current.placeStone({ x: 0, y: 0 })
     })
     act(() => {
-      result.current.placeStone({ x: 1, y: 0 })
+      const ai = useGame.getState()
+      expect(ai.play({ type: 'place', pos: { x: 1, y: 0 } }, ai.turnId)).toBe(true)
+      const second = useGame.getState()
+      expect(second.play({ type: 'place', pos: { x: 2, y: 0 } }, second.turnId)).toBe(true)
     })
     act(() => {
       result.current.undo()
     })
+    expect(result.current.board[0][0].stone).toBe(null)
+    act(() => result.current.redo())
+    expect(result.current.board[0][2].stone).toBe('B')
     expect(result.current.turn).toBe('R')
   })
 })

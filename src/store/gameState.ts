@@ -66,19 +66,3 @@ export function snapshotFromState(state: GameSnapshot): GameSnapshot {
     skipReason: state.skipReason,
   }
 }
-
-export function restoreSnapshot(s: GameSnapshot): GameSnapshot {
-  return {
-    board: s.board.map((row) => row.map((cell) => ({ ...cell }))),
-    turn: s.turn,
-    selected: s.selected ? { ...s.selected } : undefined,
-    legal: new Set(s.legal),
-    stepsTaken: s.stepsTaken,
-    phase: s.phase,
-    players: [...s.players],
-    stonesLimit: s.stonesLimit,
-    stonesPlaced: { ...s.stonesPlaced },
-    result: s.result ? JSON.parse(JSON.stringify(s.result)) : undefined,
-    skipReason: s.skipReason,
-  }
-}

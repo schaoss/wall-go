@@ -1,16 +1,17 @@
-import { PLAYER_LIST, type AiLevel, type PlayerAction, type State } from '@/lib/types'
+import { PLAYER_LIST, type AiLevel, type GameMode, type Player } from '@/lib/types'
+import { useTranslation } from 'react-i18next'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import GameButton from './ui/GameButton'
 import Navbar from './ui/Navbar'
-import Board from './Board/Board'
-import { useTranslation } from 'react-i18next'
-import { useGame } from '@/store/index'
-import { checkGameEnd } from '@/utils/game'
-import { useRef, useEffect, useCallback, useState } from 'react'
-import { TurnManager } from '@/agents/TurnManager'
-import { HumanAgent, RandomAgent, MinimaxAgent } from '@/agents'
-import { snapshotFromState } from '@/store/gameState'
 import ConfirmDialog from './ui/ConfirmDialog'
-import TurnTimer from './ui/TurnTimer'
+import Board from './Board/Board'
+import { useGame } from '@/store'
+import { checkGameEnd } from '@/utils/game'
+import { getLegalWallActions } from '@/utils/wall'
+import { GameEvents } from '@/lib/analytics'
+import { useTurn } from './useTurn'
+
+const arrows = { top: '↑', left: '←', right: '→', bottom: '↓' }
 
 export default function Game({
   gameMode,
@@ -21,299 +22,218 @@ export default function Game({
   dark,
   setDark,
 }: {
-  gameMode: 'pvp' | 'ai'
-  aiSide: 'R' | 'B'
+  gameMode: GameMode
+  aiSide: Player
   aiLevel: AiLevel
-  setGameMode: (m: 'pvp' | 'ai' | null) => void
+  setGameMode: (mode: GameMode | null) => void
   setShowRule: (b: boolean) => void
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
 }) {
-  // 內部自行管理 useGame 狀態與 AI 流程
-  const {
-    board,
-    turn,
-    phase,
-    result,
-    selected,
-    legal,
-    placeStone,
-    selectStone,
-    moveTo,
-    buildWall,
-    setPhase,
-    resetGame,
-    undo,
-    redo,
-    canUndo,
-    canRedo,
-  } = useGame()
-  const live = checkGameEnd(board, [...PLAYER_LIST])
   const { t } = useTranslation()
-  const [showConfirm, setShowConfirm] = useState(false)
-  const [timeLeft, setTimeLeft] = useState(90_000)
-  const turnTimeLimit = 90_000
-  const [turnStart, setTurnStart] = useState<number | null>(null)
-
-  // --- 代理主流程整合 ---
-  const turnManagerRef = useRef<TurnManager | null>(null)
-  const humanAgentRef = useRef<HumanAgent | null>(null)
-  // 直接用 useGame() 的完整 state 當 snapshot
-  const latestStateRef = useRef<State | null>(null)
+  const state = useGame()
+  const { board, players, turn, phase, stepsTaken, selected, legal, result } = state
+  const live = useMemo(() => result ?? checkGameEnd(board, players), [board, players, result])
+  const [confirm, setConfirm] = useState(false)
+  const [events] = useState(() => new GameEvents(gameMode, aiLevel, aiSide))
+  const onTimeout = useCallback(() => events.timeout(useGame.getState()), [events])
+  const seconds = useTurn(aiLevel, onTimeout)
+  const finished = phase === 'finished'
+  const thinking = !finished && gameMode === 'ai' && turn === aiSide
+  const active = !finished && !thinking
+  const placing = phase === 'placing'
+  const color = (p: Player) => t(p === 'R' ? 'game.red' : 'game.blue')
+  const choices = active && selected ? getLegalWallActions(board, selected.x, selected.y) : []
   useEffect(() => {
-    latestStateRef.current = useGame.getState()
-  }, [board, turn, selected, legal, phase, result])
-
-  const turnManagerStartedRef = useRef(false)
-
-  const setupTurnManager = useCallback(() => {
-    if (!gameMode) return
-    const human = new HumanAgent()
-    humanAgentRef.current = human
-    const aiMap = {
-      practice: new RandomAgent(),
-      easy: new MinimaxAgent(2),
-      middle: new MinimaxAgent(4),
-      hard: new MinimaxAgent(6),
+    events.start()
+    const leave = (e: PageTransitionEvent) => {
+      if (!e.persisted) events.end(useGame.getState())
     }
-    const ai = aiMap[aiLevel]
-    const agents =
-      gameMode === 'ai'
-        ? aiSide === 'R'
-          ? { R: ai, B: human }
-          : { R: human, B: ai }
-        : { R: human, B: human }
-    turnManagerRef.current = new TurnManager({
-      agents,
-      getGameState: () => snapshotFromState(latestStateRef.current!),
-      applyAction: async (action: PlayerAction) => {
-        if (action.type === 'place') {
-          placeStone(action.pos)
-        } else if (action.type === 'move') {
-          if (action.from) selectStone(action.from)
-          moveTo(action.pos)
-        } else if (action.type === 'wall' && action.dir) {
-          if (action.from) selectStone(action.from)
-          buildWall(action.pos, action.dir)
-        }
-      },
-      isGameOver: (state) => state.phase === 'finished' || !!state.result,
-      turnTimeLimit,
-      onTurnStart: (state) => {
-        if (state.phase !== 'playing') return
-        setTurnStart(Date.now())
-        setTimeLeft(turnTimeLimit)
-      },
-    })
-    turnManagerStartedRef.current = false
-  }, [gameMode, aiSide, aiLevel, buildWall, moveTo, placeStone, selectStone])
-
+    window.addEventListener('pagehide', leave)
+    return () => window.removeEventListener('pagehide', leave)
+  }, [events])
   useEffect(() => {
-    if (!gameMode) {
-      useGame.getState().setHumanSide(null)
-      return
-    }
-    if (gameMode === 'ai') {
-      useGame.getState().setHumanSide(aiSide === 'R' ? 'B' : 'R')
-    } else {
-      useGame.getState().setHumanSide(null)
-    }
-  }, [gameMode, aiSide])
-
-  useEffect(() => {
-    if (!gameMode) return
-    setPhase('placing')
-    setupTurnManager()
-  }, [gameMode, aiSide, setPhase, setupTurnManager])
-
-  useEffect(() => {
-    if (!turnManagerRef.current) return
-    if ((phase === 'placing' || phase === 'playing') && !turnManagerStartedRef.current) {
-      turnManagerRef.current.startLoop()
-      turnManagerStartedRef.current = true
-    }
-  }, [phase])
-
-  const handlePlayerAction = useCallback((action: PlayerAction) => {
-    humanAgentRef.current?.submitAction(action)
-  }, [])
-
-  const isHumanTurn = turnManagerRef.current?.['agents']?.[turn] instanceof HumanAgent
-
-  const onTurnEnd = useCallback(() => {
-    if (phase !== 'playing') return
-    setTimeout(() => {
-      if (live.finished) setPhase('finished')
-    }, 0)
-  }, [phase, live, setPhase])
-
-  // Turn timer update
-  useEffect(() => {
-    if (turnStart === null) return
-    let frame: number
-    let stopped = false
-    const update = () => {
-      if (stopped) return
-      setTimeLeft(Math.max(0, turnTimeLimit - (Date.now() - turnStart)))
-      frame = requestAnimationFrame(update)
-    }
-    frame = requestAnimationFrame(update)
-    return () => {
-      stopped = true
-      cancelAnimationFrame(frame)
-    }
-  }, [turnStart])
-
-  // 只要 phase 進入 playing（不論是 redo/undo 或正常下棋），timer 就 reset
-  useEffect(() => {
-    if (phase === 'finished') {
-      setTurnStart(null)
-      setTimeLeft(0)
-    }
-  }, [phase])
-
-  // 每當遊戲狀態變化時檢查是否需要結束回合
-  useEffect(() => {
-    onTurnEnd()
-  }, [onTurnEnd, turn, phase, result, live])
+    if (finished) events.end(useGame.getState())
+  }, [events, finished])
+  function home() {
+    events.end(useGame.getState())
+    state.resetGame()
+    setGameMode(null)
+  }
+  const instruction = thinking
+    ? t('game.thinking')
+    : placing
+      ? t('game.place')
+      : !selected
+        ? t('game.select')
+        : stepsTaken === 2 || !legal.size
+          ? t('game.build')
+          : t('game.steps', { count: 2 - stepsTaken })
 
   return (
-    <div
-      className={[
-        'flex flex-col items-center gap-4 py-4 min-h-dvh min-w-0',
-        'bg-gradient-to-br from-rose-50 via-indigo-50 to-amber-50 dark:from-zinc-900 dark:via-zinc-700 dark:to-zinc-900',
-        'transition-color',
-        'box-border',
-        'p-4 pb-12',
-      ].join(' ')}
-    >
-      <TurnTimer timeLeft={timeLeft} timeLimit={turnTimeLimit} turn={turn} phase={phase} />
-      <Navbar
-        onUndo={undo}
-        onRedo={redo}
-        canUndo={canUndo}
-        canRedo={canRedo}
-        phase={phase}
-        onHome={() => {
-          const inProgress =
-            phase !== 'finished' && board.some((row) => row.some((c) => c.stone !== null))
-          if (inProgress) setShowConfirm(true)
-          else {
-            setGameMode(null)
-            resetGame()
-          }
-        }}
-        dark={dark}
-        setDark={setDark}
-      />
-      <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-800 dark:text-zinc-100 drop-shadow animate-fade-in flex items-center gap-2">
-        {phase === 'finished' && result ? (
-          result.tie ? (
-            <>{t('game.tie', '🤜🤛 Draw!')}</>
-          ) : result.winner ? (
-            <>
-              {t('game.winner', '🥇 Winner:')}
-              <span
-                className={
-                  result.winner === 'R'
-                    ? 'inline-block w-6 h-6 rounded-full bg-rose-500 dark:bg-rose-400 border-2 border-rose-300 dark:border-rose-500 shadow-sm mx-1 align-middle'
-                    : 'inline-block w-6 h-6 rounded-full bg-indigo-500 dark:bg-indigo-400 border-2 border-indigo-300 dark:border-indigo-500 shadow-sm mx-1 align-middle'
-                }
-                aria-label={result.winner === 'R' ? t('game.red', 'Red') : t('game.blue', 'Blue')}
-              />
-            </>
-          ) : null
-        ) : (
-          <>
-            Wall Go ·{' '}
-            {phase === 'placing'
-              ? t('game.phase.placing', 'Placement Phase')
-              : phase === 'playing'
-                ? t('game.phase.playing', 'Action Phase')
-                : t('game.phase.finished', 'Scoring Phase')}
-          </>
-        )}
-      </h1>
-      <div className="flex gap-4 animate-fade-in items-center">
-        {(phase === 'placing'
-          ? PLAYER_LIST.map((p) => [p, 0])
-          : Object.entries(live.score ?? {})
-        ).map(([p, s]) => (
-          <span
-            key={p}
-            className="flex items-center gap-2 font-mono text-lg px-2 py-1 rounded bg-white/70 dark:bg-zinc-800/80 shadow-sm border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-100 transition-all duration-300"
-          >
-            <span
-              className={
-                p === 'R'
-                  ? 'inline-block w-5 h-5 rounded-full bg-rose-500 dark:bg-rose-400 border-2 border-rose-300 dark:border-rose-500 shadow-sm mr-1'
-                  : 'inline-block w-5 h-5 rounded-full bg-indigo-500 dark:bg-indigo-400 border-2 border-indigo-300 dark:border-indigo-500 shadow-sm mr-1'
-              }
-              aria-label={p === 'R' ? t('game.red', 'Red') : t('game.blue', 'Blue')}
-            />
-            {s}
-          </span>
-        ))}
-        {phase === 'finished' && (
-          <GameButton
-            onClick={() => {
-              setGameMode(null)
-              resetGame()
-              setPhase('selecting')
-            }}
-            ariaLabel={t('game.again', 'Play Again')}
-            variant="success"
-          >
-            {t('game.again', 'Play Again')}
-          </GameButton>
-        )}
-      </div>
-      <div className="board-container flex flex-col aspect-ratio-1 items-center w-[min(800px,100dvh-280px)] max-w-[calc(100dvw-32px)] transition-all">
-        <Board
-          board={board}
+    <main className="match min-h-dvh bg-gradient-to-br from-rose-50 via-indigo-50 to-amber-50 dark:from-zinc-900 dark:via-zinc-800 dark:to-zinc-900 text-zinc-900 dark:text-zinc-100">
+      <header>
+        <Navbar
+          onUndo={state.undo}
+          onRedo={state.redo}
+          canUndo={state.canUndo}
+          canRedo={state.canRedo}
           phase={phase}
-          turn={turn}
-          selected={selected ?? null}
-          legal={legal}
-          placeStone={
-            phase === 'placing' || isHumanTurn
-              ? (pos) => handlePlayerAction({ type: 'place', pos })
-              : undefined
-          }
-          selectStone={isHumanTurn && phase === 'playing' ? (pos) => selectStone(pos) : undefined}
-          moveTo={
-            isHumanTurn && phase === 'playing'
-              ? (pos) => handlePlayerAction({ type: 'move', pos })
-              : undefined
-          }
-          buildWall={
-            isHumanTurn && phase === 'playing'
-              ? (pos, dir) => handlePlayerAction({ type: 'wall', pos, dir })
-              : undefined
-          }
+          onHome={() => (finished ? home() : setConfirm(true))}
+          dark={dark}
+          setDark={setDark}
         />
-      </div>
-      <div className="w-full flex justify-center mt-3 animate-fade-in">
-        <GameButton onClick={() => setShowRule(true)} text ariaLabel={t('menu.rule', 'Game Rules')}>
-          {t('menu.rule', 'Game Rules')}
-        </GameButton>
+      </header>
+      <div className="arena">
+        <section className="status flex flex-col gap-2" aria-label="Wall Go">
+          <div className="flex justify-between items-center gap-1">
+            <div>
+              <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+                Wall Go · {t('game.phase.' + phase)}{' '}
+                {gameMode === 'ai' ? ' · ' + t('menu.ai.levels.' + aiLevel) : ''}
+              </p>
+              <h1 className="text-xl font-extrabold" aria-live="polite">
+                {finished ? (
+                  result?.winner ? (
+                    t('game.won', { color: color(result.winner) })
+                  ) : (
+                    t('game.tie')
+                  )
+                ) : (
+                  <span
+                    className={
+                      turn === 'R'
+                        ? 'text-rose-700 dark:text-rose-300'
+                        : 'text-indigo-700 dark:text-indigo-300'
+                    }
+                  >
+                    {t('game.turn', { color: color(turn) })}
+                  </span>
+                )}
+              </h1>
+            </div>
+            {!finished && (
+              <div
+                role="timer"
+                data-testid="countdown"
+                className={
+                  'tabular-nums font-bold rounded-lg px-3 py-1 text-xl ' +
+                  (seconds <= 10 ? 'bg-rose-700 text-white' : 'bg-white/70 dark:bg-zinc-800')
+                }
+              >
+                {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+              </div>
+            )}
+          </div>
+          {!finished && (
+            <div className="h-1 overflow-hidden rounded-full bg-zinc-300/60">
+              <div
+                className={
+                  'h-full transition-all ' + (turn === 'R' ? 'bg-rose-500' : 'bg-indigo-500')
+                }
+                style={{ width: (100 * seconds) / 90 + '%' }}
+              />
+            </div>
+          )}
+          <div className="flex gap-2">
+            {PLAYER_LIST.map((p) => (
+              <div
+                key={p}
+                className="flex flex-1 items-center gap-2 rounded-lg bg-white/80 dark:bg-zinc-900/70 px-3 py-1 border border-zinc-200 dark:border-zinc-700"
+              >
+                <span
+                  className={
+                    'rounded-full w-3 h-3 ' + (p === 'R' ? 'bg-rose-500' : 'bg-indigo-500')
+                  }
+                />
+                <span className="text-sm">
+                  {color(p)}
+                  {gameMode === 'ai' && aiSide === p ? ' · AI' : ''}
+                </span>
+                <b className="ml-auto tabular-nums">
+                  {placing ? state.stonesPlaced[p] + '/4' : live.score[p]}
+                </b>
+              </div>
+            ))}
+          </div>
+          {finished ? (
+            <div data-testid="result" className="text-sm space-y-1">
+              <p>
+                {t('game.largest')} · {color('R')} {live.largest.R} / {color('B')} {live.largest.B}
+              </p>
+              <p className="font-semibold">{t('game.reason.' + live.decidedBy)}</p>
+            </div>
+          ) : (
+            <p data-testid="instruction" className="text-sm font-semibold" role="status">
+              {instruction}
+            </p>
+          )}
+        </section>
+        <div className="playfield" aria-busy={thinking}>
+          <Board
+            board={board}
+            phase={phase}
+            turn={turn}
+            selected={selected ?? null}
+            legal={legal}
+            placeStone={active && placing ? state.placeStone : undefined}
+            selectStone={active && !stepsTaken ? state.selectStone : undefined}
+            moveTo={active ? state.moveTo : undefined}
+            buildWall={active ? state.buildWall : undefined}
+          />
+        </div>
+        <div className="controls flex flex-col items-center gap-2">
+          {finished ? (
+            <div className="flex gap-2">
+              <GameButton
+                variant="success"
+                onClick={() => {
+                  events.restart(state)
+                  state.resetGame()
+                }}
+              >
+                {t('game.again')}
+              </GameButton>
+              <GameButton onClick={home}>{t('menu.home')}</GameButton>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2 justify-center min-h-11">
+              {selected &&
+                choices.map(
+                  ({ dir }) =>
+                    dir && (
+                      <button
+                        key={dir}
+                        type="button"
+                        className="cursor-pointer min-w-12 h-11 rounded-lg text-sm font-semibold bg-white dark:bg-zinc-800 shadow-sm border border-zinc-300 dark:border-zinc-600 hover:border-indigo-500 px-2"
+                        onClick={() => state.buildWall(selected, dir)}
+                      >
+                        {arrows[dir]} {t('game.wall.' + dir)}
+                      </button>
+                    ),
+                )}
+            </div>
+          )}
+          <GameButton
+            text
+            onClick={() => {
+              events.rules(state)
+              setShowRule(true)
+            }}
+          >
+            {t('menu.rule')}
+          </GameButton>
+        </div>
       </div>
       <ConfirmDialog
-        open={showConfirm}
-        title={t('menu.home', 'Home')}
-        message={t(
-          'menu.confirmHome',
-          'The game is not finished. Are you sure you want to return to the home screen?\nYour current progress will be lost.',
-        )}
-        confirmText={t('common.confirm', 'Confirm')}
-        cancelText={t('common.cancel', 'Cancel')}
-        onConfirm={() => {
-          setShowConfirm(false)
-          setGameMode(null)
-          resetGame()
-        }}
-        onCancel={() => setShowConfirm(false)}
+        open={confirm}
+        title={t('menu.home')}
+        message={t('menu.confirmHome')}
+        confirmText={t('common.confirm')}
+        cancelText={t('common.cancel')}
+        onConfirm={home}
+        onCancel={() => setConfirm(false)}
       />
-    </div>
+    </main>
   )
 }
