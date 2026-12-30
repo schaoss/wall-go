@@ -6,12 +6,14 @@
   "menu": {
     "title": "Wall Go · Go de Muros",
     "mode": {
-      "pvp": "🤝 Dos jugadores",
-      "ai": "🤖 vs IA"
+      "pvp": "Dos jugadores",
+      "pvpHint": "En el mismo dispositivo",
+      "ai": "Jugar contra la IA",
+      "aiHint": "Cuatro niveles de dificultad"
     },
     "rule": "Reglas del Juego",
     "ai": {
-      "select": "Selecciona nivel y turno de IA:",
+      "select": "Elige el orden para empezar",
       "level": "Nivel de IA:",
       "levels": {
         "beginner": "🌱 Principiante",
@@ -19,18 +21,20 @@
         "middle": "🐵 Medio",
         "hard": "👾 Difícil"
       },
-      "first": "🐰 Primero",
-      "second": "🐢 Segundo",
-      "random": "🎲 Aleatorio",
+      "first": "Primero",
+      "second": "Segundo",
+      "random": "Al azar",
       "back": "Volver"
     },
     "confirmHome": "El juego no ha terminado. ¿Seguro que quieres volver al inicio?\nEl progreso actual se perderá.",
-    "home": "Inicio"
+    "home": "Inicio",
+    "intro": "Mueve una ficha hasta dos casillas y levanta un muro. Gana quien controle más territorio en el tablero de 7×7."
   },
   "rule": {
     "title": "Reglas del Juego",
     "content": "Inicio\nJuega en el mismo dispositivo con otra persona o contra la IA. En el tablero de 7×7, Rojo empieza en B6 y F2 y Azul en B2 y F6. Coloca una ficha en una casilla vacía por turno en este orden — rojo, azul, azul, rojo. Cada bando tiene cuatro fichas. Empieza Rojo.\n\nMovimiento y muros\nElige una ficha propia. Puedes quedarte o dar uno o dos pasos en horizontal o vertical. Puedes girar, pero no cruzar muros ni fichas. Tras moverte, no puedes cambiar de ficha. Para terminar, pon un muro en un lado libre de su casilla. Los bordes cuentan como muros. Los muros son permanentes. Si no hay acción legal, se pasa el turno.\n\nTiempo\nCada colocación dispone de 90 segundos. Al agotarse, se elige una casilla vacía al azar. Mover y construir comparten 90 segundos. Al agotarse, se construye un muro válido al azar junto a la ficha movida si la hubo.\n\nPuntuación\nLas casillas se conectan por lados abiertos. La partida acaba cuando ninguna región contiene ambos colores. Cada región con fichas de un solo color da a ese bando un punto por casilla, incluidas las ocupadas. Las regiones vacías no puntúan. Gana la mayor suma. En caso de empate se compara el mayor territorio individual. Si persiste el empate, la partida termina en tablas.",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "clock": "El reloj sigue en marcha"
   },
   "game": {
     "phase": {
@@ -47,7 +51,7 @@
       "bottom": "abajo",
       "left": "izquierda",
       "right": "derecha",
-      "aria": "Construir muro {{dir}} en ({{x}},{{y}})"
+      "aria": "Construir muro {{dir}} en {{square}}"
     },
     "turn": "Turno de {{color}}",
     "won": "Gana {{color}}",
@@ -62,12 +66,14 @@
       "total": "Gana quien suma más puntos.",
       "largest": "Empate en puntos. Decide el mayor territorio.",
       "draw": "Empate en puntos y en territorio mayor."
-    }
+    },
+    "againBlue": "El azul coloca otra ficha"
   },
   "seo": {
-    "title": "Wall Go | Juego de Estrategia Online | Inspirado en Devil’s Plan",
-    "description": "Wall Go – Juego de estrategia gratuito inspirado en Devil’s Plan. Juega solo o con amigos, puntuación por territorio, deshacer/rehacer y una interfaz moderna. ¡Sin registro, solo juega!",
-    "keywords": "Wall Go, Devil's Plan, juego de mesa, juego de estrategia, deshacer rehacer, territorio, código abierto, juego navegador, wallgo, juego del plan del diablo, wall go un jugador"
+    "title": "Wall Go | Juego de estrategia para dos o contra la IA",
+    "description": "Juega gratis a Wall Go en el navegador. Comparte dispositivo o elige entre cuatro niveles de IA. Mueve tus fichas y levanta muros para ganar territorio en un tablero de 7×7.",
+    "alt": "Tablero de Wall Go con fichas y muros rojos y azules",
+    "enable": "Activa JavaScript para jugar."
   },
   "nav": {
     "undo": "Deshacer",

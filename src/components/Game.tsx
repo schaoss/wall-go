@@ -5,6 +5,8 @@ import GameButton from './ui/GameButton'
 import Navbar from './ui/Navbar'
 import ConfirmDialog from './ui/ConfirmDialog'
 import Board from './Board/Board'
+import RuleDialog from './ui/RuleDialog'
+import { squareName } from '@/utils/region'
 import { useGame } from '@/store'
 import { checkGameEnd } from '@/utils/game'
 import { getLegalWallActions } from '@/utils/wall'
@@ -18,7 +20,6 @@ export default function Game({
   aiSide,
   aiLevel,
   setGameMode,
-  setShowRule,
   dark,
   setDark,
 }: {
@@ -26,7 +27,6 @@ export default function Game({
   aiSide: Player
   aiLevel: AiLevel
   setGameMode: (mode: GameMode | null) => void
-  setShowRule: (b: boolean) => void
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
 }) {
@@ -34,6 +34,7 @@ export default function Game({
   const state = useGame()
   const { board, players, turn, phase, stepsTaken, selected, legal, result } = state
   const live = useMemo(() => result ?? checkGameEnd(board, players), [board, players, result])
+  const [showRule, setShowRule] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [events] = useState(() => new GameEvents(gameMode, aiLevel, aiSide))
   const onTimeout = useCallback(() => events.timeout(useGame.getState()), [events])
@@ -60,10 +61,14 @@ export default function Game({
     state.resetGame()
     setGameMode(null)
   }
+  const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+  const placement = state.stonesPlaced.R + state.stonesPlaced.B - 3
   const instruction = thinking
     ? t('game.thinking')
     : placing
-      ? t('game.place')
+      ? placement === 3
+        ? t('game.againBlue')
+        : t('game.place')
       : !selected
         ? t('game.select')
         : stepsTaken === 2 || !legal.size
@@ -89,7 +94,8 @@ export default function Game({
           <div className="flex justify-between items-center gap-1">
             <div>
               <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">
-                Wall Go · {t('game.phase.' + phase)}{' '}
+                Wall Go · {t('game.phase.' + phase)}
+                {placing && ' ' + placement + '/4'}
                 {gameMode === 'ai' ? ' · ' + t('menu.ai.levels.' + aiLevel) : ''}
               </p>
               <h1 className="text-xl font-extrabold" aria-live="polite">
@@ -121,7 +127,7 @@ export default function Game({
                   (seconds <= 10 ? 'bg-rose-700 text-white' : 'bg-white/70 dark:bg-zinc-800')
                 }
               >
-                {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
+                {clock}
               </div>
             )}
           </div>
@@ -165,6 +171,9 @@ export default function Game({
             </div>
           ) : (
             <p data-testid="instruction" className="text-sm font-semibold" role="status">
+              {selected && active && (
+                <span className="mr-2 inline-block font-mono">{squareName(selected)}</span>
+              )}
               {instruction}
             </p>
           )}
@@ -225,6 +234,11 @@ export default function Game({
           </GameButton>
         </div>
       </div>
+      <RuleDialog
+        open={showRule}
+        onClose={() => setShowRule(false)}
+        clock={finished ? undefined : t('game.turn', { color: color(turn) }) + ' · ' + clock}
+      />
       <ConfirmDialog
         open={confirm}
         title={t('menu.home')}

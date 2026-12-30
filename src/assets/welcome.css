@@ -1,0 +1,347 @@
+/* The menu has two primary actions at every viewport size. */
+.welcome {
+  --paper: #f8f6ef;
+  --ink: #19273f;
+  --muted: #535f72;
+  --panel: #fffefa;
+  --line: #d8d8d6;
+  --brand: #3658c7;
+  min-height: 100dvh;
+  color: var(--ink);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  background: var(--paper);
+}
+.dark .welcome {
+  --paper: #131c2e;
+  --ink: #fffaf0;
+  --muted: #bdc9df;
+  --panel: #222f46;
+  --line: #40506b;
+  --brand: #94aaff;
+  color-scheme: dark;
+}
+.welcome {
+  display: flex;
+  flex-direction: column;
+  padding: 0 clamp(18px, 6vw, 84px);
+}
+.welcome header,
+.welcome footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-inline: auto;
+  width: min(100%, 1170px);
+  padding-block: 22px;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+.welcome header {
+  position: relative;
+  z-index: 2;
+}
+.welcome footer {
+  color: var(--muted);
+  font-size: 0.83rem;
+  font-weight: 500;
+}
+.welcome footer a {
+  padding: 10px 0;
+}
+.welcome footer a:hover,
+.back:hover {
+  text-decoration: underline;
+}
+.welcome button,
+.tool,
+.welcome select {
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 44px;
+}
+.tool,
+.rules-link,
+.back {
+  border-radius: 10px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+}
+.tool {
+  min-width: 42px;
+  padding-inline: 9px;
+}
+.match .current-language {
+  display: none;
+}
+.tool:hover,
+.rules-link:hover,
+.back:hover {
+  background: #8895b926;
+}
+.rules-link {
+  margin-left: -8px;
+  padding-inline: 8px;
+}
+.start-grid {
+  width: min(100%, 1040px);
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(290px, 0.82fr) minmax(0, 1.18fr);
+  grid-template-areas: 'intro board' 'actions board';
+  align-items: center;
+  gap: 32px clamp(15px, 4vw, 70px);
+}
+.intro {
+  grid-area: intro;
+  align-self: end;
+}
+.intro h1 {
+  font-size: clamp(3.9rem, 7.8vw, 6.6rem);
+  letter-spacing: -0.075em;
+  font-weight: 850;
+  line-height: 0.98;
+  white-space: nowrap;
+}
+.intro h1 span {
+  color: var(--brand);
+}
+.intro small {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(18px, 2vw, 25px);
+  letter-spacing: 0.03em;
+  font-weight: 700;
+}
+.intro p {
+  margin-top: 20px;
+  font-size: clamp(1rem, 1.55vw, 1.18rem);
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.sample-board {
+  grid-area: board;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+}
+.modes,
+.options {
+  grid-area: actions;
+  align-self: start;
+  display: grid;
+  gap: 14px;
+}
+.mode {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--line);
+  padding: 16px 21px;
+  transition: transform 0.16s;
+}
+.mode.ai {
+  background: #3457c7;
+  color: white;
+  border-color: #2c4dbc;
+  box-shadow: 0 3px 0 #1e388f;
+}
+.mode strong,
+.mode small {
+  display: block;
+}
+.mode strong {
+  font-size: 1.18rem;
+  line-height: 1.3;
+}
+.mode small {
+  font-size: 0.9rem;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.ai small {
+  color: #ecf0ff;
+}
+.mode:hover,
+.sides button:hover {
+  transform: translateY(-2px);
+}
+.mode:active,
+.sides button:active {
+  transform: translateY(2px);
+}
+.options label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+}
+.options select {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.options legend {
+  font-size: 0.95rem;
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+.sides {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.sides button {
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-weight: 650;
+}
+.sides button:first-child {
+  background: #bd3445;
+  border-color: #bd3445;
+  color: white;
+}
+.sides button:last-child {
+  background: #3457c7;
+  border-color: #3457c7;
+  color: white;
+}
+.back {
+  justify-self: start;
+  font-size: 0.95rem;
+  color: var(--muted);
+  padding: 0 8px;
+  margin-left: -8px;
+}
+.static-start {
+  grid-area: actions;
+  line-height: 1.65;
+}
+.start-grid noscript {
+  display: contents;
+}
+.static-start p {
+  white-space: pre-line;
+  margin: 12px 0;
+}
+.static-start nav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.static-start a,
+.static-start summary {
+  padding: 10px 0;
+  color: var(--brand);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 740px) and (orientation: portrait), (max-width: 559px) {
+  .welcome header,
+  .welcome footer {
+    padding-block: 8px;
+  }
+  .start-grid {
+    width: min(100%, 410px);
+    grid-template-areas: 'intro' 'board' 'actions';
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .intro {
+    text-align: center;
+  }
+  .intro h1 {
+    font-size: clamp(46px, 13.6vw, 64px);
+  }
+  .intro small {
+    margin-top: 7px;
+    font-size: 17px;
+  }
+  .intro p {
+    font-size: 0.96rem;
+    margin: 12px auto 0;
+    text-wrap: balance;
+  }
+  .sample-board {
+    width: min(80%, max(120px, 100dvh - 510px));
+    justify-self: center;
+  }
+  .mode {
+    padding: 12px 16px;
+  }
+  .mode strong {
+    font-size: 1.08rem;
+  }
+  .mode small {
+    font-size: 0.84rem;
+  }
+  .options {
+    gap: 10px;
+  }
+}
+@media (max-height: 640px) and (max-width: 559px) {
+  .choosing .sample-board {
+    display: none;
+  }
+  .intro p {
+    margin-top: 9px;
+    font-size: 0.9rem;
+  }
+  .welcome footer {
+    padding-block: 4px;
+  }
+}
+@media (min-width: 560px) and (orientation: landscape) and (max-height: 600px) {
+  .welcome {
+    padding-inline: 4vw;
+  }
+  .welcome header,
+  .welcome footer {
+    padding-block: 4px;
+  }
+  .start-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(258px, 1fr);
+    grid-template-areas: 'intro actions';
+    gap: 20px;
+  }
+  .intro,
+  .options,
+  .modes {
+    align-self: center;
+  }
+  .intro h1 {
+    font-size: clamp(41px, 7.5vw, 65px);
+  }
+  .intro p {
+    font-size: 0.95rem;
+    margin-top: 12px;
+  }
+  .sample-board {
+    display: none;
+  }
+  .mode {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .mode small {
+    font-size: 0.8rem;
+  }
+  .options {
+    gap: 8px;
+    font-size: 0.93rem;
+  }
+}

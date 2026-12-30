@@ -69,11 +69,11 @@ html, body {
 .playfield { grid-area: board; min-width: 0; touch-action: manipulation; }
 .controls { grid-area: controls; }
 .controls button { min-height: 44px; touch-action: manipulation; }
-@media (min-width: 950px), (orientation: landscape) and (min-width: 575px) {
+@media (min-width: 950px), (orientation: landscape) and (min-width: 560px) {
   .arena {
     width: min(100%, 1060px);
     grid-template-areas: "board status" "board controls";
-    grid-template-columns: minmax(260px, min(100dvh - 100px, 64%, 700px)) minmax(260px, 1fr);
+    grid-template-columns: minmax(250px, min(100dvh - 100px, 64%, 700px)) minmax(260px, 1fr);
     grid-template-rows: auto 1fr;
     gap: clamp(14px, 3vw, 42px);
     margin-top: 24px;

@@ -52,6 +52,35 @@ it('keeps the same deadline through movement and uses the moved stone at timeout
   hook.unmount()
   expect(vi.getTimerCount()).toBe(0)
 })
+it('keeps the deadline on undo, redo and a replacement move within one turn', () => {
+  useGame.setState(playing())
+  const timeout = vi.fn()
+  const hook = renderHook(() => useTurn('middle', timeout))
+  const s = useGame.getState()
+  act(() => {
+    vi.advanceTimersByTime(35000)
+    s.selectStone({ x: 0, y: 0 })
+    s.moveTo({ x: 0, y: 1 })
+  })
+  act(() => s.undo())
+  expect(hook.result.current).toBe(55)
+  act(() => {
+    vi.advanceTimersByTime(10000)
+  })
+  act(() => s.redo())
+  expect(hook.result.current).toBe(45)
+  act(() => {
+    s.undo()
+    s.moveTo({ x: 0, y: 2 })
+  })
+  expect(useGame.getState().selected).toEqual({ x: 0, y: 2 })
+  act(() => {
+    vi.advanceTimersByTime(45000)
+  })
+  expect(useGame.getState().turn).toBe('B')
+  expect(hook.result.current).toBe(90)
+  hook.unmount()
+})
 it('bounds a stalled worker, ignores late responses and cleans up after 20 restarts', () => {
   useGame.setState({ humanSide: 'B' })
   const timeout = vi.fn()

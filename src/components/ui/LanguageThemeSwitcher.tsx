@@ -1,74 +1,120 @@
-import GameButton from './GameButton'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
-
-const LANGUAGES = [
-  { code: 'en', label: 'English' },
-  { code: 'es', label: 'Español' },
-  { code: 'ko', label: '한국어' },
-  { code: 'ja', label: '日本語' },
-  { code: 'zh-Hans', label: '简体中文' },
-  { code: 'zh-Hant', label: '繁體中文' },
-]
+import { directory, languages } from '../../site'
 
 export default function LanguageThemeSwitcher({
   dark,
   setDark,
-  className = '',
 }: {
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
-  className?: string
 }) {
   const { i18n, t } = useTranslation()
   const [open, setOpen] = useState(false)
   const selectRef = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    function handleClick(e: MouseEvent) {
-      if (selectRef.current && !selectRef.current.contains(e.target as Node)) {
-        setOpen(false)
-      }
+    if (!open) return
+    function dismiss(e: Event) {
+      if (!selectRef.current?.contains(e.target as Node)) setOpen(false)
     }
-    if (open) document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
+    document.addEventListener('pointerdown', dismiss)
+    document.addEventListener('focusin', dismiss)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('focusin', dismiss)
+    }
   }, [open])
-
+  function close() {
+    setOpen(false)
+    trigger.current?.focus()
+  }
   return (
-    <div className={`flex gap-2 items-center ${className}`}>
-      <GameButton onClick={() => setDark((d: boolean) => !d)} ariaLabel={t('nav.theme')}>
-        <span role="img" aria-label={t('nav.theme')} className="text-xl">
-          {dark ? '☀️' : '🌙'}
-        </span>
-      </GameButton>
-
-      <div className="relative" ref={selectRef}>
-        <GameButton
-          onClick={() => setOpen((o: boolean) => !o)}
-          ariaLabel={t('nav.language')}
-          className="flex items-center gap-1 px-3 py-1 text-base"
-          text={false}
+    <div className="flex gap-1 items-center">
+      <button
+        type="button"
+        className="tool"
+        aria-label={t('nav.theme')}
+        aria-pressed={dark}
+        onClick={() => setDark((d) => !d)}
+      >
+        <svg
+          aria-hidden="true"
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
         >
-          <span role="img" aria-label={t('nav.language')} className="text-xl">
-            🌏
+          {dark ? (
+            <>
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+            </>
+          ) : (
+            <path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z" />
+          )}
+        </svg>
+      </button>
+      <div
+        className="relative"
+        ref={selectRef}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') close()
+        }}
+      >
+        <button
+          type="button"
+          ref={trigger}
+          aria-expanded={open}
+          aria-label={t('nav.language')}
+          className="tool"
+          onClick={() => setOpen(!open)}
+        >
+          <svg
+            aria-hidden="true"
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+          >
+            <circle cx="12" cy="12" r="9.5" />
+            <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+            <path d="M3 9h18M3 15h18" />
+          </svg>
+          <span className="current-language">
+            {languages.find((l) => l.code === i18n.language)?.label}
           </span>
-        </GameButton>
-        {open && (
-          <div className="absolute right-0 mt-2 w-32 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded shadow-lg z-50 animate-fade-in">
-            {LANGUAGES.map((lang) => (
-              <button
-                key={lang.code}
-                className="w-full text-left px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors text-zinc-800 dark:text-zinc-100 cursor-pointer"
-                onClick={() => {
-                  i18n.changeLanguage(lang.code)
-                  setOpen(false)
-                }}
-                disabled={i18n.language === lang.code}
-              >
-                {lang.label}
-              </button>
-            ))}
-          </div>
-        )}
+        </button>
+        <nav
+          hidden={!open}
+          aria-label={t('nav.language')}
+          className="absolute right-0 mt-1 w-36 max-h-[calc(100dvh-80px)] overflow-auto bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-xl shadow-lg z-50"
+        >
+          {languages.map((lang) => (
+            <a
+              key={lang.code}
+              href={'./' + directory(lang)}
+              lang={lang.code}
+              hrefLang={lang.code}
+              aria-current={lang.code === i18n.language ? 'page' : undefined}
+              className="block px-4 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100 aria-current:font-bold"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
+                e.preventDefault()
+                localStorage.setItem('i18nextLng', lang.code)
+                i18n.changeLanguage(lang.code)
+                close()
+              }}
+            >
+              {lang.label}
+            </a>
+          ))}
+        </nav>
       </div>
     </div>
   )

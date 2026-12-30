@@ -2,10 +2,8 @@ import { useEffect, useState } from 'react'
 import { useGame } from './store'
 import { openRules } from './lib/analytics'
 import Game from './components/Game'
-import Footer from './components/ui/Footer'
 import GameModeMenu from './components/ui/GameModeMenu'
 import RuleDialog from './components/ui/RuleDialog'
-import SeoHelmet from './components/SeoHelmet'
 import type { AiLevel } from './lib/types'
 
 type GameMode = 'pvp' | 'ai'
@@ -39,7 +37,6 @@ export default function App() {
 
   return (
     <>
-      <SeoHelmet />
       {mode === null || mode === undefined ? (
         <GameModeMenu
           start={(m, level, side) => {
@@ -62,12 +59,10 @@ export default function App() {
           aiSide={aiSide}
           aiLevel={aiLevel}
           setGameMode={setMode}
-          setShowRule={setShowRule}
           dark={dark}
           setDark={setDark}
         />
       )}
-      {!mode && <Footer />}
       <RuleDialog open={showRule} onClose={() => setShowRule(false)} />
     </>
   )

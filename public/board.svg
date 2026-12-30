@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-14 -8 630 598.5">
+  <defs>
+    <linearGradient id="edge" x2="1" y2="1">
+      <stop stop-color="#deb080"/><stop offset=".6" stop-color="#976443"/><stop offset="1" stop-color="#663925"/>
+    </linearGradient>
+    <linearGradient id="maple" x2=".9" y2="1">
+      <stop stop-color="#ffe8b7"/><stop offset=".45" stop-color="#f2c485"/><stop offset="1" stop-color="#e0a76c"/>
+    </linearGradient>
+    <pattern id="tiles" x="0" y="0" width="58" height="58" patternUnits="userSpaceOnUse">
+      <rect width="58" height="58" fill="#996941"/>
+      <rect x="1" y="1" width="56" height="56" rx="4" fill="#e0ac74"/>
+      <rect x="1" y="1" width="56" height="53.5" rx="4" fill="#ffedc0"/>
+      <rect x="1.5" y="2.5" width="55" height="52" rx="3.5" fill="#ffdaa1"/>
+    </pattern>
+    <linearGradient id="wash" x2="1" y2=".6">
+      <stop stop-color="#fff3cf" stop-opacity=".72"/><stop offset=".58" stop-color="#fff3cf" stop-opacity="0"/><stop offset="1" stop-color="#9a4e0a" stop-opacity=".12"/>
+    </linearGradient>
+    <radialGradient id="coral" cx=".34" cy=".27" r=".83">
+      <stop stop-color="#ffb197"/><stop offset=".28" stop-color="#ff7062"/><stop offset=".72" stop-color="#ec423c"/><stop offset=".95" stop-color="#bd2528"/><stop offset="1" stop-color="#ff8779"/>
+    </radialGradient>
+    <radialGradient id="indigo" cx=".34" cy=".27" r=".83">
+      <stop stop-color="#b2cfff"/><stop offset=".28" stop-color="#6e91fb"/><stop offset=".72" stop-color="#3c61e0"/><stop offset=".95" stop-color="#253ca7"/><stop offset="1" stop-color="#7898ff"/>
+    </radialGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <g id="piece">
+      <circle cx="3" cy="6" r="22" filter="url(#blur)" fill="#652f14" opacity=".47"/>
+      <circle r="22"/>
+    </g>
+    <g id="red"><use xlink:href="#piece" fill="#9f252b"/><circle r="22" cy="-7" fill="url(#coral)"/></g>
+    <g id="blue"><use xlink:href="#piece" fill="#263688"/><circle r="22" cy="-7" fill="url(#indigo)"/></g>
+    <g id="walls" stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <path d="M58 116H174V174H232 M116 232h58v58 M290 290v58h58 M290 58v58h58 M348 174h58" />
+    </g>
+    <g id="walls2" stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <path d="M58 174v58h58 M58 290h58v58 M174 348h58 M232 58v58 M232 232h58v-58h58 M348 232v58" />
+    </g>
+  </defs>
+  <g transform="translate(300 268) scale(1 .89) rotate(-14) translate(-203 -203)">
+    <rect x="-9" y="24" width="451" height="455" rx="32" fill="#361e10" opacity=".27" filter="url(#soft)"/>
+    <rect x="-27" y="-7" width="454" height="454" rx="26" fill="url(#edge)"/>
+    <rect x="-24" y="-18" width="454" height="454" rx="25" fill="#d19760"/>
+    <rect x="-23" y="-23" width="452" height="452" rx="24" fill="url(#maple)" stroke="#ffdfac" stroke-width="2"/>
+    <rect x="-12" y="-12" width="430" height="430" rx="16" stroke="#ab6834" opacity=".55" fill="none"/>
+    <rect x="-3" y="-3" width="412" height="412" rx="8" fill="#845533"/>
+    <rect width="406" height="406" rx="6" fill="url(#tiles)"/>
+    <rect width="406" height="406" rx="6" fill="url(#wash)"/>
+    <g stroke-width="11">
+      <use xlink:href="#walls" stroke="#a53023"/>
+      <use xlink:href="#walls2" stroke="#233285"/>
+      <use xlink:href="#walls" y="-6" stroke="#f95849"/>
+      <use xlink:href="#walls2" y="-6" stroke="#5476ea"/>
+    </g>
+    <g stroke-width="2" opacity=".64">
+      <use xlink:href="#walls" y="-9" stroke="#ffb194"/>
+      <use xlink:href="#walls2" y="-9" stroke="#afcbff"/>
+    </g>
+    <use xlink:href="#red" x="87" y="87"/>
+    <use xlink:href="#blue" x="319" y="87"/>
+    <use xlink:href="#red" x="319" y="319"/>
+    <use xlink:href="#blue" x="87" y="319"/>
+    <use xlink:href="#red" x="145" y="203"/>
+    <use xlink:href="#blue" x="261" y="203"/>
+    <use xlink:href="#blue" x="203" y="319"/>
+    <use xlink:href="#red" x="261" y="29"/>
+  </g>
+</svg>

@@ -108,7 +108,6 @@ function Board({
                 moveTo={moveTo}
                 buildWall={buildWall}
                 board={board}
-                boardSize={BOARD_SIZE}
                 territoryOwner={territoryMap ? territoryMap[y][x] : undefined}
               />
             )

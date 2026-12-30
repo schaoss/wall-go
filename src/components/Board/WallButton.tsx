@@ -5,13 +5,12 @@ import { useTranslation } from 'react-i18next'
 
 interface WallButtonProps {
   dir: WallDir
-  x: number
-  y: number
+  square: string
   turn: Player
   onBuild: (dir: WallDir) => void
 }
 
-export default function WallButton({ dir, x, y, turn, onBuild }: WallButtonProps) {
+export default function WallButton({ dir, square, turn, onBuild }: WallButtonProps) {
   const { t } = useTranslation()
   const dirLabel = t('game.wall.' + dir)
   const horizontal = dir === 'top' || dir === 'bottom'
@@ -35,12 +34,7 @@ export default function WallButton({ dir, x, y, turn, onBuild }: WallButtonProps
         'transition-all duration-200',
         'hover:scale-110',
       )}
-      aria-label={t('game.wall.aria', {
-        x,
-        y,
-        dir: dirLabel,
-        defaultValue: `Build ${dirLabel} wall at (${x},${y})`,
-      })}
+      aria-label={t('game.wall.aria', { square, dir: dirLabel })}
       type="button"
     >
       <div
