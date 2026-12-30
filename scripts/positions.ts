@@ -1,3 +1,4 @@
+import { AI_LEVELS } from '../src/lib/types'
 import { line } from '../src/test/positions'
 import { choose } from '../src/ai/search'
 import { seeded } from '../src/test/fixtures'
@@ -13,7 +14,7 @@ for (let seed = 500; count < 1000; seed++) {
     if (seen.has(key)) continue
     seen.add(key)
     const allowed = legalTurns(position)
-    for (const level of ['practice', 'easy', 'middle', 'hard'] as const) {
+    for (const level of AI_LEVELS) {
       const { action, timedOut } = choose(position, level, random)
       if (
         !action ||

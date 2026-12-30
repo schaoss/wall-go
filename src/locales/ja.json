@@ -14,8 +14,8 @@
       "select": "AIの強さと手番を選択：",
       "level": "AIレベル：",
       "levels": {
-        "practice": "🎲 練習",
-        "easy": "🌱 初級",
+        "beginner": "🌱 入門",
+        "easy": "🌿 初級",
         "middle": "🐵 中級",
         "hard": "👾 上級"
       },

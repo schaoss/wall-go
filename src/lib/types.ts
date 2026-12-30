@@ -13,7 +13,12 @@ export interface Cell {
 
 export type GameMode = 'pvp' | 'ai'
 export type AiSide = 'R' | 'B'
-export type AiLevel = 'practice' | 'easy' | 'middle' | 'hard'
+export const AI_LEVELS = ['beginner', 'easy', 'middle', 'hard'] as const
+export type AiLevel = (typeof AI_LEVELS)[number]
+export const budgets = { beginner: 500, easy: 1000, middle: 2000, hard: 3500 } satisfies Record<
+  AiLevel,
+  number
+>
 export type Phase = 'selecting' | 'placing' | 'playing' | 'finished'
 export type WallDir = 'top' | 'left' | 'right' | 'bottom'
 export const PLAYER_LIST = ['R', 'B'] as readonly Player[]

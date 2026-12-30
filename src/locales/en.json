@@ -10,8 +10,8 @@
       "select": "Select AI level and side:",
       "level": "AI Level:",
       "levels": {
-        "practice": "🎲 Practice",
-        "easy": "🌱 Easy",
+        "beginner": "🌱 Beginner",
+        "easy": "🌿 Easy",
         "middle": "🐵 Medium",
         "hard": "👾 Hard"
       },

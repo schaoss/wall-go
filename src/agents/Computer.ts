@@ -1,5 +1,5 @@
-import { budgets, type choose } from '@/ai/search'
-import type { AiLevel, GameSnapshot } from '@/lib/types'
+import type { choose } from '@/ai/search'
+import { budgets, type AiLevel, type GameSnapshot } from '@/lib/types'
 
 type Reply = ReturnType<typeof choose> & { id: number }
 

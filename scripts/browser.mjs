@@ -5,7 +5,7 @@ import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { isDeepStrictEqual } from 'node:util'
 
-const samples = JSON.parse(
+const { budgets, samples } = JSON.parse(
   execFileSync('bun', ['--tsconfig-override', './tsconfig.app.json', 'scripts/samples.ts']),
 )
 const file = readdirSync('dist/assets').find((name) => /^AIWorker-.*\.js$/.test(name))
@@ -19,12 +19,7 @@ try {
   const page = await browser.newPage()
   await page.route('https://www.googletagmanager.com/**', (route) => route.fulfill({ body: '' }))
   await page.goto(server.resolvedUrls.local[0])
-  for (const [level, budget] of Object.entries({
-    practice: 500,
-    easy: 1000,
-    middle: 2000,
-    hard: 3500,
-  })) {
+  for (const [level, budget] of Object.entries(budgets)) {
     const results = await page.evaluate(
       async ({ level, file, states }) => {
         const worker = new Worker('./assets/' + file, { type: 'module' })
