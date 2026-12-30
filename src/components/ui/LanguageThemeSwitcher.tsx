@@ -3,19 +3,25 @@ import BoardStylePicker from './BoardStylePicker'
 import { writePreference } from '../../lib/preferences'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
-import { directory, languages } from '../../site'
+import { useSiteTheme } from '../../lib/useSiteTheme'
+import { directory, languages, type Language } from '../../site'
 
 export default function LanguageThemeSwitcher({
   clock,
+  guide = false,
   dark,
   setDark,
 }: {
   clock?: string
+  guide?: boolean
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
 }) {
   const { i18n, t } = useTranslation()
-  const [open, setOpen] = useState(false)
+  // A reader may have already opened the static menu on a slow connection.
+  const [open, setOpen] = useState(
+    () => guide && !!document.querySelector('#guide-tools details[open]'),
+  )
   const selectRef = useRef<HTMLDivElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -86,41 +92,87 @@ export default function LanguageThemeSwitcher({
           className="tool"
           onClick={() => setOpen(!open)}
         >
-          <svg
-            aria-hidden="true"
-            width="21"
-            height="21"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-          >
-            <circle cx="12" cy="12" r="9.5" />
-            <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
-            <path d="M3 9h18M3 15h18" />
-          </svg>
+          <LanguageIcon />
         </button>
         <nav hidden={!open} aria-label={t('nav.language')} className="language-list">
-          {languages.map((lang) => (
-            <a
-              key={lang.code}
-              href={'./' + directory(lang)}
-              lang={lang.code}
-              hrefLang={lang.code}
-              aria-current={lang.code === i18n.language ? 'page' : undefined}
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
-                e.preventDefault()
-                writePreference('i18nextLng', lang.code)
-                i18n.changeLanguage(lang.code)
-                close()
-              }}
-            >
-              {lang.label}
-            </a>
-          ))}
+          <LanguageLinks
+            current={i18n.language}
+            guide={guide}
+            onSelect={(code) => {
+              i18n.changeLanguage(code)
+              close()
+            }}
+          />
         </nav>
       </div>
     </div>
   )
+}
+
+function LanguageIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="21"
+      height="21"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+    >
+      <circle cx="12" cy="12" r="9.5" />
+      <ellipse cx="12" cy="12" rx="4.2" ry="9.5" />
+      <path d="M3 9h18M3 15h18" />
+    </svg>
+  )
+}
+
+function LanguageLinks({
+  current,
+  guide,
+  onSelect,
+}: {
+  current: string
+  guide: boolean
+  onSelect?: (code: string) => void
+}) {
+  return languages.map((lang) => (
+    <a
+      key={lang.code}
+      href={'./' + directory(lang) + (guide ? 'rules/' : '')}
+      lang={lang.code}
+      hrefLang={lang.code}
+      aria-current={lang.code === current ? 'page' : undefined}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
+        writePreference('i18nextLng', lang.code)
+        // Guides are standalone documents. In a game, keep the current turn intact.
+        if (guide) return
+        e.preventDefault()
+        onSelect?.(lang.code)
+      }}
+    >
+      {lang.label}
+    </a>
+  ))
+}
+
+// The static guide keeps its language links even if the interactive tools fail to load.
+export function GuideLanguages({ language }: { language: Language }) {
+  const label = language.translation.nav.language
+  return (
+    <details className="relative">
+      <summary className="tool" aria-label={label} title={label}>
+        <LanguageIcon />
+      </summary>
+      <nav aria-label={label} className="language-list">
+        <LanguageLinks current={language.code} guide />
+      </nav>
+    </details>
+  )
+}
+
+export function GuideTools() {
+  const theme = useSiteTheme()
+  return <LanguageThemeSwitcher guide {...theme} />
 }

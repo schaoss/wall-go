@@ -1,88 +1,91 @@
 # Wall Go
 
-**[Play Wall Go](https://wallgo.garyc.fyi/)** · [繁體中文](https://wallgo.garyc.fyi/zh-Hant/) · [简体中文](https://wallgo.garyc.fyi/zh-Hans/) · [日本語](https://wallgo.garyc.fyi/ja/) · [한국어](https://wallgo.garyc.fyi/ko/) · [Español](https://wallgo.garyc.fyi/es/)
+Move a stone up to two squares, then build a wall. Every wall is permanent, and your opponent can use it too. Can you claim a corner without cutting yourself off from the rest of the board?
 
-Move a stone, build a wall and claim territory on a 7×7 board. Play for free in a browser on a phone, tablet or desktop. No account is required.
+**[Play Wall Go](https://wallgo.garyc.fyi/)** · [Illustrated rules](https://wallgo.garyc.fyi/rules/)
 
-[![Wall Go on a 7×7 board with red and blue stones and walls](./public/share.png)](https://wallgo.garyc.fyi/)
+Wall Go is a free, two-player territory game on a 7×7 board. Play against the computer or share a device with a friend. All you need is a browser.
 
-## Start a game
+[![Play Wall Go on a 7×7 board with red and blue stones and walls](public/share.png)](https://wallgo.garyc.fyi/)
 
-- **Play vs AI** lets you choose a difficulty and play first as Red, second as Blue or a random color. Selecting a side starts the match.
-- **2 Players** starts a local game. Take turns on the same device. During setup, Blue places twice in a row.
-- **Guided tutorial** follows one game from setup to scoring. Use the edge and a blue wall to claim four squares, count the points, choose which stone can expand and close the last passage between the colors. Try another move to see what changes. You can go back or restart without a timer.
-- **[Game Rules](https://wallgo.garyc.fyi/rules/)** opens the illustrated guide with an example of scoring and tiebreaks. During a game, rules open in a dialog with the live turn clock.
-- **Touch controls** let you tap a destination to move or a line to build. Tap your selected stone again before moving to deselect it and see the AI replay. After moving, finish with the same stone.
-- **Back** closes an open dialog or asks before leaving a live match. The clock continues in the exit dialog. If time runs out, the game reports the automatic placement or wall.
-- **Board style** previews Classic, The Chamber, Ink on Paper and Night Play. The grid icon changes the board and the site's typography, background, buttons and dialogs together. The browser remembers this choice independently of light or dark mode. Your turn and clock stay intact.
-- **Go to the endgame** plays five legal turns from the current lesson. You can skip playback, go back to watch again or use reduced motion to jump straight to the final puzzle.
-- The home screen shows **AI vs AI**. Both sides play on Easy, starting from a ten-turn example. After scoring, the next game starts with the opening placements. Use the pause and play button to control the demo. With reduced motion enabled it starts paused.
+## Your first game
 
-### 牆壁圍棋快速入門
+- **Guided tutorial** lets you try moves without a timer. Seal a four-square corner, count the points, then watch five turns unfold before you play the final wall. You can retry a move, go back or skip the playback.
+- **Play vs AI** offers four difficulty levels. Go first as Red, go second as Blue or let the game pick your side.
+- **2 Players** starts a local match. Pass the device after each turn, except when Blue places twice in a row during setup.
 
-[打開繁體中文版](https://wallgo.garyc.fyi/zh-Hant/)，選「雙人對戰」共用一台裝置，或選「挑戰 AI」後挑選難度和先後手。開局依紅、藍、藍、紅的順序各補一子。接著每回合選一顆己方棋子，原地不動或移動一至兩步，再築一道牆。移動和築牆共用 90 秒。當紅藍雙方完全隔開時，領地多的一方獲勝。同分先比最大單塊領地，仍相同則和局。
+Prefer to watch first? The home screen shows two Easy AIs playing a live game. You can pause it at any time. Starting your own match gives you a fresh board.
 
-第一次玩可以先看[圖解規則與計分範例](https://wallgo.garyc.fyi/zh-Hant/rules/)，或選「互動教學」。先借用棋盤邊界和藍方的牆，從外側替角落的紅子圈出四格，再試著算分、選一顆能往中央走的棋子，最後親手築牆結束對局。選錯可以查看這一步的結果，再回到原來的局面重試。
-
-格子中央的記號是移動目標，棋子旁的短線是能築牆的邊。對戰 AI 時，在選子前按「重播 AI」可以再看一次對方的走法。還沒移動時，再點同一顆棋子可取消選取並恢復重播。使用瀏覽器返回會先關閉視窗或詢問是否離局。倒數不會暫停，逾時會提示系統代下的位置。
-
-按「前往終盤」可以看雙方如何逐步分隔領地。想重看就按「上一步」，也能直接略過演示。已開啟減少動態效果時會直接進入最後一題。
-
-點右上角的棋盤圖示，就能在「原版精修」、「密室對局」、「紙上棋譜」和「夜間競技」之間切換。字體、背景、按鈕與規則說明會一起換樣式，明暗模式仍可獨立選擇。首頁的兩個 AI 會即時對弈，可以隨時暫停。開局後，示範棋局會結束。
-
-| 棋盤樣式 | 互動教學 | 移動與築牆 | AI 落子回放 |
+| Board styles | Guided tutorial | Move and build | AI replay |
 | :---: | :---: | :---: | :---: |
-| ![四款棋盤預覽](docs/screenshots/styles.png) | ![在 B5 選擇能圍出四格領地的牆](docs/screenshots/guide.png) | ![棋盤上的移動圓點與可築牆的邊](docs/screenshots/board.png) | ![深色模式下的 AI 移動路徑和新牆](docs/screenshots/replay.png) |
+| ![Preview of the four board styles](docs/screenshots/styles.png) | ![Choosing the wall at B5 that seals the corner](docs/screenshots/guide.png) | ![Legal moves and walls around the red stone on B6](docs/screenshots/board.png) | ![Night Play showing the computer's last move and wall](docs/screenshots/replay.png) |
+
+## Enjoying Wall Go?
+
+I'm [Gary Chu](https://garyc.fyi/). Drop by my site to see what else I'm building. If “one quick game” turned into five, you can [buy me a coffee on Ko-fi](https://ko-fi.com/garyc_). ☕
 
 ## How to play
 
-1. Red starts at B6 and F2. Blue starts at B2 and F6. Add one stone per turn on any empty square in the order Red, Blue, Blue, Red.
-2. Red moves first. Choose a stone and stay put or take up to two orthogonal steps. You may turn. You cannot pass through a wall or another stone. Once you move you must keep using that stone.
-3. Build one permanent wall on an open side of that stone's square. The outside edge already counts as a wall. Skip a side with no legal action.
-4. Each placement gets 90 seconds. Moving and building share one 90-second deadline. At timeout the game places a stone on a random empty square during setup or builds a random legal wall during play. If a stone has moved, the wall must touch it.
-5. When no region contains both colors, the game ends. Count every square in each region occupied by one color, including the stones. Empty regions are neutral. Compare totals, then the largest individual region, then declare a draw if still tied.
+1. **Set up.** Red starts at B6 and F2, Blue at B2 and F6. Place four more stones on empty squares in this order — Red, Blue, Blue, Red. Each player now has four stones.
+2. **Move.** Red goes first. Pick one of your stones. Stay put or take up to two steps up, down, left or right. You may turn a corner. You cannot cross walls or jump over stones.
+3. **Build.** Place one wall on an open side of the selected stone's square to end your turn. The outer edges already count as walls. A player with no legal action skips the turn.
+4. **Score.** The game ends when no connected region contains both colors. Each square in a region occupied by only your color earns one point, including the squares under your stones. Regions without stones score zero. The higher total wins. Tied totals go to the player with the largest single region. If those regions are equal too, the game is a draw.
+
+**A scoring example.** A red stone and three empty squares in a sealed 2×2 corner give Red four points, even if Blue built the last wall. Leave a path to a blue stone and the corner is still contested.
+
+Each setup placement gets **90 seconds**. After setup, moving and building share one 90-second clock. When time runs out, the game randomly places a stone or builds a wall from the legal options. If you already moved, the wall goes beside that stone.
+
+The [WallZero rules overview](https://arxiv.org/html/2606.17847v1#S2.SS1) describes the two-player mechanics. The timer, timeout behavior and tiebreak above apply to this version of Wall Go.
 
 ### Reading the board
 
-- Dots or diamonds indicate legal destinations. Short bars around your stone mark edges where you can build. Tap an edge or use a direction button. Coordinates run from A7 in the upper left to G1 in the lower right.
-- Red and blue shading marks claimed squares. A region containing both colors is still contested. Wall color shows who built the wall. The stones inside the region determine ownership.
-- **Replay AI** repeats the last computer response before you select a stone. The route shows one shortest legal path between the recorded endpoints. The last arrow and direction indicate the wall. Consecutive computer placements appear in order. The clock keeps running, and replay never advances the game. With reduced motion enabled the marks are static.
-- Undo and redo are available until scoring. Undoing or redoing a move within the same turn preserves the time remaining. Against AI, undo returns to a human decision. Play Again keeps your mode, color and difficulty and clears both history stacks.
+- Tap a destination marker to move, then tap a short line beside your stone or use a direction button to build. To build in place, choose a wall immediately.
+- **Replay AI** shows the computer's last response, including consecutive placements. Before moving, tap your selected stone again to deselect it and bring replay back. The clock keeps running during replay and while the rules or exit dialog is open.
+- **Undo** and **Redo** are available until the final score. Undoing a step within the same turn preserves the remaining time. Against the computer, undo returns you to a human decision.
+- The grid icon previews **Classic**, **The Chamber**, **Ink on Paper** and **Night Play**. The home screen and illustrated rules share the same controls. Your browser remembers the board style and light or dark mode separately. Reduced motion skips theme transitions and starts the demo paused.
 
-The [WallZero rules overview](https://arxiv.org/html/2606.17847v1#S2.SS1) is a reference for the two-player mechanics. This project's timer, timeout handling and tiebreak are specified above. Online play and three- or four-player games are deferred.
+### Languages
 
-## AI difficulty
+Use the globe to change languages. Switching languages keeps you on the same page, even in the middle of a turn.
 
-| Difficulty | How the AI chooses |
+[English](https://wallgo.garyc.fyi/) · [Spanish](https://wallgo.garyc.fyi/es/) · [Japanese](https://wallgo.garyc.fyi/ja/) · [Korean](https://wallgo.garyc.fyi/ko/) · [Simplified Chinese](https://wallgo.garyc.fyi/zh-Hans/) · [Traditional Chinese](https://wallgo.garyc.fyi/zh-Hant/)
+
+## How the AI plays
+
+| Level | Decision |
 | --- | --- |
-| Beginner · 入門 | Picks the best of four randomly sampled legal turns. |
-| Easy · 簡單 | Evaluates all legal turns and varies its choice among close alternatives. |
-| Medium · 中等 | Searches up to three moves ahead. This is the default. |
-| Hard · 困難 | Considers up to ten initial choices and searches up to five moves ahead. |
+| Beginner | Scores four randomly sampled legal turns and picks the best. |
+| Easy | Scores every legal turn and picks at random among the top eight that score within three points of the best. |
+| Medium (default) | Considers up to eight first choices and searches up to three turns ahead. |
+| Hard | Considers up to ten first choices and searches up to five turns ahead. |
 
-Each move in the search is a single setup placement or one player's movement and required wall. Both search depths include the opponent's replies.
+A turn in the search is one placement or a player's move and wall together. The depth includes the opponent's replies. Medium and Hard use iterative deepening with alpha-beta pruning. The [search](src/ai/search.ts) runs in a [Web Worker](src/agents/Computer.ts) so the board stays responsive.
 
 ## Development
 
-Use Node 22.14.0 and Bun. The app uses React, TypeScript, Vite, Tailwind CSS, Zustand and i18next.
+The game uses React, TypeScript, Vite, Tailwind CSS, Zustand and i18next. CI runs on Node.js 22.14.0 and Bun.
 
 ```sh
 bun install --frozen-lockfile
 bun run dev
 ```
 
-Visit [localhost on port 5173](http://localhost:5173/). To run the checks locally, install Chromium for Playwright once.
+Open [localhost on port 5173](http://localhost:5173/). To run the full checks, install Chromium for Playwright once.
 
 ```sh
 bunx playwright install chromium
 bun run check
 ```
 
-The check runs ESLint, Vitest, TypeScript, the production build and Playwright against the built site. Use `bun run test` for coverage and `bun run test:e2e` to retest an existing build. Outside CI the browser tests use system Chromium if installed at `/usr/bin/chromium`. The development server and preview server are separate.
+This runs ESLint, Vitest and TypeScript, builds the production site, then runs Playwright against it. Use `bun run test` for coverage or `bun run test:e2e` to retest an existing build.
 
-The shared moves and scoring live in [rules.ts](src/utils/rules.ts) and [game.ts](src/utils/game.ts). [The store](src/store/index.ts) owns history and turn IDs. [useTurn](src/components/useTurn.ts) manages deadlines and one lazy [Worker](src/agents/Computer.ts). The [AI search](src/ai/search.ts) runs off the UI thread.
+### Working on the game
 
-## AI and release checks
+- [Legal actions](src/utils/rules.ts) and [scoring](src/utils/game.ts) are shared by the game, tutorial and AI. The [store](src/store/index.ts) tracks history and turn IDs. [useTurn](src/components/useTurn.ts) manages deadlines and AI responses.
+- [SiteLayout](src/components/ui/SiteLayout.tsx) provides the shared header and footer. [Theme variables](src/assets/theme.css) control the interface. [Board palettes](src/lib/boardStyles.ts) and [Artwork](src/components/Board/Artwork.tsx) define the board, previews and share cards.
+- Keep [languages](src/site.ts), [translations](src/locales) and [guide examples](src/ruleCopy.ts) in sync. Run `bun run cards` to refresh the six 1200 × 630 share images with Chromium, Liberation Serif and Noto Serif CJK installed.
+
+### Benchmarking
 
 ```sh
 bun run build
@@ -91,16 +94,14 @@ bun run bench:positions
 bun run bench:matches 100
 ```
 
-See [quality checks and measurements](docs/quality.md) for fixtures, budgets, comparison rules and the event schema.
+See [quality checks and measurements](docs/quality.md) for test positions, time budgets, match results and analytics events.
 
-The site builds into `dist/`. Keep `public/CNAME` set to `wallgo.garyc.fyi` and Vite's relative asset base to support both the domain root and the Docker image's `/wall-go/` directory.
+### Build and deployment
 
-The production build runs [the page generator](scripts/pages.ts) after Vite. It writes the English and default page at `/`, plus `/zh-Hant/`, `/zh-Hans/`, `/es/`, `/ja/` and `/ko/`. Each language has a static illustrated guide under its own `rules/` directory. The twelve URLs have their own canonicals, language links and sharing metadata. The guides use the same diagrams and rule text as the match dialog. Update [the examples and FAQ](src/ruleCopy.ts) alongside the translations. Keep [the language list](src/site.ts) and translations in sync. The sitemap is generated automatically.
+After Vite builds the app, [the page generator](scripts/pages.ts) writes six home pages, six illustrated rules pages and a sitemap to `dist/`. Each page has its own canonical URL, language links and sharing metadata. The [guide entry](src/guide.tsx) activates only the header controls. The article, diagrams and language links work without JavaScript.
 
-Saved preferences apply before the initial game render. A 240 ms crossfade runs when changing styles or toggling light and dark mode in supporting browsers. Reduced motion skips it. Global theme variables live in [theme.css](src/assets/theme.css). Board colors are set in [boardStyles.ts](src/lib/boardStyles.ts). The game, live demo, picker and share cards use [Artwork.tsx](src/components/Board/Artwork.tsx). To refresh the six 1200 × 630 share cards with Chromium, Liberation Serif and Noto Serif CJK available, run `bun run cards` before the build and review the resulting images under `public/`. All cards use Ink on Paper regardless of a player's preferences.
-
-The root honors a saved language choice or the browser language. A localized path overrides that preference. Switching language in the game preserves the current turn. The game requires JavaScript, but the rules and links to other languages remain available without it.
+[GitHub Actions](.github/workflows/depoly.yml) checks pull requests and publishes passing builds from `main` to GitHub Pages. [CNAME](public/CNAME) sets the production domain to `wallgo.garyc.fyi`. Relative asset paths also support the [Docker image](Dockerfile) at `/wall-go/`.
 
 ## License
 
-MIT © 2025 Gary Chu
+[MIT](LICENSE) © 2025 Gary Chu

@@ -29,7 +29,12 @@ test('rules are readable and linked in all languages without scripts', async ({
       await expect(page.locator('.guide-score')).toContainText(ruleCopy[lang.code].points)
       await expect(page.locator('.guide-faq h3')).toHaveCount(3)
       await expect(page.locator('.guide-steps .rule-diagram')).toHaveCount(4)
-      await expect(page.locator('script[type=module]')).toHaveCount(0)
+      // The guide only enhances the header. The article and locale links work without JS.
+      await expect(page.locator('script[type=module]')).toHaveAttribute('src', /assets\/guide-/)
+      await page.locator('header summary').click()
+      await expect(page.locator('header .language-list')).toBeVisible()
+      await expect(page.locator('header [aria-current=page]')).toHaveAttribute('lang', lang.code)
+      await expect(page.locator('header .language-list a')).toHaveCount(languages.length)
       await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', url)
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', url)
       await expect(page.locator('meta[name=description]')).toHaveAttribute(
@@ -40,11 +45,16 @@ test('rules are readable and linked in all languages without scripts', async ({
         'href',
         origin + 'rules/',
       )
-      for (const alt of languages)
+      for (const alt of languages) {
+        await expect(page.locator('header a[hreflang="' + alt.code + '"]')).toHaveAttribute(
+          'href',
+          './' + directory(alt) + 'rules/',
+        )
         await expect(page.locator('link[hreflang="' + alt.code + '"]')).toHaveAttribute(
           'href',
           origin + directory(alt) + 'rules/',
         )
+      }
       expect(xml).toContain('<loc>' + url + '</loc>')
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         390,
@@ -53,6 +63,86 @@ test('rules are readable and linked in all languages without scripts', async ({
   } finally {
     await page.close()
   }
+})
+
+test('the guide shares the home controls and keeps settings across languages', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  await page.goto('/')
+  const tools = page.locator('header button.tool')
+  const positions = () =>
+    tools.evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { x, y } = button.getBoundingClientRect()
+        return [button.getAttribute('aria-label'), x, y]
+      }),
+    )
+  await expect(tools).toHaveCount(3)
+  const home = await positions()
+  await page.locator('.rules-link').tap()
+  await expect(page).toHaveURL('/rules/')
+  await expect(tools).toHaveCount(3)
+  expect(await positions()).toEqual(home)
+  await page.getByRole('button', { name: 'Board style' }).tap()
+  await page.getByRole('button', { name: 'The Chamber' }).tap()
+  await page.getByRole('button', { name: 'Toggle theme' }).tap()
+  const expectTheme = async () => {
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'chamber')
+    await expect(page.locator('html')).toHaveClass(/dark/)
+    await expect(page.locator('meta[name=theme-color]')).toHaveAttribute('content', '#0a1e1b')
+  }
+  await expectTheme()
+  await page.getByRole('button', { name: 'Change language' }).tap()
+  await page.getByRole('link', { name: '繁體中文' }).tap()
+  await expect(page).toHaveURL('/zh-Hant/rules/')
+  await expect(page.locator('h1')).toHaveText(ruleCopy['zh-Hant'].heading)
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href',
+    origin + 'zh-Hant/rules/',
+  )
+  await expect(page.getByRole('button', { name: '切換顯示模式' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expectTheme()
+  await page.getByRole('link', { name: /Wall Go · 回到首頁/ }).tap()
+  await expect(page).toHaveURL('/zh-Hant/')
+  await expect(page.locator('.mode.pvp')).toContainText('雙人對戰')
+  await expectTheme()
+})
+
+test('the guide keeps an early language menu open and refreshes restored preferences', async ({
+  page,
+}) => {
+  let resume!: () => void
+  const suspended = new Promise<void>((resolve) => (resume = resolve))
+  await page.route('**/assets/guide-*.js', async (route) => {
+    await suspended
+    await route.continue()
+  })
+  await page.goto('/zh-Hant/rules/', { waitUntil: 'commit' })
+  await page.locator('header summary').tap()
+  await expect(page.locator('header nav')).toBeVisible()
+  resume()
+  await expect(page.locator('header button[data-start=language]')).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+  await page.getByRole('link', { name: 'English' }).tap()
+  await expect(page).toHaveURL('/rules/')
+  await expect(page.getByRole('button', { name: 'Board style' })).toBeVisible()
+  await page.evaluate(() => {
+    localStorage.setItem('theme', 'dark')
+    localStorage.setItem('wallgo.boardStyle', 'ink')
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+  })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'ink')
+  await expect(page.getByRole('button', { name: 'Toggle theme' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await page.locator('.guide-intro a').tap()
+  await expect(page.locator('.lesson')).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
 
 test('the two rule links open the same language and count the intended path only once', async ({

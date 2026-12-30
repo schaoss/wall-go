@@ -14,6 +14,7 @@ import { directory, languages, localize, origin, type Language } from '../src/si
 
 // GitHub Pages and the Docker image serve the same files without a router.
 const template = readFileSync('dist/index.html', 'utf8')
+const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
 const startup = readFileSync('scripts/startup.js', 'utf8')
 const urls: string[] = []
 const append = (parent: HTMLElement, tag: string, text = '') => {
@@ -113,7 +114,10 @@ for (const lang of languages) {
     doc.querySelector('base')!.href = '../'.repeat(depth) || './'
     localize(doc, lang, route ? ruleCopy[lang.code] : undefined)
     if (route) {
-      doc.querySelector('script[type="module"]')!.remove()
+      // Reuse the site's CSS and shared dependencies without starting the game or AI.
+      doc
+        .querySelector('script[type="module"]')!
+        .setAttribute('src', './' + manifest['src/guide.tsx'].file)
       doc.getElementById('root')!.innerHTML = renderToStaticMarkup(
         createElement(RulesPage, { language: lang }),
       )

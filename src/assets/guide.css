@@ -1,46 +1,30 @@
-.welcome.guide {
-  padding-inline: clamp(18px, 5vw, 56px);
+#guide-tools summary {
+  cursor: pointer;
+  min-height: 44px;
 }
-.guide :is(header, main, footer) {
-  width: min(100%, 880px);
-  margin-inline: auto;
+#guide-tools summary::-webkit-details-marker {
+  display: none;
 }
-.guide header {
-  border-bottom: 1px solid var(--border-accent);
-  padding-block: 12px;
-  gap: 12px;
-}
-.guide header a,
-.guide nav a,
-.guide-actions a,
-.rules-link {
+.guide-intro a,
+.guide-actions a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
 }
-.guide header a,
-.guide nav a {
-  color: var(--brand);
-}
-.guide header .guide-brand {
-  color: var(--ink);
-  font-family: var(--heading-font);
-  font-size: 22px;
-  font-weight: 850;
-  letter-spacing: -0.045em;
-}
-.guide-brand b {
-  color: var(--accent);
-}
-.guide nav a:hover {
-  text-decoration: underline;
-  text-decoration-skip-ink: none;
-  text-underline-offset: 4px;
-}
 .guide-intro {
-  padding: clamp(24px, 5vw, 52px) 0 clamp(24px, 4vw, 36px);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 24px;
+  padding: clamp(18px, 4vw, 40px) 0 clamp(20px, 3vw, 32px);
+}
+.guide-intro a {
+  grid-area: 1 / 2 / 3;
+  justify-self: start;
+  color: var(--brand);
+  font-weight: 650;
 }
 .guide h1 {
   font-weight: 820;
@@ -48,7 +32,7 @@
   line-height: 1.2;
   letter-spacing: -0.035em;
 }
-.guide h2 {
+.guide main h2 {
   font-size: clamp(1.24rem, 3vw, 1.45rem);
   line-height: 1.4;
   font-weight: 750;
@@ -114,15 +98,12 @@
 .guide-faq p {
   margin-top: 4px;
 }
-.guide-actions,
-.guide nav {
+.guide-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-}
-.guide-actions {
   padding: 32px 0;
 }
 .guide-actions a {
@@ -141,20 +122,13 @@
   color: var(--on-primary);
   box-shadow: var(--lift-primary);
 }
-.guide nav {
-  gap: 0 18px;
-  border-block: 1px solid var(--line);
-  padding: 8px 0;
-}
-.guide nav [aria-current] {
-  color: var(--ink);
-  font-weight: 700;
-}
 @media (max-width: 660px) {
-  .guide nav {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0 4px;
+  .guide-intro {
+    display: block;
+    padding-bottom: 14px;
+  }
+  .guide-intro a {
+    margin-top: 4px;
   }
   .guide-steps {
     grid-template-columns: 1fr;
