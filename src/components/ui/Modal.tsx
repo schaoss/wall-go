@@ -17,12 +17,7 @@ export default function Modal({
     return () => dialog.close()
   }, [])
   return (
-    <dialog
-      ref={ref}
-      aria-label={title}
-      onCancel={onCancel}
-      className="m-auto max-h-[94dvh] rounded-2xl shadow-2xl bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 backdrop:bg-black/45"
-    >
+    <dialog ref={ref} aria-label={title} onCancel={onCancel} className="game-dialog">
       {children}
     </dialog>
   )

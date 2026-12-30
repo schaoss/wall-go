@@ -10,22 +10,27 @@ Move a stone, build a wall and claim territory on a 7×7 board. Play for free in
 
 - **Play vs AI** lets you choose a difficulty and play first as Red, second as Blue or a random color. Selecting a side starts the match.
 - **2 Players** starts a local game. Take turns on the same device. During setup, Blue places twice in a row.
-- **Guided tutorial** lets you practice a corner enclosure in six steps. Use the highlighted squares and edges to score your first point. Go back or restart at any time. The tutorial has no timer and keeps its own board.
+- **Guided tutorial** follows one game from setup to scoring. Use the edge and a blue wall to claim four squares, count the points, choose which stone can expand and close the last passage between the colors. Try another move to see what changes. You can go back or restart without a timer.
 - **Game Rules** explains placement, movement, timing and scoring. If you open it during a game, the clock keeps running and stays visible.
-- **Board style** opens a preview of Classic, The Chamber, Ink on Paper and Night Play. Use the grid icon on the home screen, in a match or during the tutorial. The browser remembers your choice independently of the sun and moon control. Changing boards keeps the current turn and clock.
+- **Board style** previews Classic, The Chamber, Ink on Paper and Night Play. The grid icon changes the board and the site's typography, background, buttons and dialogs together. The browser remembers this choice independently of light or dark mode. Your turn and clock stay intact.
+- **Go to the endgame** plays five legal turns from the current lesson. You can skip playback, go back to watch again or use reduced motion to jump straight to the final puzzle.
 - The home screen shows **AI vs AI**. Both sides play on Easy, starting from a ten-turn example. After scoring, the next game starts with the opening placements. Use the pause and play button to control the demo. With reduced motion enabled it starts paused.
 
 ### 牆壁圍棋快速入門
 
 [打開繁體中文版](https://wallgo.garyc.fyi/zh-Hant/)，選「雙人對戰」共用一台裝置，或選「挑戰 AI」後挑選難度和先後手。開局依紅、藍、藍、紅的順序各補一子。接著每回合選一顆己方棋子，原地不動或移動一至兩步，再築一道牆。移動和築牆共用 90 秒。當紅藍雙方完全隔開時，領地多的一方獲勝。同分先比最大單塊領地，仍相同則和局。
 
-第一次玩可以選「互動教學」，照著提示在 A7 圍出第一分。格子中央的記號是移動目標，棋子旁的短線是能築牆的邊。對戰 AI 時，在選子前按「重播 AI」可以再看一次對方的走法，倒數會繼續。
+第一次玩可以選「互動教學」。先借用棋盤邊界和藍方的牆，從外側替角落的紅子圈出四格，再試著算分、選一顆能往中央走的棋子，最後親手築牆結束對局。選錯可以查看這一步的結果，再回到原來的局面重試。
 
-點右上角的棋盤圖示，就能在「原版精修」、「密室對局」、「紙上棋譜」和「夜間競技」之間切換。首頁的兩個 AI 會即時對弈，可以隨時暫停。開局後，示範棋局會結束。
+格子中央的記號是移動目標，棋子旁的短線是能築牆的邊。對戰 AI 時，在選子前按「重播 AI」可以再看一次對方的走法，倒數會繼續。
+
+按「前往終盤」可以看雙方如何逐步分隔領地。想重看就按「上一步」，也能直接略過演示。已開啟減少動態效果時會直接進入最後一題。
+
+點右上角的棋盤圖示，就能在「原版精修」、「密室對局」、「紙上棋譜」和「夜間競技」之間切換。字體、背景、按鈕與規則說明會一起換樣式，明暗模式仍可獨立選擇。首頁的兩個 AI 會即時對弈，可以隨時暫停。開局後，示範棋局會結束。
 
 | 棋盤樣式 | 互動教學 | 移動與築牆 | AI 落子回放 |
 | :---: | :---: | :---: | :---: |
-| ![四款棋盤預覽](docs/screenshots/styles.png) | ![教學中標出的 A7 目標格](docs/screenshots/guide.png) | ![棋盤上的移動圓點與可築牆的邊](docs/screenshots/board.png) | ![深色模式下的 AI 移動路徑和新牆](docs/screenshots/replay.png) |
+| ![四款棋盤預覽](docs/screenshots/styles.png) | ![在 B5 選擇能圍出四格領地的牆](docs/screenshots/guide.png) | ![棋盤上的移動圓點與可築牆的邊](docs/screenshots/board.png) | ![深色模式下的 AI 移動路徑和新牆](docs/screenshots/replay.png) |
 
 ## How to play
 
@@ -90,7 +95,7 @@ The site builds into `dist/`. Keep `public/CNAME` set to `wallgo.garyc.fyi` and 
 
 The production build runs [the page generator](scripts/pages.ts) after Vite. It writes the English and default page at `/`, plus `/zh-Hant/`, `/zh-Hans/`, `/es/`, `/ja/` and `/ko/`. Each URL has its own canonical, language links and sharing metadata. Keep [the language list](src/site.ts) and translations in sync. The sitemap is generated automatically.
 
-Board colors are set in [boardStyles.ts](src/lib/boardStyles.ts). The game, live demo, picker and share cards use [Artwork.tsx](src/components/Board/Artwork.tsx). To refresh the six 1200 × 630 share cards with Chromium, Liberation Serif and Noto Serif CJK available, run `bun run cards` before the build and review the resulting images under `public/`. All cards use Ink on Paper regardless of a player's preferences.
+Global theme variables live in [theme.css](src/assets/theme.css). Board colors are set in [boardStyles.ts](src/lib/boardStyles.ts). The game, live demo, picker and share cards use [Artwork.tsx](src/components/Board/Artwork.tsx). To refresh the six 1200 × 630 share cards with Chromium, Liberation Serif and Noto Serif CJK available, run `bun run cards` before the build and review the resulting images under `public/`. All cards use Ink on Paper regardless of a player's preferences.
 
 The root honors a saved language choice or the browser language. A localized path overrides that preference. Switching language in the game preserves the current turn. The game requires JavaScript, but the rules and links to other languages remain available without it.
 

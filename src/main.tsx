@@ -1,3 +1,4 @@
+import './assets/theme.css'
 import './assets/welcome.css'
 import './i18n'
 import { StrictMode } from 'react'

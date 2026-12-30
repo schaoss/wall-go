@@ -90,33 +90,93 @@
     "prev": "Previous",
     "restart": "Restart",
     "play": "Choose a game",
+    "chapters": {
+      "basics": "Move and build",
+      "corner": "Territory",
+      "strategy": "Strategy",
+      "endgame": "Endgame"
+    },
+    "preview": "What happened?",
+    "retry": "Try again",
     "place": {
       "title": "Place the final stone",
-      "body": "You’re Red. Setup goes Red, Blue, Blue, Red. Three stones are in place. Tap C7 to add the last one."
+      "body": "You’re Red. Setup goes Red, Blue, Blue, Red. The first three moves are in. Tap D6 to place your last stone."
     },
     "select": {
       "title": "Choose your stone",
-      "body": "Red goes first. Tap your new stone on C7 to select it."
+      "body": "Red goes first. You have a stone on B6. Select D6 to help claim the corner from outside."
     },
     "move": {
       "title": "Move two squares",
-      "body": "Tap A7 to move through B7. You can take up to two steps and turn, but cannot cross walls or stones."
+      "body": "Tap C7 to turn via C6. You can take up to two steps per turn. You can’t cross walls or jump over stones."
     },
     "build": {
       "title": "Build to end your turn",
-      "body": "Build beside the stone you moved. Tap the highlighted edge below A7 or choose “↓ bottom”."
+      "body": "Build beside the stone you moved. Tap the edge left of C7 or choose “← left”."
     },
-    "stay": {
-      "title": "Try staying put",
-      "body": "Blue built a wall to the left of G7. Tap your stone on A7 again. This time you can build without moving."
+    "edge": {
+      "title": "Use the board edges",
+      "body": "The outer edges act as walls. Blue’s wall above A5 helps enclose the four outlined squares. Tap C7 again."
+    },
+    "slide": {
+      "title": "Stay on the outside",
+      "body": "Tap C6 to move just one step. Keep the B6 stone inside the corner and this one outside."
+    },
+    "extend": {
+      "title": "Join the walls",
+      "body": "Build left of C6 to extend your first wall. Walls are permanent, so keep the squares you want connected."
+    },
+    "gap": {
+      "title": "Find the last gap",
+      "body": "B6 still connects to Blue through the gap below. A region with both colors scores zero. Select C6."
+    },
+    "approach": {
+      "title": "Go around the wall",
+      "body": "Tap B5. Go down to C5, then left to get around the wall you built."
     },
     "close": {
-      "title": "Close the last gap",
-      "body": "The board edges count as walls. Tap the highlighted edge to the right of A7 or choose “→ right”."
+      "title": "Which wall seals the corner?",
+      "body": "Build above B5 or to its left. Which wall leaves only Red in the four outlined squares?",
+      "retry": "A wall on the left blocks A5, but B6 still connects to Blue through B5. No points yet. Follow the dashed line."
+    },
+    "count": {
+      "title": "How many points?",
+      "body": "The corner holds one red stone and three empty squares. How many points does Red get?",
+      "hint1": "You counted the stone. The three empty squares connected to it also count. Try again.",
+      "hint3": "You counted the empty squares. Include the square under your stone too."
+    },
+    "expand": {
+      "title": "Which stone can expand?",
+      "body": "Yes, {{score}} points! The stones inside decide ownership, regardless of wall color. Pick B6 or B5 to compete for the center.",
+      "retry": "B6 can move, but only within your four squares. To claim fresh ground, try the stone outside the wall."
+    },
+    "advance": {
+      "title": "Keep room to move",
+      "body": "B5 can still reach the center. Tap B4 to move in while the other stone holds the corner."
+    },
+    "divide": {
+      "title": "Start a longer boundary",
+      "body": "Build below B4. Keep both sides open so you can extend this wall across the board."
+    },
+    "pause": {
+      "title": "Why no new points?",
+      "body": "Trace paths up, down, left and right without crossing a wall. Both colors still share this region. Only your corner scores.",
+      "skip": "Skip playback",
+      "start": "Go to the endgame",
+      "watching": "Dividing the board"
+    },
+    "stay": {
+      "title": "Build without moving",
+      "body": "Only the gap between D4 and D3 remains. Select D4. This time, stay put."
+    },
+    "finish": {
+      "title": "Which wall ends the game?",
+      "body": "Play ends when no region contains both colors. Pick the last wall at D4.",
+      "retry": "A wall above D4 leaves the passage to D3 open. The dashed line still connects both colors."
     },
     "done": {
-      "title": "Your first point!",
-      "body": "A7 is sealed with only your red stone inside. That earns {{score}} point. When the colors are fully separated, the larger territory wins."
+      "title": "Red wins {{score}} to {{blue}}",
+      "body": "Your 4 corner squares plus 24 more give you {{score}} points. Regions with no stones score zero. Tied totals? The largest single region wins."
     }
   },
   "boards": {
