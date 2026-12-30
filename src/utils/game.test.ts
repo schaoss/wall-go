@@ -38,7 +38,7 @@ describe('checkGameEnd', () => {
     expect(result.tie).not.toBe(true)
   })
 
-  it('detects tie by territory with walls', () => {
+  it('breaks equal totals by largest region, respecting walls between same-color cells', () => {
     const board = makeEmptyBoard()
     board[0][0].stone = 'R'
     board[0][1].stone = 'R'
@@ -67,7 +67,12 @@ describe('checkGameEnd', () => {
     board[N - 1][N - 1].wallLeft = 'B'
     const result = checkGameEnd(board, [...PLAYER_LIST])
     expect(result.finished).toBe(true)
-    expect(result.tie).toBe(true)
+    expect(result).toMatchObject({
+      score: { R: 4, B: 4 },
+      largest: { R: 4, B: 1 },
+      decidedBy: 'largest',
+      winner: 'R',
+    })
   })
 
   it('detects tie with one stone each, fully walled', () => {
@@ -92,6 +97,7 @@ describe('checkGameEnd', () => {
     const result = checkGameEnd(board, ['R', 'B'])
     expect(result.finished).toBe(true)
     expect(result.tie).toBe(true)
+    expect(result.decidedBy).toBe('draw')
     expect(result.score?.R).toBe(1)
     expect(result.score?.B).toBe(1)
   })
