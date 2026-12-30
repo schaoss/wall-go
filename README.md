@@ -2,7 +2,7 @@
 
 [Play Wall Go](https://wallgo.garyc.fyi/) in a browser. Share one device with a friend or play against four levels of AI. Choose who starts, switch between light and dark themes and play in English, 繁體中文, 简体中文, 日本語, 한국어 or Español.
 
-![Wall Go](./public/cover.png)
+![Wall Go](./public/share.png)
 
 ## How to play
 
@@ -51,7 +51,11 @@ bun run bench:matches 100
 
 See [quality checks and measurements](docs/quality.md) for fixtures, budgets, comparison rules and the event schema.
 
-The site builds into `dist/`. Keep `public/CNAME` set to `wallgo.garyc.fyi` and Vite's relative asset base to support both the domain root and the Docker image's `/wall-go/` directory. The canonical URL is [https://wallgo.garyc.fyi/](https://wallgo.garyc.fyi/).
+The site builds into `dist/`. Keep `public/CNAME` set to `wallgo.garyc.fyi` and Vite's relative asset base to support both the domain root and the Docker image's `/wall-go/` directory.
+
+The production build runs [the page generator](scripts/pages.ts) after Vite. It writes the English and default page at `/`, plus `/zh-Hant/`, `/zh-Hans/`, `/es/`, `/ja/` and `/ko/`. Each URL has its own canonical, language links and sharing metadata. Keep [the language list](src/site.ts) and translations in sync. The sitemap is generated automatically.
+
+The root honors a saved language choice or the browser language. A localized path overrides that preference. Switching language in the game preserves the current turn. The game requires JavaScript, but the rules and links to other languages remain available without it.
 
 ## License
 

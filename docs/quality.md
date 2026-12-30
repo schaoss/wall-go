@@ -32,7 +32,13 @@ All 300 games finished without a timeout. Each win earns one point and a draw ea
 
 Playwright exercises setup, two separate moves, the deadline, wall placement, undo/redo, AI opening and play, home and a new match. It finishes a local game at 390×844, 844×390, 768×1024 and 1280×800. These are Chromium viewport tests. Real iOS Safari and Android devices remain useful for checking hit targets and background throttling.
 
-The hook tests use controlled clocks and fake Workers to check twenty consecutive resets, timeouts, old replies, undo, redo and unmount. A turn ID changes after a placement, a completed wall, time travel or reset. Selecting or moving a stone keeps the original deadline. A stalled Worker is terminated. The game uses a legal fallback and can start a fresh Worker on the next AI turn.
+The hook tests use controlled clocks and fake Workers to check twenty consecutive resets, timeouts, old replies, undo, redo and unmount. A turn ID changes after a placement, a completed wall, a reset or a history change across a turn boundary. Selecting, moving, undoing or redoing a partial move keeps the original deadline. The rules dialog displays the active turn and its remaining time while the clock continues. A stalled Worker is terminated. The game uses a legal fallback and can start a fresh Worker on the next AI turn.
+
+## Home page and search checks
+
+The production build generates six static menus from the same components and translations as the game. Playwright requests each page with scripting disabled and checks the localized heading, rules, language links, canonical, alternate languages, sharing metadata and sitemap. With scripting enabled, changing language must keep the board, clock, query string and fragment intact. The landscape tests exercise AI setup at 568×320 and 844×390.
+
+When changing paths, serve the output under both the root and a nested `/wall-go/` directory. Confirm that the styles, menu art, icons and AI Worker load from that directory. Search engines may take time to recrawl after a release. Check indexing, search queries and clicks separately for each localized URL.
 
 ## Event validation
 

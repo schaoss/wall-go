@@ -2,12 +2,14 @@
   "menu": {
     "title": "Wall Go",
     "mode": {
-      "pvp": "🤝 2 Players",
-      "ai": "🤖 vs AI"
+      "pvp": "2 Players",
+      "pvpHint": "Share one device",
+      "ai": "Play vs AI",
+      "aiHint": "Four difficulty levels"
     },
     "rule": "Game Rules",
     "ai": {
-      "select": "Select AI level and side:",
+      "select": "Choose who goes first",
       "level": "AI Level:",
       "levels": {
         "beginner": "🌱 Beginner",
@@ -15,13 +17,14 @@
         "middle": "🐵 Medium",
         "hard": "👾 Hard"
       },
-      "first": "🐰 First",
-      "second": "🐢 Second",
-      "random": "🎲 Random",
+      "first": "First",
+      "second": "Second",
+      "random": "Random",
       "back": "Back"
     },
     "confirmHome": "The game is not finished. Are you sure you want to return to the home screen?\nYour current progress will be lost.",
-    "home": "Home"
+    "home": "Home",
+    "intro": "Move up to two squares, then build a wall. Claim the most territory on the 7×7 board to win."
   },
   "common": {
     "confirm": "Confirm",
@@ -30,7 +33,8 @@
   "rule": {
     "title": "Game Rules",
     "content": "Setup\nPlay on one device with a friend or against AI. On the 7×7 board Red starts at B6 and F2, Blue at B2 and F6. Place one stone on an empty square in the order Red, Blue, Blue, Red. Each side now has four stones. Red plays first.\n\nMove and build\nChoose one of your stones. Stay put or take one or two steps up, down, left or right. You can turn but cannot cross walls or other stones. Once you move, keep using that stone. Build one wall on any open side of its square to end the turn. The board edge counts as a wall. Walls are permanent. Skip a player who has no legal action.\n\nTime\nEach placement has 90 seconds. A random empty square is used when time runs out. Moving and building share a single 90-second clock. At timeout a legal wall is built at random, next to the moved stone if you moved.\n\nScoring\nSquares connect through open sides. When no region contains both colors, the game ends. Each region with stones of one color belongs to that side. Count one point per square, including occupied squares. Empty regions score nothing. Higher total wins. Break ties by the largest single region, then declare a draw if still tied.",
-    "close": "Close"
+    "close": "Close",
+    "clock": "The clock keeps running"
   },
   "game": {
     "phase": {
@@ -47,7 +51,7 @@
       "bottom": "bottom",
       "left": "left",
       "right": "right",
-      "aria": "Build {{dir}} wall at ({{x}},{{y}})"
+      "aria": "Build {{dir}} wall at {{square}}"
     },
     "turn": "{{color}} to play",
     "won": "{{color}} wins",
@@ -62,12 +66,14 @@
       "total": "The higher total wins.",
       "largest": "Totals tied. The largest single territory wins.",
       "draw": "Both totals and largest territories match."
-    }
+    },
+    "againBlue": "Blue places a second stone"
   },
   "seo": {
-    "title": "Wall Go | Online Strategy Board Game | Devil's Plan Inspired",
-    "description": "Wall Go – Free online strategy board game inspired by Devil’s Plan. Play solo or with friends, territory scoring, undo/redo, and a modern UI. No signup needed, just play!",
-    "keywords": "Wall Go, Devil's Plan, board game, strategy game, undo redo, territory, open source, browser game, wallgo, devil's plan game, wall go single player"
+    "title": "Wall Go | Play a territory game against AI or a friend",
+    "description": "Play Wall Go free in your browser. Share a device with a friend or challenge four AI levels. Move your stones and build walls to claim the most territory on a 7×7 board.",
+    "alt": "Wall Go board with red and blue stones and walls",
+    "enable": "Enable JavaScript to play."
   },
   "nav": {
     "undo": "Undo",

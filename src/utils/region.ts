@@ -1,4 +1,8 @@
-import type { Cell, Player, Pos } from '@/lib/types'
+import { BOARD_SIZE, type Cell, type Player, type Pos } from '@/lib/types'
+
+export function squareName({ x, y }: Pos) {
+  return String.fromCharCode(65 + x) + (BOARD_SIZE - y)
+}
 
 export interface Region {
   cells: Pos[]

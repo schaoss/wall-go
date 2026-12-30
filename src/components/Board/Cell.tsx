@@ -4,7 +4,7 @@ import type { Phase, Player, Pos, WallDir } from '@/lib/types'
 import { getLegalWallActions } from '@/utils/wall'
 import WallButton from './WallButton'
 import { useTranslation } from 'react-i18next'
-import { getPosKey } from '@/utils/region'
+import { getPosKey, squareName } from '@/utils/region'
 
 export interface CellProps {
   x: number
@@ -19,7 +19,6 @@ export interface CellProps {
   moveTo?: (pos: Pos) => void
   buildWall?: (pos: Pos, dir: WallDir) => void
   board: import('@/lib/types').Cell[][]
-  boardSize: number
   // 新增: 領地資訊
   territoryOwner?: Player | null
 }
@@ -37,12 +36,11 @@ export default function Cell({
   moveTo,
   buildWall,
   board,
-  boardSize,
   territoryOwner,
 }: CellProps) {
   const posKey = getPosKey({ x, y })
   const { t } = useTranslation()
-  const square = String.fromCharCode(65 + x) + (boardSize - y)
+  const square = squareName({ x, y })
   return (
     <div
       className={clsx(
@@ -157,8 +155,7 @@ export default function Cell({
               <WallButton
                 key={dir}
                 dir={dir}
-                x={x}
-                y={y}
+                square={square}
                 turn={turn}
                 onBuild={(direction) => buildWall({ x, y }, direction)}
               />

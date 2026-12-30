@@ -35,8 +35,14 @@ export const useGame = create<State>((set, get) => ({
     const past = s._history.slice()
     const future = [snapshotFromState(s), ...s._future]
     while (past.length && !human(past[past.length - 1], s.humanSide)) future.unshift(past.pop()!)
+    // A partial move and its reversal belong to the same human turn.
+    // Crossing a wall or placement still cancels obsolete Worker replies.
     if (past.length)
-      set({ ...past.pop()!, ...history(past, future, s.humanSide), turnId: s.turnId + 1 })
+      set({
+        ...past.pop()!,
+        ...history(past, future, s.humanSide),
+        turnId: s.turnId + Number(!s.stepsTaken),
+      })
   },
   redo() {
     const s = get()
@@ -44,7 +50,12 @@ export const useGame = create<State>((set, get) => ({
     const past = [...s._history, snapshotFromState(s)]
     const future = s._future.slice()
     while (future.length > 1 && !human(future[0], s.humanSide)) past.push(future.shift()!)
-    set({ ...future.shift()!, ...history(past, future, s.humanSide), turnId: s.turnId + 1 })
+    const next = future.shift()!
+    set({
+      ...next,
+      ...history(past, future, s.humanSide),
+      turnId: s.turnId + Number(!next.stepsTaken),
+    })
   },
   selectStone(pos) {
     const s = get()

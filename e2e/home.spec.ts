@@ -1,0 +1,96 @@
+import { expect, test } from '@playwright/test'
+import { directory, languages, origin } from '../src/site'
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://www.googletagmanager.com/**', (route) => route.fulfill({ body: '' }))
+})
+
+test('six indexable language pages work without client scripts', async ({
+  browser,
+  request,
+  baseURL,
+}) => {
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false })
+  try {
+    for (const language of languages) {
+      const path = '/' + directory(language)
+      const url = origin + directory(language)
+      const result = await page.goto(path)
+      expect(result?.status()).toBe(200)
+      expect(sitemap).toContain('<loc>' + url + '</loc>')
+      const { seo, menu, rule } = language.translation
+      await expect(page.locator('html')).toHaveAttribute('lang', language.code)
+      await expect(page).toHaveTitle(seo.title)
+      await expect(page.locator('meta[name=description]')).toHaveAttribute(
+        'content',
+        seo.description,
+      )
+      await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', url)
+      await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', url)
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', seo.title)
+      await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute('content', seo.title)
+      await expect(page.locator('link[rel=alternate]')).toHaveCount(languages.length + 1)
+      await expect(page.locator('link[hreflang=x-default]')).toHaveAttribute('href', origin)
+      for (const other of languages)
+        await expect(page.locator('link[hreflang="' + other.code + '"]')).toHaveAttribute(
+          'href',
+          origin + directory(other),
+        )
+      await expect(page.locator('h1')).toHaveText(menu.title)
+      await expect(page.locator('main')).toContainText(menu.intro)
+      await expect(page.locator('details')).toContainText(rule.content)
+      await expect(page.locator('.static-start nav a')).toHaveCount(languages.length)
+    }
+  } finally {
+    await page.close()
+  }
+})
+
+test('locale links override a saved preference and switching keeps the same turn', async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem('i18nextLng', 'ko'))
+  await page.goto('/zh-Hant/?utm_source=check#play')
+  await page.getByRole('button', { name: /雙人對戰/ }).click()
+  await page.clock.install()
+  await page.getByTestId('cell-0-0').locator('button').click()
+  await page.getByTestId('cell-1-0').locator('button').click()
+  await expect(page.getByTestId('instruction')).toContainText('藍方再放')
+  await expect(page.locator('.status')).toContainText('3/4')
+  await page.clock.fastForward(40000)
+  await page.getByRole('button', { name: '切換語言' }).click()
+  await page.getByRole('link', { name: 'English' }).click()
+  await expect(page).toHaveURL('/?utm_source=check#play')
+  await expect(page.getByTestId('countdown')).toHaveText(/^0:[45]\d$/)
+  await expect(page.getByTestId('instruction')).toContainText('Blue places a second stone')
+  await expect(page.locator('[data-cell-x] button.rounded-full')).toHaveCount(6)
+  await expect(page.locator('meta[name=description]')).toHaveCount(1)
+  await expect(page.locator('meta[name=viewport]')).toHaveCount(1)
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    languages[0].translation.seo.title,
+  )
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', origin)
+})
+
+for (const [width, height] of [
+  [568, 320],
+  [844, 390],
+]) {
+  test('landscape AI choices and board fit at ' + width + '×' + height, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/zh-Hant/')
+    await page.getByRole('button', { name: /挑戰 AI/ }).click()
+    await expect(page.getByRole('combobox')).toBeInViewport({ ratio: 1 })
+    for (const name of ['先手', '隨機', '後手'])
+      await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    await page.getByRole('button', { name: '先手' }).click()
+    await expect(page.getByTestId('board-container')).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('button', { name: '遊戲規則' })).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+  })
+}

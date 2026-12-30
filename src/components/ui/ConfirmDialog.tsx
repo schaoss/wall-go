@@ -1,9 +1,9 @@
-import { useRef, useEffect, useState } from 'react'
+import Modal from './Modal'
 import GameButton from './GameButton'
 
 interface ConfirmDialogProps {
   open: boolean
-  title?: string
+  title: string
   message: string
   confirmText?: string
   cancelText?: string
@@ -20,61 +20,21 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const [visible, setVisible] = useState(open)
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (open && !dialog.open) {
-      dialog.showModal()
-    } else if (!open && dialog.open) {
-      dialog.close()
-    }
-  }, [open])
-
-  // 關閉時觸發 onCancel
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    const handleClose = () => {
-      if (open) onCancel()
-    }
-    dialog.addEventListener('close', handleClose)
-    return () => dialog.removeEventListener('close', handleClose)
-  }, [open, onCancel])
-
-  useEffect(() => {
-    if (open) setVisible(true)
-    else setVisible(false)
-  }, [open])
-
+  if (!open) return null
   return (
-    open && (
-      <dialog
-        ref={dialogRef}
-        open={visible}
-        className="fixed left-0 top-0 w-full h-full z-[100] p-0 border-0 bg-transparent flex items-center justify-center"
-        style={{ padding: 0 }}
-      >
-        <div className="fixed inset-0 bg-black/40 z-0" />
-        <div className="relative max-w-xs w-[90vw] rounded-2xl shadow-2xl bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 animate-fade-in">
-          <form method="dialog" className="flex flex-col gap-4 p-6">
-            {title && (
-              <div className="text-lg font-extrabold mb-1 text-center tracking-tight">{title}</div>
-            )}
-            <div className="mb-2 whitespace-pre-line text-center text-base">{message}</div>
-            <div className="flex gap-4 justify-end mt-2">
-              <GameButton onClick={onCancel} ariaLabel={cancelText}>
-                {cancelText}
-              </GameButton>
-              <GameButton onClick={onConfirm} variant="danger" ariaLabel={confirmText}>
-                {confirmText}
-              </GameButton>
-            </div>
-          </form>
+    <Modal title={title} onCancel={onCancel}>
+      <section className="flex flex-col gap-4 p-6 max-w-xs w-[90vw]">
+        <h2 className="text-lg font-extrabold text-center">{title}</h2>
+        <p className="whitespace-pre-line text-center">{message}</p>
+        <div className="flex gap-4 justify-end">
+          <GameButton className="min-h-11" onClick={onCancel}>
+            {cancelText}
+          </GameButton>
+          <GameButton className="min-h-11" onClick={onConfirm} variant="danger">
+            {confirmText}
+          </GameButton>
         </div>
-      </dialog>
-    )
+      </section>
+    </Modal>
   )
 }
