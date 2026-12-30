@@ -15,7 +15,10 @@
     "test:watch": "vitest watch",
     "prepare": "husky",
     "test:e2e": "playwright test",
-    "check": "bun run lint && vitest run && bun run build && bun run test:e2e"
+    "check": "bun run lint && vitest run && bun run build && bun run test:e2e",
+    "bench:ai": "node scripts/browser.mjs",
+    "bench:matches": "bun --tsconfig-override ./tsconfig.app.json scripts/matches.ts",
+    "bench:positions": "bun --tsconfig-override ./tsconfig.app.json scripts/positions.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.7",
