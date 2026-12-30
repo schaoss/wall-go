@@ -44,17 +44,30 @@
   min-height: 44px;
   color: var(--ink);
   font-weight: 600;
-  text-underline-offset: 3px;
 }
 .welcome footer a:focus-visible {
   outline: 2px solid var(--brand);
   outline-offset: 2px;
   border-radius: 4px;
 }
-.welcome footer a:focus-visible,
-.welcome footer a:hover,
+/* Draw one line across the label, including flex gaps but not the tap padding. */
+.link-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+}
+a:is(:hover, :focus-visible) .link-label::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.08em;
+  border-bottom: 1px solid currentColor;
+  pointer-events: none;
+}
 .back:hover {
   text-decoration: underline;
+  text-decoration-skip-ink: none;
 }
 .welcome button,
 .tool,

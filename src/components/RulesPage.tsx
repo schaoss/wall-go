@@ -10,12 +10,19 @@ export default function RulesPage({ language }: { language: Language }) {
   } = language
   const copy = ruleCopy[code]
   const home = './' + directory(language)
+  const tutorialLink = (
+    <a href={home + '#rules-tutorial'}>
+      <span className="link-label">
+        {lesson.title} <span aria-hidden="true">→</span>
+      </span>
+    </a>
+  )
   const links = (
     <div className="guide-actions">
-      <a href={home + '#rules-tutorial'}>
-        {lesson.title} <span aria-hidden="true">→</span>
+      {tutorialLink}
+      <a href={home + '#rules-play'}>
+        <span className="link-label">{lesson.play}</span>
       </a>
-      <a href={home + '#rules-play'}>{lesson.play}</a>
     </div>
   )
 
@@ -27,11 +34,11 @@ export default function RulesPage({ language }: { language: Language }) {
           className="guide-brand"
           aria-label={'Wall Go · ' + menu.home}
         >
-          <span aria-hidden="true">←</span> Wall <b>Go</b>
+          <span className="link-label">
+            <span aria-hidden="true">←</span> Wall <b>Go</b>
+          </span>
         </a>
-        <a href={home + '#rules-tutorial'}>
-          {lesson.title} <span aria-hidden="true">→</span>
-        </a>
+        {tutorialLink}
       </header>
       <main>
         <section className="guide-intro">
