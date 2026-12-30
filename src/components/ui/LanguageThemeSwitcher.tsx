@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
-import { directory, languages } from '@/site'
+import { directory, languages } from '../../site'
 
 export default function LanguageThemeSwitcher({
   dark,

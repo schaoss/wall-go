@@ -1,7 +1,7 @@
 import LanguageThemeSwitcher from './LanguageThemeSwitcher'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AI_LEVELS, type AiLevel, type GameMode, type AiSide } from '@/lib/types'
+import { AI_LEVELS, type AiLevel, type GameMode, type AiSide } from '../../lib/types'
 import Footer from './Footer'
 
 export default function GameModeMenu({
