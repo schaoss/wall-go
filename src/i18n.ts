@@ -6,10 +6,13 @@ import { detectLanguage, directory, languages, localize } from './site'
 // A shared locale link takes precedence over the previous visitor preference.
 // Keep all asset links rooted at the original directory when changing paths.
 const base = document.querySelector('base')!
-export const isGuide = /\/rules\/?$/.test(location.pathname)
+export const isGuide = /\/rules(?:\/(?:index\.html)?)?$/.test(location.pathname)
 export const rulesAction =
   location.hash === '#rules-tutorial' ? 'tutorial' : location.hash === '#rules-play' ? 'play' : null
-const current = new URL(isGuide ? '../' : '.', location.href)
+const current = new URL(
+  isGuide && !location.pathname.endsWith('/rules') ? '../' : '.',
+  location.href,
+)
 const explicit = languages.find(
   (lang) => directory(lang) && current.pathname.endsWith('/' + directory(lang)),
 )

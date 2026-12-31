@@ -48,10 +48,14 @@ export const boards = {
 export type BoardStyle = keyof typeof boards
 export const boardStyles = Object.keys(boards) as BoardStyle[]
 const key = 'wallgo.boardStyle'
-const saved = readPreference(key)
+export function savedBoardStyle() {
+  const saved = readPreference(key)
+  return boardStyles.find((id) => id === saved)
+}
+
 export const useBoardStyle = create<{ style: BoardStyle; choose: (style: BoardStyle) => void }>(
   (set) => ({
-    style: boardStyles.find((id) => id === saved) ?? 'classic',
+    style: savedBoardStyle() ?? 'classic',
     choose(style) {
       set({ style })
       writePreference(key, style)

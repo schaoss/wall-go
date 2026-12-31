@@ -1,11 +1,10 @@
-import { directory, languages } from '../../site'
-import { openRules } from '../../lib/analytics'
+import { languages } from '../../site'
 import LanguageThemeSwitcher from './LanguageThemeSwitcher'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AI_LEVELS, type AiLevel, type GameMode, type AiSide } from '../../lib/types'
 import Demo from '../Board/Demo'
-import Footer from './Footer'
+import SiteLayout, { Wordmark } from './SiteLayout'
 
 export default function GameModeMenu({
   learn,
@@ -30,29 +29,11 @@ export default function GameModeMenu({
   }
 
   return (
-    <div className="welcome">
-      <header>
-        <a className="rules-link" href={'./' + directory(language) + 'rules/'} onClick={openRules}>
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
-          </svg>
-          {t('menu.rule')}
-        </a>
-        <LanguageThemeSwitcher dark={dark} setDark={setDark} />
-      </header>
+    <SiteLayout language={language} tools={<LanguageThemeSwitcher dark={dark} setDark={setDark} />}>
       <main className={'start-grid' + (showAiSelect ? ' choosing' : '')}>
         <section className="intro">
           <h1>
-            Wall <span>Go</span>
+            <Wordmark />
             {secondaryTitle && (
               <small>
                 <span className="sr-only"> · </span>
@@ -180,7 +161,6 @@ export default function GameModeMenu({
           </div>
         )}
       </main>
-      <Footer />
-    </div>
+    </SiteLayout>
   )
 }

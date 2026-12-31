@@ -6,13 +6,14 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './assets/index.css'
 import App from './App.tsx'
+import { GuideTools } from './components/ui/LanguageThemeSwitcher'
 import { fromRules } from './lib/analytics'
 
 const root = createRoot(document.getElementById('root')!)
-// Production serves the fully static rules document without the game bundle.
+// In production only the tools mount on the pre-rendered guide.
 if (import.meta.env.DEV && isGuide) {
   import('./components/RulesPage').then(({ default: RulesPage }) =>
-    root.render(<RulesPage language={language} />),
+    root.render(<RulesPage language={language} tools={<GuideTools />} />),
   )
 } else {
   if (rulesAction) {

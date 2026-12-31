@@ -94,13 +94,35 @@ a:is(:hover, :focus-visible) .link-label::after {
 .back:hover {
   background: var(--hover);
 }
+.rules-link,
+.home-link {
+  min-height: 44px;
+  gap: 6px;
+}
 .rules-link {
   margin-left: -8px;
   padding-inline: 8px;
 }
-.start-grid {
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 22px;
+  font-weight: 700;
+}
+.wordmark {
+  font-family: var(--heading-font);
+  font-weight: 850;
+  letter-spacing: var(--title-spacing);
+  white-space: nowrap;
+}
+.wordmark span {
+  color: var(--brand);
+}
+.welcome > main {
   width: min(100%, 1040px);
   margin: auto;
+}
+.start-grid {
   display: grid;
   grid-template-columns: minmax(290px, 0.82fr) minmax(0, 1.18fr);
   grid-template-areas: 'intro board' 'actions board';
@@ -113,13 +135,7 @@ a:is(:hover, :focus-visible) .link-label::after {
 }
 .intro h1 {
   font-size: clamp(3.9rem, 7.8vw, 6.6rem);
-  letter-spacing: var(--title-spacing);
-  font-weight: 850;
   line-height: 0.98;
-  white-space: nowrap;
-}
-.intro h1 span {
-  color: var(--brand);
 }
 .intro small {
   display: block;
@@ -264,7 +280,7 @@ a:is(:hover, :focus-visible) .link-label::after {
   .welcome footer {
     padding-block: 8px;
   }
-  .start-grid {
+  .welcome > .start-grid {
     width: min(100%, 410px);
     grid-template-areas: 'intro' 'board' 'actions';
     grid-template-columns: 1fr;

@@ -172,17 +172,17 @@ h3,
 .mode strong {
   font-family: var(--heading-font);
 }
-[data-theme='chamber'] .intro h1 span {
+[data-theme='chamber'] .wordmark span {
   color: var(--accent);
 }
-[data-theme='night'] .intro h1 {
+[data-theme='night'] .wordmark {
   font-style: italic;
   font-weight: 900;
 }
 [data-theme='night'] :is(.lesson-heading, .demo-label, .intro small, .timer) {
   font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
 }
-[data-theme='ink'] :is(.intro h1, .mode strong) {
+[data-theme='ink'] :is(.wordmark, .mode strong) {
   font-weight: 700;
 }
 .demo-position,

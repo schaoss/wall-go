@@ -1,12 +1,14 @@
-import { directory, languages, type Language } from '../site'
+import type { ReactNode } from 'react'
+import { directory, type Language } from '../site'
 import { ruleCopy } from '../ruleCopy'
 import { Diagram } from './ui/RuleDialog'
-import Footer from './ui/Footer'
+import SiteLayout from './ui/SiteLayout'
+import { GuideLanguages } from './ui/LanguageThemeSwitcher'
 
-export default function RulesPage({ language }: { language: Language }) {
+export default function RulesPage({ language, tools }: { language: Language; tools?: ReactNode }) {
   const {
     code,
-    translation: { menu, rule, lesson, nav },
+    translation: { menu, rule, lesson },
   } = language
   const copy = ruleCopy[code]
   const home = './' + directory(language)
@@ -27,23 +29,16 @@ export default function RulesPage({ language }: { language: Language }) {
   )
 
   return (
-    <div className="welcome guide">
-      <header>
-        <a
-          href={home + '#rules-play'}
-          className="guide-brand"
-          aria-label={'Wall Go · ' + menu.home}
-        >
-          <span className="link-label">
-            <span aria-hidden="true">←</span> Wall <b>Go</b>
-          </span>
-        </a>
-        {tutorialLink}
-      </header>
+    <SiteLayout
+      language={language}
+      guide
+      tools={<div id="guide-tools">{tools ?? <GuideLanguages language={language} />}</div>}
+    >
       <main>
         <section className="guide-intro">
           <h1>{copy.heading}</h1>
           <p>{menu.intro}</p>
+          {tutorialLink}
         </section>
         <div className="guide-steps">
           {rule.content.split('\n\n').map((part, index) => {
@@ -97,21 +92,7 @@ export default function RulesPage({ language }: { language: Language }) {
           ))}
         </section>
         {links}
-        <nav aria-label={nav.language}>
-          {languages.map((lang) => (
-            <a
-              key={lang.code}
-              href={'./' + directory(lang) + 'rules/'}
-              hrefLang={lang.code}
-              lang={lang.code}
-              aria-current={lang.code === code ? 'page' : undefined}
-            >
-              {lang.label}
-            </a>
-          ))}
-        </nav>
       </main>
-      <Footer />
-    </div>
+    </SiteLayout>
   )
 }
