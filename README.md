@@ -109,6 +109,8 @@ Workers Builds watches only `workers-dist`. It skips dependency installation and
 
 Verify the `X-Wall-Go-Host: workers` header, localized game and rules pages, and the AI worker after each change. During the cutover, keep the previous GitHub Pages release frozen on `gh-pages`. While its custom domain is still active, removing only the Worker route restores that origin. After retirement, roll back to a verified Worker version instead. Do not force players to refresh an active game.
 
+[Workers Builds settings](cloudflare-build.json) describe the trigger, commands and non-secret variables. To protect open tabs, each release carries the prior two releases’ hashed assets. Only current HTML ships. The release manifest stays outside the public directory. Verify an old asset URL after publishing. Never reload an active game to recover from a missing asset.
+
 ## License
 
 [MIT](LICENSE) © 2025 Gary Chu

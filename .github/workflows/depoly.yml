@@ -25,6 +25,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bunx playwright install --with-deps --only-shell chromium
+      - run: node --test scripts/retain-assets.check.mjs
       - run: bun run check
       - name: Check custom domain
         run: |
@@ -66,6 +67,14 @@ jobs:
         with:
           name: site
           path: release
+      - uses: actions/checkout@v6
+        with:
+          ref: workers-dist
+          path: previous
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Retain versioned assets for open games
+        run: node scripts/retain-assets.mjs release previous
       - name: Confirm this build still matches main
         env:
           GH_TOKEN: ${{ github.token }}
