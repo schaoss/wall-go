@@ -197,18 +197,25 @@ test('the two rule links open the same language and count the intended path only
   await page.locator('.guide-actions a').first().tap()
   await expect(page.locator('.lesson')).toBeVisible()
   await expect(page).toHaveURL('/zh-Hant/')
+  // Finish each flow explicitly. An exposed function invoked during pagehide
+  // can reach Playwright after the next document has started recording.
+  await page.locator('.exit-lesson').tap()
+  await expect(page.locator('.modes')).toBeVisible()
   await expect
     .poll(() => events)
-    .toEqual(['rules_open', 'guide_link_click/tutorial/bottom', 'tutorial_start'])
+    .toEqual(['rules_open', 'guide_link_click/tutorial/bottom', 'tutorial_start', 'tutorial_exit'])
   events.length = 0
   await page.goto('/rules/')
   await page.locator('.guide-actions a').last().tap()
   await expect(page.locator('.mode.pvp')).toContainText('2 Players')
   await expect(page).toHaveURL('/')
   await page.locator('.mode.pvp').tap()
+  await page.getByRole('button', { name: 'Menu' }).tap()
+  await page.getByRole('button', { name: 'Confirm' }).tap()
+  await expect(page.locator('.modes')).toBeVisible()
   await expect
     .poll(() => events)
-    .toEqual(['guide_link_click/modes/bottom', 'mode_select', 'game_start'])
+    .toEqual(['guide_link_click/modes/bottom', 'mode_select', 'game_start', 'game_abandon'])
   await page.goto('/rules/')
   events.length = 0
   await page.locator('.home-link').click()
