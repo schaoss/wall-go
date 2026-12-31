@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="ja"><head>
+    <meta charset="UTF-8">
+    <base href="../../">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ウォール碁の遊び方｜Wall Go の図解ルール・得点計算・同点時の判定</title>
+    <meta name="description" content="7×7 のウォール碁を4枚の図で解説。石を置く順番、移動と壁の作り方、90秒の制限時間、隅の4マスを使った得点計算がわかります。">
+    <meta name="robots" content="max-image-preview:large">
+    <link rel="canonical" href="https://wallgo.garyc.fyi/ja/rules/">
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebSite","name":"Wall Go","url":"https://wallgo.garyc.fyi/"}
+    </script>
+    <meta name="theme-color" content="#f8f6ef">
+    <script>
+      // Apply the stored palette before the first paint, including static rule pages.
+      (() => {
+        const root = document.documentElement
+        let theme, style
+        try {
+          theme = localStorage.getItem('theme')
+          style = localStorage.getItem('wallgo.boardStyle')
+        } catch { /* Use system colors when storage is unavailable. */ }
+        root.classList.toggle('dark', theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches))
+        if (['classic','chamber','ink','night'].includes(style)) root.dataset.theme = style
+      })()
+    </script>
+    <link rel="icon" href="./mark.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Wall Go">
+    <meta property="og:title" content="ウォール碁の遊び方｜Wall Go の図解ルール・得点計算・同点時の判定">
+    <meta property="og:description" content="7×7 のウォール碁を4枚の図で解説。石を置く順番、移動と壁の作り方、90秒の制限時間、隅の4マスを使った得点計算がわかります。">
+    <meta property="og:url" content="https://wallgo.garyc.fyi/ja/rules/">
+    <meta property="og:locale" content="ja_JP">
+    <meta property="og:image" content="https://wallgo.garyc.fyi/share-ja.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="赤と青の石と壁があるWall Goの盤面">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ウォール碁の遊び方｜Wall Go の図解ルール・得点計算・同点時の判定">
+    <meta name="twitter:description" content="7×7 のウォール碁を4枚の図で解説。石を置く順番、移動と壁の作り方、90秒の制限時間、隅の4マスを使った得点計算がわかります。">
+    <meta name="twitter:image" content="https://wallgo.garyc.fyi/share-ja.png">
+    <meta name="twitter:image:alt" content="赤と青の石と壁があるWall Goの盤面">
+    <script async="" src="https://www.googletagmanager.com/gtag/js?id=G-LMY1430F3G"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-LMY1430F3G');
+    </script>
+    <script>
+      // GitHub Pages serves this DNS-only host directly. Keep local games and forks out of the report.
+      if (location.origin === 'https://wallgo.garyc.fyi') {
+        const beacon = document.createElement('script');
+        beacon.type = 'module';
+        beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+        beacon.dataset.cfBeacon = JSON.stringify({ token: 'c7724148aa2d47ccabfbcb5fb0285b9c' });
+        document.head.append(beacon);
+      }
+    </script>
+    <script type="module" crossorigin="" src="./assets/guide-krwCC1uN.js"></script>
+    <link rel="modulepreload" crossorigin="" href="./assets/LanguageThemeSwitcher-_9Oxl1Sf.js">
+    <link rel="stylesheet" crossorigin="" href="./assets/index-B5J38wai.css">
+  <link rel="alternate" hreflang="en" href="https://wallgo.garyc.fyi/rules/"><link rel="alternate" hreflang="es" href="https://wallgo.garyc.fyi/es/rules/"><link rel="alternate" hreflang="ko" href="https://wallgo.garyc.fyi/ko/rules/"><link rel="alternate" hreflang="ja" href="https://wallgo.garyc.fyi/ja/rules/"><link rel="alternate" hreflang="zh-Hans" href="https://wallgo.garyc.fyi/zh-Hans/rules/"><link rel="alternate" hreflang="zh-Hant" href="https://wallgo.garyc.fyi/zh-Hant/rules/"><link rel="alternate" hreflang="x-default" href="https://wallgo.garyc.fyi/rules/"></head>
+  <body>
+    <script>
+      document.querySelector('meta[name="theme-color"]').content =
+        getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() || '#f8f6ef'
+    </script>
+    <div id="root"><div class="welcome guide"><header><a href="./ja/#rules-play" class="home-link" aria-label="Wall Go · ホームに戻る"><span class="link-label"><span aria-hidden="true">←</span><span class="wordmark">Wall <span>Go</span></span></span></a><div id="guide-tools"><details class="relative"><summary class="tool" aria-label="言語を変更" title="言語を変更"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9.5"></circle><ellipse cx="12" cy="12" rx="4.2" ry="9.5"></ellipse><path d="M3 9h18M3 15h18"></path></svg></summary><nav aria-label="言語を変更" class="language-list"><a href="./rules/" lang="en" hreflang="en">English</a><a href="./es/rules/" lang="es" hreflang="es">Español</a><a href="./ko/rules/" lang="ko" hreflang="ko">한국어</a><a href="./ja/rules/" lang="ja" hreflang="ja" aria-current="page">日本語</a><a href="./zh-Hans/rules/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a><a href="./zh-Hant/rules/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a></nav></details></div></header><main><section class="guide-intro"><h1>ウォール碁の遊び方</h1><p>石を最大2マス動かし、壁を1枚置きます。7×7の盤でより広い陣地を囲んだ方が勝ちです。</p><a href="./ja/#rules-tutorial"><span class="link-label">チュートリアル <span aria-hidden="true">→</span></span></a></section><div class="guide-steps"><section><div><h2><span aria-hidden="true">01</span>準備</h2><svg viewBox="0 0 84 84" aria-hidden="true" class="rule-diagram" fill="none"><g transform="translate(4 4)"><path d="M0 0V76 M0 0H76" stroke="currentColor" opacity=".42"></path><path d="M10.857142857142858 0V76 M0 10.857142857142858H76" stroke="currentColor" opacity=".42"></path><path d="M21.714285714285715 0V76 M0 21.714285714285715H76" stroke="currentColor" opacity=".42"></path><path d="M32.57142857142857 0V76 M0 32.57142857142857H76" stroke="currentColor" opacity=".42"></path><path d="M43.42857142857143 0V76 M0 43.42857142857143H76" stroke="currentColor" opacity=".42"></path><path d="M54.285714285714285 0V76 M0 54.285714285714285H76" stroke="currentColor" opacity=".42"></path><path d="M65.14285714285714 0V76 M0 65.14285714285714H76" stroke="currentColor" opacity=".42"></path><path d="M76 0V76 M0 76H76" stroke="currentColor" opacity=".42"></path><circle cx="16.3" cy="16.3" r="4.5" fill="var(--red-ink)"></circle><circle cx="59.7" cy="59.7" r="4.5" fill="var(--red-ink)"></circle><circle cx="59.7" cy="16.3" r="4.5" fill="var(--blue-ink)"></circle><circle cx="16.3" cy="59.7" r="4.5" fill="var(--blue-ink)"></circle></g></svg></div><p>同じ端末での二人対戦か AI 対戦を選びます。7×7 の盤で赤は B6 と F2、青は B2 と F6 から始めます。赤、青、青、赤の順に空きマスに石を一つずつ置きます。各自が四つの石を持ち、赤から始めます。</p></section><section><div><h2><span aria-hidden="true">02</span>移動と壁</h2><svg viewBox="0 0 84 84" aria-hidden="true" class="rule-diagram" fill="none"><g transform="translate(4 4)"><path d="M0 0V76 M0 0H76" stroke="currentColor" opacity=".42"></path><path d="M25.333333333333332 0V76 M0 25.333333333333332H76" stroke="currentColor" opacity=".42"></path><path d="M50.666666666666664 0V76 M0 50.666666666666664H76" stroke="currentColor" opacity=".42"></path><path d="M76 0V76 M0 76H76" stroke="currentColor" opacity=".42"></path><path d="M13 63V38H36" stroke="currentColor" stroke-dasharray="4 3" stroke-width="2.5"></path><path d="M31 32L38 38L31 44" stroke="currentColor" stroke-width="2.5"></path><circle cx="13" cy="63" r="8" fill="var(--red-ink)"></circle><path d="M51 27V49" stroke="var(--red-ink)" stroke-width="5" stroke-linecap="round"></path></g></svg></div><p>自分の石を一つ選び、その場にとどまるか上下左右に一歩または二歩移動します。途中で曲がれますが、壁や他の石は越えられません。移動後に別の石を選び直すことはできません。必ずその石のマスの空いた辺に壁を一つ作ります。外枠は壁とみなし、壁は壊せません。合法手がなければ手番を飛ばします。</p></section><section><div><h2><span aria-hidden="true">03</span>制限時間</h2><svg viewBox="0 0 84 84" aria-hidden="true" class="rule-diagram" fill="none"><g stroke="currentColor" stroke-width="3"><circle cx="42" cy="46" r="31"></circle><path d="M35 6H49M42 6V15M66 24L72 18" stroke-linecap="round"></path><text x="42" y="54" fill="currentColor" stroke="none" font-size="25" font-weight="700" text-anchor="middle">90</text></g></svg></div><p>石を置く時間は一つにつき 90 秒です。時間切れになると空きマスにランダムに置かれます。移動と壁作りは合わせて 90 秒です。時間切れになると、移動した場合はその石の隣に、選べる壁がランダムに作られます。</p></section><section><div><h2><span aria-hidden="true">04</span>勝敗</h2><svg viewBox="0 0 84 84" aria-hidden="true" class="rule-diagram" fill="none"><g transform="translate(4 4)"><rect width="50.7" height="76" fill="var(--red-ink)" opacity=".16"></rect><rect x="50.7" width="25.3" height="76" fill="var(--blue-ink)" opacity=".16"></rect><path d="M0 0V76 M0 0H76" stroke="currentColor" opacity=".42"></path><path d="M25.333333333333332 0V76 M0 25.333333333333332H76" stroke="currentColor" opacity=".42"></path><path d="M50.666666666666664 0V76 M0 50.666666666666664H76" stroke="currentColor" opacity=".42"></path><path d="M76 0V76 M0 76H76" stroke="currentColor" opacity=".42"></path><path d="M51 0V76" stroke="currentColor" stroke-width="3"></path><circle cx="13" cy="38" r="8" fill="var(--red-ink)"></circle><circle cx="63" cy="13" r="8" fill="var(--blue-ink)"></circle></g></svg></div><p>壁のない辺でつながるマスが一つの領域です。両色が混在する領域がなくなると終了します。一色の石だけがある領域は石のあるマスも含めて一マス一点、石のない領域は零点です。合計点で競い、同点なら最大の陣地を比べ、それも同じなら引き分けです。</p></section></div><section class="guide-score"><svg viewBox="0 0 104 104" aria-hidden="true"><rect x="6" y="6" width="92" height="92" fill="var(--red-ink)" opacity=".12"></rect><path d="M6 52H98M52 6V98" stroke="var(--muted)" stroke-dasharray="4 3"></path><path d="M6 98V6H98" stroke="var(--ink)" stroke-width="5" fill="none"></path><path d="M5 98H50 M54 98H98V54 M98 50V5" stroke="var(--red-ink)" fill="none" stroke-width="5"></path><circle cx="29" cy="29" r="15" fill="var(--red-ink)"></circle><circle cx="75" cy="29" r="3.5" fill="var(--red-ink)"></circle><circle cx="29" cy="75" r="3.5" fill="var(--red-ink)"></circle><circle cx="75" cy="75" r="3.5" fill="var(--red-ink)"></circle></svg><div><h2>この隅は何点？</h2><p>赤が左上の2×2の区画を囲みました。赤い石がある1マスと空き3マスで、合計4点です。青い石まで道がつながっていれば、まだ赤の陣地にはなりません。</p></div></section><section class="guide-faq"><h2>よくある質問</h2><div><h3>移動せずに壁を作れますか？</h3><p>はい。石を選んで隣の壁の印か方向ボタンを押してください。壁を作ると手番が終わります。</p></div><div><h3>合計点が同じ場合は？</h3><p>最も広い一続きの陣地を比べます。両者が20点で、最大の陣地が12マスと9マスなら、12マスの側が勝ちます。広さも同じなら引き分けです。</p></div><div><h3>最初の壁はどこに作るとよいですか？</h3><p>隅なら盤の二辺を使って少ない壁で囲めます。別の石は中央へ動けるようにしておきましょう。</p></div></section><div class="guide-actions"><a href="./ja/#rules-tutorial"><span class="link-label">チュートリアル <span aria-hidden="true">→</span></span></a><a href="./ja/#rules-play"><span class="link-label">対戦を選ぶ</span></a></div></main><footer lang="en"><span class="signature">Made with<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" role="img" aria-label="love"><path d="M12 21C9 18.6 2.5 14 2.5 8.4A5.1 5.1 0 0 1 12 5.8a5.1 5.1 0 0 1 9.5 2.6C21.5 14 15 18.6 12 21Z"></path></svg>by<a href="https://garyc.fyi/" target="_blank" rel="author noopener noreferrer"><span class="link-label">Gary</span></a></span><a href="https://github.com/schaoss/wall-go" aria-label="Wall Go · GitHub" target="_blank" rel="noopener noreferrer"><span class="link-label">GitHub<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" stroke="currentColor" stroke-width="1.5"></path></svg></span></a></footer></div></div>
+  
+
+</body></html>
