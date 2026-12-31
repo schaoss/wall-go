@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { languages, directory, origin } from '../src/site'
+import { languages, directory, origin, shareImage } from '../src/site'
 import { ruleCopy } from '../src/ruleCopy'
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
@@ -27,7 +27,40 @@ test('rules are readable and linked in all languages without scripts', async ({
       await expect(page).toHaveURL('/' + path)
       await expect(page.locator('h1')).toHaveText(ruleCopy[lang.code].heading)
       await expect(page.locator('.guide-score')).toContainText(ruleCopy[lang.code].points)
-      await expect(page.locator('.guide-faq h3')).toHaveCount(3)
+      await expect(page.locator('.guide-faq h3')).toHaveCount(4)
+      await expect(page.locator('a[data-guide-link]')).toHaveCount(4)
+      await expect(page.locator('a[href*="ko-fi.com"]')).toHaveCount(0)
+      await expect(page.locator('footer a')).toHaveCount(2)
+      await expect(page.locator('footer .signature a')).toHaveAttribute(
+        'href',
+        'https://garyc.fyi/',
+      )
+      const image = shareImage(lang, true)
+      const png = await (await request.get('/' + image)).body()
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
+      for (const selector of ['meta[property="og:image"]', 'meta[name="twitter:image"]'])
+        await expect(page.locator(selector)).toHaveAttribute('content', origin + image)
+      await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+        'content',
+        ruleCopy[lang.code].alt,
+      )
+      const json = await page.locator('script[type="application/ld+json"]').textContent()
+      expect(JSON.parse(json!)).toMatchObject({
+        url,
+        inLanguage: lang.code,
+        image: origin + image,
+        '@type': 'WebPage',
+        '@id': url + '#webpage',
+        primaryImageOfPage: { url: origin + image, caption: ruleCopy[lang.code].alt },
+        about: { '@type': 'VideoGame', '@id': origin + '#game' },
+        breadcrumb: {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { position: 1, name: 'Wall Go', item: origin + directory(lang) },
+            { position: 2, name: lang.translation.rule.title, item: url },
+          ],
+        },
+      })
       await expect(page.locator('.guide-steps .rule-diagram')).toHaveCount(4)
       // The guide only enhances the header. The article and locale links work without JS.
       await expect(page.locator('script[type=module]')).toHaveAttribute('src', /assets\/guide-/)
@@ -149,25 +182,40 @@ test('the two rule links open the same language and count the intended path only
   page,
 }) => {
   await page.addInitScript(() => localStorage.setItem('i18nextLng', 'es'))
-  const events = () =>
-    page.evaluate(() =>
-      (window as unknown as { dataLayer: string[][] }).dataLayer
-        .filter((row) => row[0] === 'event')
-        .map((row) => row[1]),
-    )
+  const events: string[] = []
+  await page.exposeFunction('recordEvent', (event: string) => events.push(event))
+  await page.addInitScript(() => {
+    const record = (window as unknown as { recordEvent: (name: string) => void }).recordEvent
+    Object.assign(window, {
+      gtag: (_: string, name: string, params: Record<string, string>) =>
+        record([name, params.action, params.placement].filter(Boolean).join('/')),
+    })
+  })
   await page.goto('/zh-Hant/')
   await page.locator('.rules-link').tap()
   await expect(page).toHaveURL('/zh-Hant/rules/')
   await page.locator('.guide-actions a').first().tap()
   await expect(page.locator('.lesson')).toBeVisible()
   await expect(page).toHaveURL('/zh-Hant/')
-  await expect.poll(events).toEqual(['rules_cta', 'tutorial_start'])
+  await expect
+    .poll(() => events)
+    .toEqual(['rules_open', 'guide_link_click/tutorial/bottom', 'tutorial_start'])
+  events.length = 0
   await page.goto('/rules/')
   await page.locator('.guide-actions a').last().tap()
   await expect(page.locator('.mode.pvp')).toContainText('2 Players')
   await expect(page).toHaveURL('/')
   await page.locator('.mode.pvp').tap()
-  await expect.poll(events).toEqual(['rules_cta', 'game_start'])
+  await expect
+    .poll(() => events)
+    .toEqual(['guide_link_click/modes/bottom', 'mode_select', 'game_start'])
+  await page.goto('/rules/')
+  events.length = 0
+  await page.locator('.home-link').click()
+  await expect(page.locator('.modes')).toBeVisible()
+  await page.goto('/#rules-play')
+  await expect(page.locator('.modes')).toBeVisible()
+  expect(events).toEqual(['guide_link_click/home/header'])
 })
 
 test('a slow bundle preserves the first tap, hides noscript text and paints saved colors before JS', async ({

@@ -42,22 +42,31 @@ When changing paths, serve the output under both the root and a nested `/wall-go
 
 ## Event validation
 
-The existing Google tag is optional. Browser tests stub the network script and inspect the local data layer. Custom event parameters exclude board positions, per-move data, names and identifiers. The tag's own platform settings are unchanged.
+Only `https://wallgo.garyc.fyi` loads the cookie-free Cloudflare beacon. Google Analytics requires a separate affirmative choice in Privacy on the same origin. On a clean profile, check that the Google script and queue are absent until opt-in. Reload, revoke in another tab, then return with Back. Confirm no subsequent game events are sent. Clear browser storage and confirm play still works. Playwright intercepts the production hostname locally and never sends test events to Google.
+
+The custom event schema uses `funnel_version=2` and `ui_language`. It excludes coordinates, move lists, personal details and custom identifiers. Google Analytics itself uses cookies after opt-in. Verify consent, cookie scope, platform retention, custom dimensions and enhanced measurement in the live property before interpreting reports. Check DebugView for a single page view per document, particularly around locale changes, fragments and Back. The older `rules_cta` event inferred clicks from destination URLs. Keep that series separate.
 
 | Event | When | Additional parameters |
 | --- | --- | --- |
-| `game_start` | First entry or rematch | Mode and AI settings when applicable |
-| `game_complete` | First final score | Phase, elapsed seconds, winner, deciding rule and totals |
-| `game_abandon` | Confirmed exit or nonpersisted pagehide during play | Phase and elapsed seconds |
-| `game_restart` | Same-settings rematch | Mode and optional AI settings |
-| `ai_timeout` | Search deadline or Worker watchdog | Phase and elapsed seconds |
-| `rules_open` | Home rules link or in-match dialog | Screen and, in play, mode, optional AI settings and phase |
-| `rules_cta` | Game loads from a guide link | `action` (play or tutorial), `language` |
-| `tutorial_start`, `tutorial_complete` | Enter the tutorial or reach its result for the first time in that visit | `language` |
+| `rules_open` | Home rules link or in-match dialog | Screen and optional mode and phase |
+| `guide_link_click` | Actual guide link activation | `action` is home, modes or tutorial. `placement` is header, intro or bottom |
+| `tutorial_start`, `tutorial_resume` | Fresh lesson or progress restored in this tab | Chapter |
+| `tutorial_retry`, `tutorial_exit`, `tutorial_complete` | Explicit restart, unfinished exit or first completion | Chapter. A restart also starts a new attempt |
+| `mode_select`, `setup_cancel` | Mode button, then cancellation if leaving AI setup | Mode and optional AI level |
+| `game_start` | Entry or rematch, even before a human plays | Mode and AI settings when applicable |
+| `first_human_action` | First accepted manual placement, move or wall per game | Excludes selections, auto-play, undo, redo, tutorial and demo |
+| `game_complete`, `game_abandon` | Final result, confirmed exit or nonpersisted pagehide | Mode, phase, elapsed seconds, `has_human_action`, `ai_turns`, `ai_timeouts`, `human_timeouts`, `fallback_count`. Final score adds winner, deciding rule and totals |
+| `game_restart` | Play Again on the results screen | Mode, optional AI settings and `has_human_action` for the completed game, followed by a new start |
+| `ai_timeout` | Search deadline or Worker watchdog | Progress so far. Duration is elapsed match time |
 
-For the guide funnel, compare sessions viewing a rules path with sessions that follow a guide link, complete a tutorial or start and finish a match. Split by device and language. These events use the existing tag and carry no move coordinates. Direct visits to a guide appear as page views.
+### Release review
 
-After release, compare completions per start, rematches per completion, abandonments by phase and AI timeouts per AI start. Split by mode and AI level. The AI winner is determined by comparing `winner` with `ai_side`. A rematch emits a restart and a fresh start. Browser exits can be missed, so abandonment and completion need not sum to 100%. Use DebugView to confirm receipt before interpreting live trends.
+- Compare consenting sessions that read a guide and later reach a human first action against all consenting guide sessions. Segment by landing page, source, device, UI language and mode. Report paths with and without the tutorial separately.
+- Divide completions with a human action by first actions. For the replay rate, divide restarts by completions, filtering both to `has_human_action=1`. This measures button presses. Check for a subsequent first action to measure continued play. Divide summed AI timeouts by summed AI turns on end events. A first action counts once even if undone. An exit can be missed. Avoid joining individual GA sessions with Cloudflare traffic. Keep opt-in coverage and AI level changes in mind when comparing versions.
+- Check the static JSON-LD on each language pair. Home describes the browser game. Its guide references the same game ID and links back to the localized home in its breadcrumb. Verify the canonical URL, social image, language and title after a client-side language change too.
+- Check all six guide cards against the matching language, rules title, alt text and sitemap. Test both the root and a nested path. Confirm the old GitHub Pages redirects preserve query parameters. Inspect Search Console separately after enough data accumulates, starting with a 28-day window.
+- On a cold guide visit, confirm no React, game, AI Worker or full translations download. The game bundle loads on navigation, so check the whole path from reading to the first move as well as direct entry. Test Back in AI setup, at a tutorial step and with the picker open. Check a human turn with arrows and Tab, including two sides of each wall. Verify on iOS Safari with VoiceOver and Android Chrome with TalkBack.
+- Keep README, screenshots, repository description, personal site link and six localized pages in sync. The in-game board and results should remain unobstructed. No ad network is integrated.
 
 ## Home demo and board styles
 

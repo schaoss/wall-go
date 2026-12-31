@@ -28,6 +28,12 @@ test('touches inside a legal move beat overlapping wall hit areas, with direct w
   ]) {
     await page.setViewportSize({ width, height })
     await play(page)
+    if (width === 390) {
+      for (const button of await page.locator('.wall-target').all()) {
+        const rect = (await button.boundingBox())!
+        expect(Math.min(rect.height, rect.width)).toBeGreaterThanOrEqual(24)
+      }
+    }
     for (const [dest, dx, dy] of [
       ['C6', -1, 0],
       ['A6', 1, 0],
@@ -129,4 +135,45 @@ test('full board transitions preserve the position and fall back without the API
   await btn(page, 'Red B6').tap()
   await expect(page.locator('.move-target')).toHaveCount(0)
   await expect(page.locator('.wall')).toHaveCount(0)
+})
+
+test('Back closes the picker before setup, resumes a lesson and leaves the menu normally', async ({
+  page,
+}) => {
+  await page.goto('/rules/')
+  await page.goto('/')
+  await page.locator('.mode.ai').tap()
+  await btn(page, 'Board style').tap()
+  await page.goBack()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('.options select')).toBeVisible()
+  await page.goBack()
+  await expect(page.locator('.mode.ai')).toBeFocused()
+  await page.locator('.learn').tap()
+  await page.getByRole('button', { name: /Place a stone .* D6/ }).tap()
+  await page.getByRole('button', { name: 'Red D6' }).tap()
+  await page.goBack()
+  await expect(page.locator('.learn')).toBeVisible()
+  await page.locator('.learn').tap()
+  await expect(page.getByRole('heading')).toHaveText('Move two squares')
+  await page.goBack()
+  await expect(page.locator('.learn')).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL('/rules/')
+  await page.locator('.guide-intro a').tap()
+  await expect(page.getByRole('heading')).toHaveText('Move two squares')
+  await page.goBack()
+  await expect(page).toHaveURL('/rules/')
+})
+
+test('entering an AI game consumes the setup entry', async ({ page }) => {
+  await page.goto('/rules/')
+  await page.goto('/')
+  await page.locator('.mode.ai').tap()
+  await btn(page, 'First').tap()
+  await page.goBack()
+  await btn(page, 'Confirm').tap()
+  await expect(page.locator('.mode.ai')).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL('/rules/')
 })

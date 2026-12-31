@@ -13,7 +13,7 @@ export default function RulesPage({ language, tools }: { language: Language; too
   const copy = ruleCopy[code]
   const home = './' + directory(language)
   const tutorialLink = (
-    <a href={home + '#rules-tutorial'}>
+    <a data-guide-link="tutorial" href={home + '#rules-tutorial'}>
       <span className="link-label">
         {lesson.title} <span aria-hidden="true">→</span>
       </span>
@@ -22,7 +22,7 @@ export default function RulesPage({ language, tools }: { language: Language; too
   const links = (
     <div className="guide-actions">
       {tutorialLink}
-      <a href={home + '#rules-play'}>
+      <a data-guide-link="modes" href={home + '#rules-play'}>
         <span className="link-label">{lesson.play}</span>
       </a>
     </div>

@@ -70,7 +70,14 @@
       "draw": "Empate en puntos y en territorio mayor."
     },
     "againBlue": "El azul coloca otra ficha",
-    "replay": "Repetir IA"
+    "replay": "Repetir IA",
+    "board": {
+      "keyboard": "Usa las flechas para explorar, Enter para jugar y Tab para elegir el muro. Esc anula la selección antes de moverte.",
+      "empty": "Vacía",
+      "walls": "Muros",
+      "territory": "Territorio",
+      "last": "Última jugada"
+    }
   },
   "seo": {
     "loading": "Cargando partida…",
@@ -194,5 +201,14 @@
   "demo": {
     "pause": "Pausar la partida de IA",
     "play": "Reproducir la partida de IA"
+  },
+  "privacy": {
+    "title": "Privacidad",
+    "local": "El navegador guarda el estilo, el idioma y las preferencias de demostración y privacidad. En el sitio oficial, Cloudflare mide visitas y velocidad sin cookies.",
+    "request": "¿Permites las cookies de Google Analytics para mejorar el tutorial y las partidas? Google recibe las visitas, datos del dispositivo, ajustes y resultados de partidas. No enviamos jugadas ni posiciones. Puedes cambiarlo aquí cuando quieras.",
+    "allow": "Permitir análisis",
+    "decline": "Rechazar",
+    "on": "Activado",
+    "off": "Desactivado"
   }
 }

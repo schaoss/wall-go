@@ -7,8 +7,9 @@ import { createRoot } from 'react-dom/client'
 import './assets/index.css'
 import App from './App.tsx'
 import { GuideTools } from './components/ui/LanguageThemeSwitcher'
-import { fromRules } from './lib/analytics'
+import { initMeasurement } from './lib/measurement'
 
+initMeasurement()
 const root = createRoot(document.getElementById('root')!)
 // In production only the tools mount on the pre-rendered guide.
 if (import.meta.env.DEV && isGuide) {
@@ -17,7 +18,6 @@ if (import.meta.env.DEV && isGuide) {
   )
 } else {
   if (rulesAction) {
-    fromRules(rulesAction, language.code)
     history.replaceState(history.state, '', location.pathname + location.search)
   }
   root.render(

@@ -43,15 +43,8 @@
     <meta name="twitter:description" />
     <meta name="twitter:image" content="https://wallgo.garyc.fyi/share.png" />
     <meta name="twitter:image:alt" />
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-LMY1430F3G"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-LMY1430F3G');
-    </script>
-    <script>
-      // GitHub Pages serves this DNS-only host directly. Keep local games and forks out of the report.
+      // Limit the dedicated Wall Go beacon to production. Exclude local games and forks.
       if (location.origin === 'https://wallgo.garyc.fyi') {
         const beacon = document.createElement('script');
         beacon.type = 'module';

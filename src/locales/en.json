@@ -70,7 +70,14 @@
       "draw": "Both totals and largest territories match."
     },
     "againBlue": "Blue places a second stone",
-    "replay": "Replay AI"
+    "replay": "Replay AI",
+    "board": {
+      "keyboard": "Use arrows to explore, Enter to play, Tab for wall directions and Escape to deselect before moving.",
+      "empty": "Empty",
+      "walls": "Walls",
+      "territory": "Territory",
+      "last": "Last play"
+    }
   },
   "seo": {
     "loading": "Loading game…",
@@ -194,5 +201,14 @@
   "demo": {
     "pause": "Pause AI demo",
     "play": "Play AI demo"
+  },
+  "privacy": {
+    "title": "Privacy",
+    "local": "Style, language, demo and privacy choices stay in this browser. Cloudflare measures visits and speed without cookies on the live site.",
+    "request": "Allow Google Analytics cookies to help improve the tutorial and matches? Google receives page visits, device information, game settings and results. We exclude moves and board positions. You can change this choice here at any time.",
+    "allow": "Allow analytics",
+    "decline": "Decline",
+    "on": "On",
+    "off": "Off"
   }
 }

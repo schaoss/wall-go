@@ -474,7 +474,7 @@ a:is(:hover, :focus-visible) .link-label::after {
 .options-grid button:hover {
   border-color: var(--brand);
 }
-.options-grid svg {
+.options-grid :is(svg, img) {
   max-width: min(100%, 31dvh);
 }
 .options-grid button:focus-visible {
@@ -496,7 +496,7 @@ a:is(:hover, :focus-visible) .link-label::after {
   .options-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .options-grid svg {
+  .options-grid :is(svg, img) {
     max-width: min(100%, 42dvh);
   }
 }
@@ -526,4 +526,42 @@ a:is(:hover, :focus-visible) .link-label::after {
 #startup a {
   text-decoration: underline;
   padding-block: 12px;
+}
+
+.privacy-open {
+  min-height: 44px;
+  cursor: pointer;
+}
+.privacy-open:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+html:not([data-measurement]) .privacy-open,
+html:not([data-analytics]) .privacy-options,
+html:not([data-analytics]) .privacy-state,
+html[data-analytics='off'] .privacy-state span:first-child,
+html[data-analytics='on'] .privacy-state span:last-child {
+  display: none;
+}
+.privacy-body {
+  padding: 20px;
+  max-width: 29rem;
+  line-height: 1.6;
+  overflow: auto;
+  max-height: 85dvh;
+}
+.privacy-body p {
+  margin: 12px 0;
+  color: var(--muted);
+}
+.privacy-options {
+  display: flex;
+  gap: 12px;
+}
+.privacy-options button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: var(--curve);
+  border: 1px solid var(--line);
+  background: var(--panel);
 }

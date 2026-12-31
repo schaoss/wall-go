@@ -54,6 +54,7 @@ export interface HistoryFrame extends GameSnapshot {
 }
 
 export interface State extends HistoryFrame {
+  lastPlay?: { side: Player; action: PlayerAction; automatic: boolean }
   placeStone: (pos: Pos) => void
   selectStone: (pos: Pos) => void
   moveTo: (to: Pos) => void

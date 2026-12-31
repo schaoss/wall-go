@@ -70,7 +70,14 @@
       "draw": "总分与最大连片领地都相同，双方和棋。"
     },
     "againBlue": "蓝方再放一颗棋子",
-    "replay": "回放 AI"
+    "replay": "回放 AI",
+    "board": {
+      "keyboard": "方向键移动焦点，Enter 操作，Tab 选择筑墙方向。移动前可按 Esc 取消选择。",
+      "empty": "空格",
+      "walls": "墙壁",
+      "territory": "领地",
+      "last": "上一手"
+    }
   },
   "seo": {
     "loading": "游戏加载中…",
@@ -194,5 +201,14 @@
   "demo": {
     "pause": "暂停 AI 演示",
     "play": "播放 AI 演示"
+  },
+  "privacy": {
+    "title": "隐私设置",
+    "local": "浏览器会记住样式、语言、演示和隐私偏好。正式站使用不设 Cookie 的 Cloudflare 统计浏览量和速度。",
+    "request": "愿意让我们使用 Google Analytics Cookie 改善教学和对局吗？Google 会收到页面浏览、设备信息、对战设置和结果。我们不发送棋谱或棋盘位置。你随时可以在这里更改选择。",
+    "allow": "允许分析",
+    "decline": "拒绝分析",
+    "on": "已开启",
+    "off": "已关闭"
   }
 }

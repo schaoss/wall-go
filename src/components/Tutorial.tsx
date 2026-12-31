@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { usePanelHistory } from './usePanelHistory'
 import { tutorialEvent } from '@/lib/analytics'
 import { lessonFrames } from '@/utils/lesson'
 import { checkGameEnd } from '@/utils/game'
@@ -14,17 +15,27 @@ import WallChoices from './Board/WallChoices'
 import LanguageThemeSwitcher from './ui/LanguageThemeSwitcher'
 
 export default function Tutorial({
-  exit,
+  onExit,
+  linked,
   dark,
   setDark,
 }: {
-  exit: () => void
+  onExit: () => void
+  linked: boolean
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
 }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const [frames] = useState(lessonFrames)
-  const [index, setIndex] = useState(0)
+  const progressKey = 'wallgo.lesson.v1'
+  const [index, setIndex] = useState(() => {
+    try {
+      const saved = Number(sessionStorage.getItem(progressKey))
+      return Number.isInteger(saved) && saved > 0 && saved < frames.length - 1 ? saved : 0
+    } catch {
+      return 0
+    }
+  })
   const [mistake, setMistake] = useState<'preview' | number>()
   const arena = useRef<HTMLDivElement>(null)
   const { step, name, chapter, position: original, preview, reply } = frames[index]
@@ -32,13 +43,35 @@ export default function Tutorial({
   useEffect(() => {
     if (!tracked.current.start) {
       tracked.current.start = true
-      tutorialEvent('tutorial_start', i18n.language)
+      tutorialEvent(index ? 'tutorial_resume' : 'tutorial_start', chapter)
     }
     if (step.type === 'done' && !tracked.current.complete) {
       tracked.current.complete = true
-      tutorialEvent('tutorial_complete', i18n.language)
+      tutorialEvent('tutorial_complete', chapter)
     }
-  }, [step.type, i18n.language])
+    try {
+      if (tracked.current.complete) sessionStorage.removeItem(progressKey)
+      else sessionStorage.setItem(progressKey, String(index))
+    } catch {
+      // The current lesson still works with blocked session storage.
+    }
+  }, [step.type, chapter, index])
+  useEffect(() => {
+    const leave = () => {
+      if (!tracked.current.complete) tutorialEvent('tutorial_exit', chapter)
+    }
+    window.addEventListener('pagehide', leave)
+    return () => window.removeEventListener('pagehide', leave)
+  }, [chapter])
+  const exit = usePanelHistory(
+    'lesson',
+    true,
+    () => {
+      if (!tracked.current.complete) tutorialEvent('tutorial_exit', chapter)
+      onExit()
+    },
+    linked,
+  )
   const reviewing = mistake === 'preview'
   const moves = step.type === 'sequence' ? step.moves : undefined
   const reel = useLessonPlayback(arena, moves, () => go(index + 1))
@@ -228,7 +261,15 @@ export default function Tutorial({
             >
               ← {t('lesson.prev')}
             </button>
-            <button type="button" disabled={!index} onClick={() => go(0)}>
+            <button
+              type="button"
+              disabled={!index}
+              onClick={() => {
+                tutorialEvent('tutorial_retry', chapter)
+                tracked.current = { start: false, complete: false }
+                go(0)
+              }}
+            >
               ↻ {t('lesson.restart')}
             </button>
           </div>

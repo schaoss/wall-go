@@ -13,7 +13,7 @@ const browser = await chromium.launch({
 })
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
-  for (const { lang, title, modes, file } of cards) {
+  for (const { lang, title, modes, file, guideFile, topics, rules } of cards) {
     await page.setContent(`<!doctype html><html lang="${lang}"><meta charset="utf-8"><style>
  *{box-sizing:border-box}
  body{margin:0;width:1200px;height:630px;background:#f6f0e3;color:#292d2b;display:flex;align-items:center;padding:0 50px 0 80px}
@@ -34,17 +34,22 @@ try {
  footer i{display:block;width:6px;height:6px;border-radius:50%;background:#ad9876}
  </style>
  <body><main><header>7 × 7</header><h1>Wall <span>Go</span></h1><h2></h2><footer><span></span><i></i><span></span></footer></main>${board}</body></html>`)
-    await page.evaluate(
-      async ({ title, modes }) => {
-        document.querySelector('h2').textContent = title
-        const labels = document.querySelectorAll('footer span')
-        labels[0].textContent = modes.pvp
-        labels[1].textContent = modes.ai
-        await document.fonts.ready
-      },
-      { title, modes },
-    )
-    await page.screenshot({ path: 'public/' + file })
+    for (const [output, heading, left, right] of [
+      [file, title, modes.pvp, modes.ai],
+      [guideFile, rules, topics[1], topics[3]],
+    ]) {
+      await page.evaluate(
+        async ({ heading, left, right }) => {
+          document.querySelector('h2').textContent = heading
+          const labels = document.querySelectorAll('footer span')
+          labels[0].textContent = left
+          labels[1].textContent = right
+          await document.fonts.ready
+        },
+        { heading, left, right },
+      )
+      await page.screenshot({ path: 'public/' + output })
+    }
   }
 } finally {
   await browser.close()

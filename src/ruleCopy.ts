@@ -6,6 +6,7 @@ type Guide = {
   heading: string
   example: string
   points: string
+  alt: string
   tips: string
   faq: [string, string][]
 }
@@ -14,11 +15,12 @@ type Guide = {
 // sections and diagrams with the in-game dialog.
 export const ruleCopy: Record<Language['code'], Guide> = {
   'zh-Hant': {
+    alt: 'Wall Go 遊戲規則說明，7×7 棋盤上的紅藍棋子與牆',
     title: '牆壁圍棋怎麼玩？Wall Go 圖解規則、計分與同分判定',
     description:
-      '用四張圖學會 7×7 牆壁圍棋。看懂開局順序、移動與築牆限制、90 秒倒數，再用角落四格算一次領地分數。',
+      '圖解 7×7 牆壁圍棋的開局順序、移動與築牆規則、90 秒回合限制，以及領地計分與同分判定方式。',
     heading: '牆壁圍棋怎麼玩？',
-    example: '角落的四格，值幾分？',
+    example: '領地計分範例',
     points:
       '紅方圍住左上角的 2×2 區域。棋子占一格，另有三格空地，一共 4 分。若仍有通路連到藍子，這一區就還沒確定歸屬。',
     tips: '第一次對局常見問題',
@@ -32,14 +34,19 @@ export const ruleCopy: Record<Language['code'], Guide> = {
         '第一道牆該放哪裡？',
         '試著利用角落已有的兩條邊界，用較少的牆圍出領地。同時留一顆能走向中央的棋子，爭取更大的空間。',
       ],
+      [
+        '沒有棋子的空格也算分嗎？',
+        '空格只要能連到同一方的棋子，且連不到對手，就算那一方的領地。完全沒有棋子的封閉區域是零分。封住最後一個缺口前，先看看裡面留下了誰的棋子。',
+      ],
     ],
   },
   'zh-Hans': {
+    alt: 'Wall Go 游戏规则说明，7×7 棋盘上的红蓝棋子与墙',
     title: '墙壁围棋怎么玩？Wall Go 图解规则、计分与平局判定',
     description:
-      '用四张图学会 7×7 墙壁围棋。了解开局顺序、移动与筑墙限制、90 秒倒计时，再用角落四格算一次领地分数。',
+      '图解 7×7 墙壁围棋的开局顺序、移动与筑墙规则、90 秒回合限制，以及领地计分与平局判定方式。',
     heading: '墙壁围棋怎么玩？',
-    example: '角落的四格，值几分？',
+    example: '领地计分示例',
     points:
       '红方围住左上角的 2×2 区域。棋子占一格，另有三格空地，共 4 分。如果还有通路连到蓝子，这一区的归属就还没确定。',
     tips: '新手常见问题',
@@ -53,14 +60,19 @@ export const ruleCopy: Record<Language['code'], Guide> = {
         '第一道墙该放在哪里？',
         '试着利用角落已有的两条边界，用更少的墙围出领地。同时留一颗能走向中央的棋子，争取更大的空间。',
       ],
+      [
+        '没有棋子的空格也算分吗？',
+        '空格只要能连到同一方的棋子，且连不到对手，就算那一方的领地。完全没有棋子的封闭区域是零分。封住最后一个缺口前，先看看里面留下了谁的棋子。',
+      ],
     ],
   },
   en: {
+    alt: 'Wall Go game rules with red and blue stones and walls on a 7×7 board',
     title: 'How to play Wall Go | Illustrated rules, scoring and tiebreaks',
     description:
-      'Learn Wall Go on a 7×7 board. Four diagrams explain the opening, movement, walls and the 90-second clock. Count a four-square corner and learn how ties are decided.',
+      'Learn how to play Wall Go on a 7×7 board. Illustrated rules explain the opening, movement, walls, the 90-second turn limit, scoring and tiebreaks.',
     heading: 'How to play Wall Go',
-    example: 'How much is this corner worth?',
+    example: 'Scoring example',
     points:
       'Red has sealed a 2×2 corner. One square holds a red stone and three are empty. All four score, for 4 points. If a path still leads to a blue stone, the region is contested.',
     tips: 'Questions from new players',
@@ -77,14 +89,19 @@ export const ruleCopy: Record<Language['code'], Guide> = {
         'Where should I build first?',
         'Try a corner. The two board edges help you claim space with fewer walls. Keep another stone free to move toward the center.',
       ],
+      [
+        'Do empty spaces count?',
+        'An empty square scores if it connects to stones of only one color. A sealed area with no stones scores zero. Before closing the last gap, check which stones are inside.',
+      ],
     ],
   },
   es: {
+    alt: 'Reglas de Wall Go con fichas y muros rojos y azules en un tablero de 7×7',
     title: 'Cómo jugar a Wall Go | Reglas ilustradas, puntuación y desempate',
     description:
-      'Aprende a jugar a Wall Go en un tablero de 7×7. Descubre cómo colocar fichas, moverte y construir muros en 90 segundos, y cómo contar los puntos de una esquina.',
+      'Aprende a jugar a Wall Go en un tablero de 7×7. La guía ilustrada explica la colocación inicial, los movimientos, los muros, el límite de 90 segundos, la puntuación y el desempate.',
     heading: 'Cómo jugar a Wall Go',
-    example: '¿Cuánto vale esta esquina?',
+    example: 'Ejemplo de puntuación',
     points:
       'Rojo ha cerrado una esquina de 2×2. Una casilla tiene una ficha roja y las otras tres están vacías. Las cuatro cuentan y suman 4 puntos. Si aún hay un camino hasta una ficha azul, la zona sigue en disputa.',
     tips: 'Preguntas frecuentes',
@@ -101,14 +118,19 @@ export const ruleCopy: Record<Language['code'], Guide> = {
         '¿Dónde construyo el primer muro?',
         'Prueba en una esquina. Los dos bordes permiten cerrar una zona con menos muros. Deja otra ficha libre para avanzar hacia el centro.',
       ],
+      [
+        '¿Cuentan las casillas vacías?',
+        'Una casilla vacía suma puntos si solo conecta con fichas de un color. Una zona sin fichas vale cero. Antes de cerrar la última salida, comprueba qué fichas quedan dentro.',
+      ],
     ],
   },
   ja: {
+    alt: 'Wall Go のゲームルールと、赤と青の石と壁を配置した7×7の盤面',
     title: 'ウォール碁の遊び方｜Wall Go の図解ルール・得点計算・同点時の判定',
     description:
-      '7×7 のウォール碁を4枚の図で解説。石を置く順番、移動と壁の作り方、90秒の制限時間、隅の4マスを使った得点計算がわかります。',
+      '7×7の盤で遊ぶウォール碁のルールを図解。石を置く順番、移動と壁の作り方、90秒の制限時間、陣地の数え方、同点時の判定を解説します。',
     heading: 'ウォール碁の遊び方',
-    example: 'この隅は何点？',
+    example: '得点計算の例',
     points:
       '赤が左上の2×2の区画を囲みました。赤い石がある1マスと空き3マスで、合計4点です。青い石まで道がつながっていれば、まだ赤の陣地にはなりません。',
     tips: 'よくある質問',
@@ -125,14 +147,19 @@ export const ruleCopy: Record<Language['code'], Guide> = {
         '最初の壁はどこに作るとよいですか？',
         '隅なら盤の二辺を使って少ない壁で囲めます。別の石は中央へ動けるようにしておきましょう。',
       ],
+      [
+        '空きマスも得点になりますか？',
+        '一方の色の石だけにつながる空きマスは、その色の得点になります。石がない区画は0点です。最後の隙間を閉じる前に、どちらの石が中にあるか確かめましょう。',
+      ],
     ],
   },
   ko: {
+    alt: 'Wall Go 게임 규칙 안내와 빨간색과 파란색 돌과 벽이 놓인 7×7 게임판',
     title: '벽 바둑 하는 법 | Wall Go 그림 규칙과 점수 계산, 동점 판정',
     description:
-      '그림 네 장으로 7×7 벽 바둑의 돌 놓는 순서와 이동, 벽 세우기, 90초 제한 시간을 익히고 모서리 네 칸의 점수를 계산해 보세요.',
+      '7×7 벽 바둑의 규칙을 그림으로 알아보세요. 돌을 놓는 순서, 이동과 벽 세우기, 90초 제한 시간, 영역 점수 계산과 동점 판정을 설명합니다.',
     heading: '벽 바둑 하는 법',
-    example: '이 모서리는 몇 점일까요?',
+    example: '점수 계산 예시',
     points:
       '빨강이 왼쪽 위의 2×2 영역을 둘러쌌습니다. 빨간 돌이 있는 한 칸과 빈 세 칸을 합해 4점입니다. 파란 돌까지 길이 이어져 있다면 아직 빨강의 영역이 아닙니다.',
     tips: '자주 묻는 질문',
@@ -148,6 +175,10 @@ export const ruleCopy: Record<Language['code'], Guide> = {
       [
         '첫 벽은 어디에 세울까요?',
         '모서리에서는 두 변을 이용해 적은 수의 벽으로 영역을 확보할 수 있습니다. 다른 돌 하나는 중앙으로 나갈 수 있게 두세요.',
+      ],
+      [
+        '빈칸도 점수에 포함되나요?',
+        '한쪽 색의 돌에만 연결된 빈칸은 그 색의 점수입니다. 돌이 없는 구역은 0점입니다. 마지막 틈을 막기 전에 어느 쪽 돌이 안에 있는지 확인하세요.',
       ],
     ],
   },

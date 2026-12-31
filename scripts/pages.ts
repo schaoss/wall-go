@@ -28,13 +28,13 @@ const append = (parent: HTMLElement, tag: string, text = '') => {
 // different saved theme need a matching preview before React takes over.
 const previews =
   boardStyles
-    .filter((style) => style !== 'classic')
     .map((style) => {
       const file = 'assets/preview-' + style + '.svg'
       writeFileSync(
         'dist/' + file,
         renderToStaticMarkup(createElement(Artwork, { style, board: showcase.board })),
       )
+      if (style === 'classic') return ''
       return (
         'html[data-loading][data-theme="' +
         style +

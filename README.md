@@ -10,7 +10,7 @@ Wall Go is a free, two-player territory game on a 7×7 board. Play against the c
 
 ## Your first game
 
-- **Guided tutorial** lets you try moves without a timer. Seal a four-square corner, count the points, then watch five turns unfold before you play the final wall. You can retry a move, go back or skip the playback.
+- **Guided tutorial** lets you try moves without a timer. Seal a four-square corner, count the points, then watch five turns unfold before you play the final wall. You can retry a move, go back or skip the playback. Reopen an unfinished lesson in the same tab to resume at the last step.
 - **Play vs AI** offers four difficulty levels. Go first as Red, go second as Blue or let the game pick your side.
 - **2 Players** starts a local match. Pass the device after each turn, except when Blue places twice in a row during setup.
 
@@ -20,9 +20,7 @@ Prefer to watch first? The home screen shows two Easy AIs playing a live game. Y
 | :---: | :---: | :---: | :---: |
 | ![Preview of the four board styles](docs/screenshots/styles.png) | ![Choosing the wall at B5 that seals the corner](docs/screenshots/guide.png) | ![Legal moves and walls around the red stone on B6](docs/screenshots/board.png) | ![Night Play showing the computer's last move and wall](docs/screenshots/replay.png) |
 
-## Enjoying Wall Go?
-
-I'm [Gary Chu](https://garyc.fyi/). Drop by my site to see what else I'm building. If “one quick game” turned into five, you can [buy me a coffee on Ko-fi](https://ko-fi.com/garyc_). ☕
+Made with ♡ by [Gary](https://garyc.fyi/).
 
 ## How to play
 
@@ -40,6 +38,7 @@ The [WallZero rules overview](https://arxiv.org/html/2606.17847v1#S2.SS1) descri
 ### Reading the board
 
 - Tap a destination marker to move, then tap a short line beside your stone or use a direction button to build. To build in place, choose a wall immediately.
+- **Keyboard** users can navigate all 49 squares with the arrow keys. Press Enter or Space to place, select or move. Before moving, press Escape to deselect. Tab to the direction buttons to build. Square labels include walls on either side and territory ownership.
 - **Replay AI** shows the computer's last response, including consecutive placements. Before moving, tap your selected stone again to deselect it and bring replay back. The clock keeps running during replay and while the rules or exit dialog is open.
 - **Undo** and **Redo** are available until the final score. Undoing a step within the same turn preserves the remaining time. Against the computer, undo returns you to a human decision.
 - The grid icon previews **Classic**, **The Chamber**, **Ink on Paper** and **Night Play**. The home screen and illustrated rules share the same controls. Your browser remembers the board style and light or dark mode separately. Reduced motion skips theme transitions and starts the demo paused.
@@ -49,6 +48,10 @@ The [WallZero rules overview](https://arxiv.org/html/2606.17847v1#S2.SS1) descri
 Use the globe to change languages. Switching languages keeps you on the same page, even in the middle of a turn.
 
 [English](https://wallgo.garyc.fyi/) · [Spanish](https://wallgo.garyc.fyi/es/) · [Japanese](https://wallgo.garyc.fyi/ja/) · [Korean](https://wallgo.garyc.fyi/ko/) · [Simplified Chinese](https://wallgo.garyc.fyi/zh-Hans/) · [Traditional Chinese](https://wallgo.garyc.fyi/zh-Hant/)
+
+## Privacy
+
+Moves and tutorial progress stay in your browser. The live site uses Cloudflare Web Analytics for cookie-free traffic and performance measurements. Google Analytics is optional and off by default. Open **Privacy** on the home or rules page to allow or decline it. You can still play if browser storage is blocked.
 
 ## How the AI plays
 
@@ -83,7 +86,7 @@ This runs ESLint, Vitest and TypeScript, builds the production site, then runs P
 
 - [Legal actions](src/utils/rules.ts) and [scoring](src/utils/game.ts) are shared by the game, tutorial and AI. The [store](src/store/index.ts) tracks history and turn IDs. [useTurn](src/components/useTurn.ts) manages deadlines and AI responses.
 - [SiteLayout](src/components/ui/SiteLayout.tsx) provides the shared header and footer. [Theme variables](src/assets/theme.css) control the interface. [Board palettes](src/lib/boardStyles.ts) and [Artwork](src/components/Board/Artwork.tsx) define the board, previews and share cards.
-- Keep [languages](src/site.ts), [translations](src/locales) and [guide examples](src/ruleCopy.ts) in sync. Run `bun run cards` to refresh the six 1200 × 630 share images with Chromium, Liberation Serif and Noto Serif CJK installed.
+- Keep [languages](src/site.ts), [translations](src/locales) and [guide examples](src/ruleCopy.ts) in sync. Run `bun run cards` to refresh the twelve 1200 × 630 share images with Chromium, Liberation Serif and Noto Serif CJK installed.
 
 ### Benchmarking
 
@@ -98,7 +101,7 @@ See [quality checks and measurements](docs/quality.md) for test positions, time 
 
 ### Build and deployment
 
-After Vite builds the app, [the page generator](scripts/pages.ts) writes six home pages, six illustrated rules pages and a sitemap to `dist/`. Each page has its own canonical URL, language links and sharing metadata. The [guide entry](src/guide.tsx) activates only the header controls. The article, diagrams and language links work without JavaScript.
+After Vite builds the app, [the page generator](scripts/pages.ts) writes six home pages, six illustrated rules pages and a sitemap to `dist/`. Each page has its own canonical URL, language links and sharing metadata. The [guide entry](src/guide.tsx) activates the pre-rendered controls without downloading the game or React. The article, diagrams and language links work without JavaScript.
 
 [GitHub Actions](.github/workflows/depoly.yml) checks pull requests and builds on `main`. Only a passing build from the current main commit publishes a release to `workers-dist`. The release contains [the Worker configuration](cloudflare.config.ts) and the tested files under `public/`. Build metadata and the Pages CNAME are excluded from the site. The [Docker image](Dockerfile) still supports the `/wall-go/` path.
 

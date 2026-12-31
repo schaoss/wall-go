@@ -1,7 +1,7 @@
 import { boardColors, useBoardStyle } from '@/lib/boardStyles'
 import { PLAYER_LIST, type AiLevel, type GameMode, type Player } from '@/lib/types'
 import { useTranslation } from 'react-i18next'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import GameButton from './ui/GameButton'
 import Navbar from './ui/Navbar'
 import ConfirmDialog from './ui/ConfirmDialog'
@@ -44,20 +44,29 @@ export default function Game({
   const [events] = useState(() => new GameEvents(gameMode, aiLevel, aiSide))
   const onTimeout = useCallback(() => events.timeout(useGame.getState()), [events])
   const [auto, setAuto] = useState<AutoPlay>()
-  const seconds = useTurn(aiLevel, onTimeout, setAuto)
+  const onFallback = useCallback(() => events.fallback(), [events])
+  const seconds = useTurn(aiLevel, onTimeout, setAuto, onFallback)
   const finished = phase === 'finished'
   const thinking = !finished && gameMode === 'ai' && turn === aiSide
   const active = !finished && !thinking
   const placing = phase === 'placing'
   const color = (p: Player) => t(p === 'R' ? 'game.red' : 'game.blue')
+  const last = state.lastPlay
+  const lastDir = last?.action.followUp?.dir ?? last?.action.dir
   const choices = active && selected ? getLegalWallActions(board, selected.x, selected.y) : []
-  useEffect(() => {
+  useLayoutEffect(() => {
     events.start()
+    const unsubscribe = useGame.subscribe(({ lastPlay }, prev) => {
+      if (lastPlay && lastPlay !== prev.lastPlay) events.played(lastPlay.side, lastPlay.automatic)
+    })
     const leave = (e: PageTransitionEvent) => {
       if (!e.persisted) events.end(useGame.getState())
     }
     window.addEventListener('pagehide', leave)
-    return () => window.removeEventListener('pagehide', leave)
+    return () => {
+      unsubscribe()
+      window.removeEventListener('pagehide', leave)
+    }
   }, [events])
   useEffect(() => {
     if (finished) events.end(useGame.getState())
@@ -83,6 +92,13 @@ export default function Game({
         : '',
     })
   const showTrail = gameMode === 'ai' && !thinking && !selected && state.aiTrail.length > 0
+  const marks = useMemo(
+    () =>
+      showTrail ? (
+        <ReplayMarks side={aiSide} key={state.turnId + '-' + replay} trail={state.aiTrail} />
+      ) : null,
+    [showTrail, aiSide, state.turnId, state.aiTrail, replay],
+  )
   const placement = state.stonesPlaced.R + state.stonesPlaced.B - 3
   const instruction = thinking
     ? t('game.thinking')
@@ -198,6 +214,17 @@ export default function Game({
             </p>
           )}
         </section>
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {last &&
+            [
+              t('game.board.last'),
+              color(last.side),
+              squareName(last.action.pos),
+              lastDir && t('game.board.walls') + ' ' + t('game.wall.' + lastDir),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+        </div>
         <div
           className="playfield"
           aria-busy={thinking}
@@ -206,15 +233,14 @@ export default function Game({
           }}
         >
           <Board
+            keyboard
             position={state}
             placeStone={active && placing ? state.placeStone : undefined}
             selectStone={active && !stepsTaken ? state.selectStone : undefined}
             moveTo={active ? state.moveTo : undefined}
             buildWall={active ? state.buildWall : undefined}
           >
-            {showTrail && (
-              <ReplayMarks side={aiSide} key={state.turnId + '-' + replay} trail={state.aiTrail} />
-            )}
+            {marks}
           </Board>
         </div>
         <div className="controls">
@@ -227,6 +253,7 @@ export default function Game({
                 variant="success"
                 onClick={() => {
                   events.restart(state)
+                  setAuto(undefined)
                   state.resetGame()
                 }}
               >
@@ -237,7 +264,11 @@ export default function Game({
           ) : selected && active ? (
             <WallChoices
               dirs={choices.flatMap(({ dir }) => (dir ? [dir] : []))}
-              choose={(dir) => state.buildWall(selected, dir)}
+              choose={(dir) => {
+                const square = document.querySelector<HTMLElement>('.square[aria-selected=true]')
+                state.buildWall(selected, dir)
+                square?.focus({ preventScroll: true })
+              }}
             />
           ) : null}
           <GameButton

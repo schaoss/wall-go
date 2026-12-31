@@ -16,8 +16,8 @@ export const languages = [
 
 export type Language = (typeof languages)[number]
 export const origin = 'https://wallgo.garyc.fyi/'
-export const shareImage = (language: Language) =>
-  language.code === 'en' ? 'share.png' : 'share-' + language.code + '.png'
+export const shareImage = (language: Language, guide = false) =>
+  (guide ? 'share-rules' : 'share') + (language.code === 'en' ? '' : '-' + language.code) + '.png'
 export const directory = (language: Language) => (language.code === 'en' ? '' : language.code + '/')
 
 export function detectLanguage(preferences: readonly string[]) {
@@ -39,15 +39,67 @@ export function detectLanguage(preferences: readonly string[]) {
 export function localize(
   doc: Document,
   lang: Language,
-  guide?: { title: string; description: string },
+  guide?: { title: string; description: string; alt: string },
 ) {
-  const { alt } = lang.translation.seo
-  const { title, description } = guide ?? lang.translation.seo
-  const url = origin + directory(lang) + (guide ? 'rules/' : '')
+  const { title, description, alt } = guide ?? lang.translation.seo
+  const home = origin + directory(lang)
+  const url = home + (guide ? 'rules/' : '')
   doc.documentElement.lang = lang.code
   doc.title = title
   doc.querySelector('link[rel=canonical]')!.setAttribute('href', url)
-  const image = origin + shareImage(lang)
+  const image = origin + shareImage(lang, !!guide)
+  const json = doc.querySelector('script[type="application/ld+json"]')
+  if (json) {
+    const author = { '@type': 'Person', name: 'Gary Chu', url: 'https://garyc.fyi/' }
+    const game = { '@type': 'VideoGame', '@id': origin + '#game', name: 'Wall Go', url: origin }
+    json.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': url + '#webpage',
+      name: title,
+      url,
+      description,
+      inLanguage: lang.code,
+      image,
+      primaryImageOfPage: {
+        '@type': 'ImageObject',
+        url: image,
+        width: { '@type': 'QuantitativeValue', value: 1200, unitText: 'px' },
+        height: { '@type': 'QuantitativeValue', value: 630, unitText: 'px' },
+        caption: alt,
+      },
+      isPartOf: {
+        '@type': 'WebSite',
+        '@id': origin + '#site',
+        name: 'Wall Go',
+        url: origin,
+        author,
+      },
+      ...(guide
+        ? {
+            about: game,
+            breadcrumb: {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Wall Go', item: home },
+                { '@type': 'ListItem', position: 2, name: lang.translation.rule.title, item: url },
+              ],
+            },
+          }
+        : {
+            mainEntity: {
+              ...game,
+              creator: author,
+              description,
+              image,
+              gamePlatform: 'Web browser',
+              isAccessibleForFree: true,
+              playMode: ['https://schema.org/SinglePlayer', 'https://schema.org/MultiPlayer'],
+              inLanguage: languages.map(({ code }) => code),
+            },
+          }),
+    })
+  }
   const metadata = {
     'og:image': image,
     'twitter:image': image,

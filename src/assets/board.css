@@ -77,32 +77,48 @@
   z-index: 6;
   display: grid;
   place-items: center;
+  --offset: 0px;
+  --length: 60%;
   border-radius: 5px;
+}
+@container (min-width: 320px) {
+  .wall-target {
+    /* Half a cell is 6.25cqi. Leave a 24px center for the stone and a
+       small gap. Shift the hit area out, keeping the stroke on the edge. */
+    --offset: clamp(0px, 25px - 6.25cqi, 5px);
+    --length: clamp(24px, 100% - 25px, 60%);
+    min-width: 24px;
+    min-height: 24px;
+  }
 }
 .wall-target.top,
 .wall-target.bottom {
-  width: 60%;
+  width: var(--length);
   height: clamp(20px, 5cqi, 30px);
 }
 .wall-target.left,
 .wall-target.right {
-  height: 60%;
+  height: var(--length);
   width: clamp(20px, 5cqi, 30px);
 }
 .wall-target.top {
-  top: 0;
+  top: calc(-1 * var(--offset));
+  padding-top: calc(2 * var(--offset));
   transform: translateY(-50%);
 }
 .wall-target.bottom {
-  bottom: 0;
+  bottom: calc(-1 * var(--offset));
+  padding-bottom: calc(2 * var(--offset));
   transform: translateY(50%);
 }
 .wall-target.left {
-  left: 0;
+  left: calc(-1 * var(--offset));
+  padding-left: calc(2 * var(--offset));
   transform: translateX(-50%);
 }
 .wall-target.right {
-  right: 0;
+  right: calc(-1 * var(--offset));
+  padding-right: calc(2 * var(--offset));
   transform: translateX(50%);
 }
 .wall-target::after {
@@ -204,4 +220,11 @@
   .ai-trace {
     opacity: 0.84;
   }
+}
+
+.square[role='gridcell']:focus-visible {
+  outline: 3px solid var(--goal);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 5px var(--mark);
+  z-index: 5;
 }

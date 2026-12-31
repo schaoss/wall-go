@@ -31,6 +31,7 @@ export default function SiteLayout({
           <a
             href={home + '#rules-play'}
             className="home-link"
+            data-guide-link="home"
             aria-label={'Wall Go · ' + menu.home}
           >
             <span className="link-label">
@@ -58,7 +59,7 @@ export default function SiteLayout({
         {tools}
       </header>
       {children}
-      <Footer />
+      <Footer language={language} />
     </div>
   )
 }

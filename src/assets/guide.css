@@ -149,3 +149,9 @@
     flex: auto;
   }
 }
+
+#guide-tools [data-style][aria-pressed='false'] b,
+#guide-tools [data-start='theme'][aria-pressed='true'] svg:first-child,
+#guide-tools [data-start='theme'][aria-pressed='false'] svg:last-child {
+  display: none;
+}

@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import type { Cell as Square, GameSnapshot, Player, Pos, WallDir } from '@/lib/types'
 import { squareName } from '@/utils/region'
 import { getLegalWallActions } from '@/utils/wall'
@@ -6,6 +6,8 @@ import type { BoardInput } from './Board'
 import WallButton from './WallButton'
 
 interface CellProps extends BoardInput, Pick<GameSnapshot, 'board' | 'phase' | 'turn'> {
+  t: TFunction
+  keyboard: boolean
   cell: Square
   pos: Pos
   selected: boolean
@@ -16,6 +18,8 @@ interface CellProps extends BoardInput, Pick<GameSnapshot, 'board' | 'phase' | '
 }
 
 export default function Cell({
+  t,
+  keyboard,
   board,
   cell,
   pos,
@@ -31,7 +35,6 @@ export default function Cell({
   moveTo,
   buildWall,
 }: CellProps) {
-  const { t } = useTranslation()
   const { x, y } = pos
   const square = squareName(pos)
   const { stone } = cell
@@ -40,8 +43,35 @@ export default function Cell({
     stone === turn &&
     phase === 'playing' &&
     getLegalWallActions(board, x, y).length > 0
+  const color = (side: Player) => t(side === 'R' ? 'game.red' : 'game.blue')
+  const walls = {
+    top: cell.wallTop,
+    left: cell.wallLeft,
+    bottom: board[y + 1]?.[x].wallTop,
+    right: board[y][x + 1]?.wallLeft,
+  }
+  const edges = Object.entries(walls).flatMap(([dir, side]) =>
+    side ? [t('game.wall.' + dir) + ' ' + color(side)] : [],
+  )
+  const label = [
+    square,
+    stone ? color(stone) : t('game.board.empty'),
+    territory && t('game.board.territory') + ' ' + color(territory),
+    edges.length && t('game.board.walls') + ' ' + edges.join(', '),
+    placeStone && !stone && t('game.place'),
+    legal && moveTo && t('game.move') + ' ' + square,
+    canSelect && t('game.select'),
+    selected && t('game.build'),
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  const tabIndex = keyboard ? -1 : undefined
   return (
     <div
+      role={keyboard ? 'gridcell' : 'group'}
+      aria-label={label}
+      aria-selected={keyboard ? selected : undefined}
+      tabIndex={keyboard ? (x === 0 && y === 0 ? 0 : -1) : undefined}
       className="square"
       data-testid={'cell-' + x + '-' + y}
       data-cell-x={x}
@@ -51,6 +81,7 @@ export default function Cell({
     >
       {stone && (
         <button
+          tabIndex={tabIndex}
           type="button"
           className="stone rounded-full"
           data-player={stone}
@@ -62,6 +93,7 @@ export default function Cell({
       )}
       {placeStone && !stone && phase === 'placing' && (
         <button
+          tabIndex={tabIndex}
           type="button"
           className="place-target"
           aria-label={t('game.place') + ' ' + square}
@@ -70,6 +102,7 @@ export default function Cell({
       )}
       {moveTo && legal && (
         <button
+          tabIndex={tabIndex}
           type="button"
           className="move-target"
           aria-label={t('game.move') + ' ' + square}
@@ -82,7 +115,13 @@ export default function Cell({
           ({ dir }) =>
             dir &&
             (!guideDirs || guideDirs.includes(dir)) && (
-              <WallButton key={dir} dir={dir} square={square} onBuild={() => buildWall(pos, dir)} />
+              <WallButton
+                tabIndex={tabIndex}
+                key={dir}
+                dir={dir}
+                square={square}
+                onBuild={() => buildWall(pos, dir)}
+              />
             ),
         )}
     </div>

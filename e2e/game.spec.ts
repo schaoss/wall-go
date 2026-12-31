@@ -1,6 +1,8 @@
+import { spyEvents } from './metrics'
 import { expect, test, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
+  await spyEvents(page)
   // Count only match workers here. The self-play worker is covered in demo.spec.ts.
   await page.addInitScript(() => localStorage.setItem('wallgo.pauseDemo', 'true'))
   await page.route('https://www.googletagmanager.com/**', (route) => route.fulfill({ body: '' }))
@@ -122,6 +124,8 @@ for (const [width, height] of [
     await expect(page.getByTestId('result')).toContainText('Largest territory')
     await page.getByRole('button', { name: 'Play Again' }).click()
     await expect(page.getByTestId('instruction')).toContainText('Place a stone')
+    await expect(page.getByTestId('cell-0-0')).toBeFocused()
+    await expect(page.getByRole('grid').locator('[tabindex="0"]')).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
     expect(workers).toBe(0)
     const events = await page.evaluate(() =>
@@ -129,7 +133,14 @@ for (const [width, height] of [
         .filter((row) => row[0] === 'event')
         .map((row) => row[1]),
     )
-    expect(events).toEqual(['game_start', 'game_complete', 'game_restart', 'game_start'])
+    expect(events).toEqual([
+      'mode_select',
+      'game_start',
+      'first_human_action',
+      'game_complete',
+      'game_restart',
+      'game_start',
+    ])
   })
 }
 
@@ -194,4 +205,48 @@ test('rules show the live clock and closing dialogs restores keyboard focus', as
   await expect(page.getByRole('dialog', { name: 'Home' })).toBeVisible()
   await page.getByRole('button', { name: 'Cancel' }).click()
   await expect(menu).toBeFocused()
+})
+
+test('keyboard explores all cells from a single stop and announces both sides of a wall', async ({
+  page,
+}) => {
+  await page.locator('.mode.pvp').press('Enter')
+  const grid = page.getByRole('grid')
+  await expect(grid.getByRole('gridcell')).toHaveCount(49)
+  await expect(grid.locator('[tabindex="0"]')).toHaveCount(1)
+  await expect(page.getByTestId('cell-0-0')).toBeFocused()
+  const press = async (...keys: string[]) => {
+    for (const key of keys) await page.keyboard.press(key)
+  }
+  await press('Enter', 'ArrowRight', 'Enter', 'ArrowRight', 'Enter', 'ArrowRight', 'Enter')
+  await press('ArrowLeft', 'ArrowLeft', 'ArrowDown', 'Enter')
+  await expect(page.locator('.directions')).toBeVisible()
+  await press('Escape')
+  await expect(page.locator('.directions')).toHaveCount(0)
+  await press('Enter', 'ArrowRight', 'Enter', 'Tab')
+  await expect(page.locator('.directions button').first()).toBeFocused()
+  await page.locator('[data-direction=bottom]').press('Enter')
+  const square = page.getByTestId('cell-2-1')
+  await expect(square).toBeFocused()
+  await expect(square).toHaveAccessibleName(/C6.*Walls bottom Red/)
+  await expect(page.getByTestId('cell-2-2')).toHaveAccessibleName(/C5.*Walls top Red/)
+  await expect(page.locator('.arena .sr-only')).toContainText('Last play · Red · C6 · Walls bottom')
+  await expect(grid.locator('[tabindex="0"]')).toHaveCount(1)
+  await press('Tab')
+  await expect(page.getByRole('button', { name: 'Game Rules' })).toBeFocused()
+})
+
+test('timeout, undo and redo leave the first-human event untouched', async ({ page }) => {
+  await page.clock.install()
+  await page.locator('.mode.pvp').click()
+  await page.clock.fastForward(91000)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await page.getByRole('button', { name: 'Redo' }).click()
+  const names = () =>
+    page.evaluate(() => (window as unknown as { dataLayer: string[][] }).dataLayer.map((e) => e[1]))
+  expect(await names()).toEqual(['mode_select', 'game_start'])
+  await page.locator('.place-target').first().click()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await page.getByRole('button', { name: 'Redo' }).click()
+  expect(await names()).toEqual(['mode_select', 'game_start', 'first_human_action'])
 })

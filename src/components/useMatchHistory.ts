@@ -7,7 +7,9 @@ export function useMatchHistory(finished: boolean, confirm: () => void, home: ()
   useLayoutEffect(() => {
     const url = location.href
     const guard = () => history.pushState({ ...history.state, wallGoMatch: true }, '', url)
-    if (!history.state?.wallGoMatch) guard()
+    if (history.state?.wallGoPanel === 'setup') {
+      history.replaceState({ ...history.state, wallGoPanel: undefined, wallGoMatch: true }, '', url)
+    } else if (!history.state?.wallGoMatch) guard()
 
     function back() {
       if (history.state?.wallGoMatch) return

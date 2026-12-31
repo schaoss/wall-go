@@ -23,20 +23,7 @@ export default function BoardStylePicker({ clock }: { clock?: string }) {
         title={title}
         onClick={() => setOpen(true)}
       >
-        <svg
-          width="21"
-          height="21"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          aria-hidden="true"
-        >
-          <rect x="2.5" y="2.5" width="19" height="19" rx="3" />
-          <path d="M12 3v18M3 12h18" />
-          <circle cx="7.5" cy="7.5" r="2" fill="currentColor" stroke="none" />
-          <circle cx="16.5" cy="16.5" r="2" fill="currentColor" stroke="none" />
-        </svg>
+        <PickerIcon />
       </button>
       {open && (
         <Modal title={title} onCancel={close}>
@@ -74,5 +61,24 @@ export default function BoardStylePicker({ clock }: { clock?: string }) {
         </Modal>
       )}
     </>
+  )
+}
+
+export function PickerIcon() {
+  return (
+    <svg
+      width="21"
+      height="21"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      aria-hidden="true"
+    >
+      <rect x="2.5" y="2.5" width="19" height="19" rx="3" />
+      <path d="M12 3v18M3 12h18" />
+      <circle cx="7.5" cy="7.5" r="2" fill="currentColor" stroke="none" />
+      <circle cx="16.5" cy="16.5" r="2" fill="currentColor" stroke="none" />
+    </svg>
   )
 }

@@ -10,7 +10,7 @@ type GameMode = 'pvp' | 'ai'
 type AiSide = 'R' | 'B'
 
 export default function App({ startLesson = false }: { startLesson?: boolean }) {
-  const [learning, setLearning] = useState(startLesson)
+  const [learning, setLearning] = useState<'guide' | 'home' | null>(startLesson ? 'guide' : null)
   useLayoutEffect(() => {
     window.dispatchEvent(new Event('wallgo-ready'))
   }, [])
@@ -18,11 +18,34 @@ export default function App({ startLesson = false }: { startLesson?: boolean }) 
   const [aiSide, setAiSide] = useState<AiSide>('B')
   const [aiLevel, setAiLevel] = useState<AiLevel>('middle')
   const { dark, setDark } = useSiteTheme()
+  useLayoutEffect(() => {
+    if (mode || learning) return
+    const forward = () => {
+      if (history.state?.wallGoPanel === 'lesson') setLearning('home')
+    }
+    window.addEventListener('popstate', forward)
+    return () => window.removeEventListener('popstate', forward)
+  }, [mode, learning])
 
-  if (learning) return <Tutorial exit={() => setLearning(false)} dark={dark} setDark={setDark} />
+  if (learning)
+    return (
+      <Tutorial
+        linked={
+          learning === 'guide' &&
+          document.referrer.startsWith(location.origin + '/') &&
+          /\/rules\/(?:[?#].*)?$/.test(document.referrer)
+        }
+        onExit={() => {
+          setLearning(null)
+          requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.learn')?.focus())
+        }}
+        dark={dark}
+        setDark={setDark}
+      />
+    )
   return mode === null ? (
     <GameModeMenu
-      learn={() => setLearning(true)}
+      learn={() => setLearning('home')}
       start={(m, level, side) => {
         useGame.getState().resetGame()
         useGame.getState().setHumanSide(m === 'ai' ? (side === 'R' ? 'B' : 'R') : null)

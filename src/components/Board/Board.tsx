@@ -1,4 +1,6 @@
-import { useMemo, type ReactNode } from 'react'
+import { useGridKeys } from './useGridKeys'
+import { useTranslation } from 'react-i18next'
+import { memo, useMemo, type ReactNode } from 'react'
 import { Artwork } from './Artwork'
 import { useBoardStyle, boardColors } from '@/lib/boardStyles'
 import type { GameSnapshot, Pos, WallDir } from '@/lib/types'
@@ -17,11 +19,18 @@ export interface BoardInput {
 interface BoardProps extends BoardInput {
   position: GameSnapshot
   guide?: { pos: Pos; other?: Pos; dirs?: WallDir[] }
+  keyboard?: boolean
   children?: ReactNode
 }
 
-export default function Board({ position, guide, children, ...input }: BoardProps) {
+function Board({ position, guide, children, keyboard = false, ...input }: BoardProps) {
   const { board, turn, phase, selected, legal } = position
+  const { t } = useTranslation()
+  const keys = useGridKeys(
+    keyboard,
+    phase === 'finished',
+    selected && input.selectStone ? () => input.selectStone?.(selected) : undefined,
+  )
   const touch = useTouchMove(input.moveTo)
   const style = useBoardStyle((s) => s.style)
   const territory = useMemo(() => getTerritoryMap(board), [board])
@@ -33,31 +42,44 @@ export default function Board({ position, guide, children, ...input }: BoardProp
       style={boardColors(style)}
     >
       <Artwork board={board} style={style} territory={territory} />
-      <div data-testid="board-grid" className="board-grid" {...touch}>
-        {board.map((row, y) =>
-          row.map((cell, x) => {
-            const pos = { x, y }
-            const target = same(guide?.pos, pos) || same(guide?.other, pos)
-            return (
-              <Cell
-                key={x + ',' + y}
-                board={board}
-                cell={cell}
-                pos={pos}
-                phase={phase}
-                turn={turn}
-                selected={same(selected, pos)}
-                legal={legal.has(x + ',' + y)}
-                territory={territory[y][x]}
-                guide={target}
-                guideDirs={guide?.dirs}
-                {...(!guide || target ? input : {})}
-              />
-            )
-          }),
-        )}
+      <div
+        data-testid="board-grid"
+        className="board-grid"
+        aria-label={keyboard ? 'Wall Go · ' + t('game.board.keyboard') : undefined}
+        {...keys}
+        {...touch}
+      >
+        {board.map((row, y) => (
+          <div role={keyboard ? 'row' : undefined} className="contents" key={y}>
+            {row.map((cell, x) => {
+              const pos = { x, y }
+              const target = same(guide?.pos, pos) || same(guide?.other, pos)
+              return (
+                <Cell
+                  key={x + ',' + y}
+                  t={t}
+                  keyboard={keyboard}
+                  board={board}
+                  cell={cell}
+                  pos={pos}
+                  phase={phase}
+                  turn={turn}
+                  selected={same(selected, pos)}
+                  legal={legal.has(x + ',' + y)}
+                  territory={territory[y][x]}
+                  guide={target}
+                  guideDirs={guide?.dirs}
+                  {...(!guide || target ? input : {})}
+                />
+              )
+            })}
+          </div>
+        ))}
         {children}
       </div>
     </div>
   )
 }
+
+// Clock ticks and unrelated dialogs leave all 49 cells untouched.
+export default memo(Board)

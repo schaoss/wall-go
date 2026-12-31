@@ -44,6 +44,35 @@ test('six indexable language pages work without client scripts', async ({
         )
       }
       const card = await request.get('/' + shareImage(language))
+      const json = await page.locator('script[type="application/ld+json"]').textContent()
+      expect(JSON.parse(json!)).toMatchObject({
+        '@type': 'WebPage',
+        '@id': url + '#webpage',
+        url,
+        inLanguage: language.code,
+        primaryImageOfPage: {
+          '@type': 'ImageObject',
+          url: origin + shareImage(language),
+          width: { '@type': 'QuantitativeValue', value: 1200, unitText: 'px' },
+          height: { '@type': 'QuantitativeValue', value: 630, unitText: 'px' },
+          caption: seo.alt,
+        },
+        isPartOf: {
+          '@type': 'WebSite',
+          '@id': origin + '#site',
+          author: { url: 'https://garyc.fyi/' },
+        },
+        mainEntity: {
+          '@type': 'VideoGame',
+          '@id': origin + '#game',
+          name: 'Wall Go',
+          gamePlatform: 'Web browser',
+          isAccessibleForFree: true,
+          playMode: ['https://schema.org/SinglePlayer', 'https://schema.org/MultiPlayer'],
+          inLanguage: languages.map(({ code }) => code),
+        },
+      })
+      await expect(page.locator('a[href*="ko-fi.com"]')).toHaveCount(0)
       expect(card.status()).toBe(200)
       const png = await card.body()
       expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630])
@@ -86,6 +115,12 @@ test('locale links override a saved preference and switching keeps the same turn
   await page.getByRole('button', { name: '切換語言' }).click()
   await page.getByRole('link', { name: 'English' }).click()
   await expect(page).toHaveURL('/?utm_source=check#play')
+  const json = await page.locator('script[type="application/ld+json"]').textContent()
+  expect(JSON.parse(json!)).toMatchObject({
+    url: origin,
+    inLanguage: 'en',
+    mainEntity: { '@id': origin + '#game', image: origin + 'share.png' },
+  })
   await expect(page.getByTestId('countdown')).toHaveText(/^0:[45]\d$/)
   await expect(page.getByTestId('instruction')).toContainText('Blue places a second stone')
   await expect(page.locator('[data-cell-x] button.rounded-full')).toHaveCount(6)

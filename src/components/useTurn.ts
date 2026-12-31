@@ -9,7 +9,12 @@ export const TURN_MS = 90000
 
 export type AutoPlay = { side: Player; action: PlayerAction }
 
-export function useTurn(level: AiLevel, onTimeout: () => void, notify?: (play: AutoPlay) => void) {
+export function useTurn(
+  level: AiLevel,
+  onTimeout: () => void,
+  notify?: (play: AutoPlay) => void,
+  onFallback?: () => void,
+) {
   const [computer] = useState(() => new Computer())
   const [seconds, setSeconds] = useState(TURN_MS / 1000)
   const turnId = useGame((s) => s.turnId)
@@ -26,8 +31,10 @@ export function useTurn(level: AiLevel, onTimeout: () => void, notify?: (play: A
       const current = useGame.getState()
       if (current.turnId !== turnId) return
       const action = fallback(current)
-      if (action && current.play(action, turnId) && timedOut)
-        notify?.({ side: current.turn, action })
+      if (action && current.play(action, turnId)) {
+        onFallback?.()
+        if (timedOut) notify?.({ side: current.turn, action })
+      }
     }
     const timer = setInterval(() => {
       const left = Math.max(0, deadline - Date.now())
@@ -46,6 +53,6 @@ export function useTurn(level: AiLevel, onTimeout: () => void, notify?: (play: A
       clearInterval(timer)
       cancel?.()
     }
-  }, [turnId, level, computer, onTimeout, notify])
+  }, [turnId, level, computer, onTimeout, notify, onFallback])
   return seconds
 }

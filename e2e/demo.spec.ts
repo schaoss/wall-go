@@ -1,6 +1,8 @@
+import { spyEvents } from './metrics'
 import { expect, test, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
+  await spyEvents(page)
   await page.route('https://www.googletagmanager.com/**', (r) => r.fulfill({ body: '' }))
 })
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
@@ -44,7 +46,7 @@ test('a visible demo plays both sides, pauses, releases its worker and never ent
       .filter((row) => row[0] === 'event')
       .map((row) => row[1]),
   )
-  expect(starts).toEqual(['game_start'])
+  expect(starts).toEqual(['mode_select', 'game_start'])
 })
 
 test('style changes keep a partial turn, deadline, undo and independent interface theme', async ({

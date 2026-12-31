@@ -1,8 +1,10 @@
 import { languages } from '../../site'
 import LanguageThemeSwitcher from './LanguageThemeSwitcher'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AI_LEVELS, type AiLevel, type GameMode, type AiSide } from '../../lib/types'
+import { chooseMode, cancelSetup } from '../../lib/analytics'
+import { usePanelHistory } from '../usePanelHistory'
 import Demo from '../Board/Demo'
 import SiteLayout, { Wordmark } from './SiteLayout'
 
@@ -23,10 +25,21 @@ export default function GameModeMenu({
   const [selectedLevel, setSelectedLevel] = useState<AiLevel>('middle')
   const aiButton = useRef<HTMLButtonElement>(null)
   const secondaryTitle = t('menu.title').split(' · ')[1]
-  function back() {
+  useEffect(() => {
+    const forward = () => {
+      if (!showAiSelect && history.state?.wallGoPanel === 'setup') {
+        chooseMode('ai')
+        setShowAiSelect(true)
+      }
+    }
+    window.addEventListener('popstate', forward)
+    return () => window.removeEventListener('popstate', forward)
+  }, [showAiSelect])
+  const back = usePanelHistory('setup', showAiSelect, () => {
+    cancelSetup(selectedLevel)
     setShowAiSelect(false)
     requestAnimationFrame(() => aiButton.current?.focus())
-  }
+  })
 
   return (
     <SiteLayout language={language} tools={<LanguageThemeSwitcher dark={dark} setDark={setDark} />}>
@@ -53,9 +66,11 @@ export default function GameModeMenu({
                 ref={mode === 'ai' ? aiButton : undefined}
                 type="button"
                 className={'mode ' + mode}
-                onClick={() =>
-                  mode === 'ai' ? setShowAiSelect(true) : start('pvp', selectedLevel, 'B')
-                }
+                onClick={() => {
+                  chooseMode(mode)
+                  if (mode === 'ai') setShowAiSelect(true)
+                  else start('pvp', selectedLevel, 'B')
+                }}
               >
                 <svg
                   width="28"

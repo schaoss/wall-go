@@ -70,7 +70,14 @@
       "draw": "總分與最大連片領地都相同，雙方和局。"
     },
     "againBlue": "藍方再放一顆棋子",
-    "replay": "重播 AI"
+    "replay": "重播 AI",
+    "board": {
+      "keyboard": "方向鍵移動焦點，Enter 操作，Tab 選擇築牆方向。移動前可按 Esc 取消選取。",
+      "empty": "空格",
+      "walls": "牆壁",
+      "territory": "領地",
+      "last": "上一手"
+    }
   },
   "seo": {
     "loading": "遊戲載入中…",
@@ -194,5 +201,14 @@
   "demo": {
     "pause": "暫停 AI 示範",
     "play": "播放 AI 示範"
+  },
+  "privacy": {
+    "title": "隱私設定",
+    "local": "瀏覽器會記住樣式、語言、示範和隱私偏好。正式站使用不設 Cookie 的 Cloudflare 統計瀏覽量和速度。",
+    "request": "願意讓我們使用 Google Analytics Cookie 改善教學與對局嗎？Google 會收到頁面瀏覽、裝置資訊、對戰設定和結果。我們不傳送棋譜或棋盤位置。你隨時可以回到這裡更改選擇。",
+    "allow": "允許分析",
+    "decline": "拒絕分析",
+    "on": "已開啟",
+    "off": "已關閉"
   }
 }

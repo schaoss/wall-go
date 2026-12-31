@@ -1,5 +1,6 @@
 import { transitionTheme } from '../../lib/transitionTheme'
-import BoardStylePicker from './BoardStylePicker'
+import { boardStyles } from '../../lib/boardStyles'
+import BoardStylePicker, { PickerIcon } from './BoardStylePicker'
 import { writePreference } from '../../lib/preferences'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
@@ -52,25 +53,7 @@ export default function LanguageThemeSwitcher({
         aria-pressed={dark}
         onClick={() => transitionTheme(() => setDark((d) => !d))}
       >
-        <svg
-          aria-hidden="true"
-          width="21"
-          height="21"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        >
-          {dark ? (
-            <>
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
-            </>
-          ) : (
-            <path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z" />
-          )}
-        </svg>
+        <ThemeIcon dark={dark} />
       </button>
       <div
         className="relative"
@@ -106,6 +89,30 @@ export default function LanguageThemeSwitcher({
         </nav>
       </div>
     </div>
+  )
+}
+
+function ThemeIcon({ dark }: { dark: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="21"
+      height="21"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    >
+      {dark ? (
+        <>
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+        </>
+      ) : (
+        <path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z" />
+      )}
+    </svg>
   )
 }
 
@@ -160,15 +167,67 @@ function LanguageLinks({
 // The static guide keeps its language links even if the interactive tools fail to load.
 export function GuideLanguages({ language }: { language: Language }) {
   const label = language.translation.nav.language
+  const { boards, nav, rule } = language.translation
   return (
-    <details className="relative">
-      <summary className="tool" aria-label={label} title={label}>
-        <LanguageIcon />
-      </summary>
-      <nav aria-label={label} className="language-list">
-        <LanguageLinks current={language.code} guide />
-      </nav>
-    </details>
+    <div className="flex gap-1 items-center">
+      <template>
+        <button
+          type="button"
+          className="tool board-picker"
+          aria-haspopup="dialog"
+          title={boards.title}
+          aria-label={boards.title}
+          data-start="picker"
+        >
+          <PickerIcon />
+        </button>
+        <button
+          type="button"
+          className="tool"
+          aria-label={nav.theme}
+          title={nav.theme}
+          data-start="theme"
+        >
+          <ThemeIcon dark={false} />
+          <ThemeIcon dark />
+        </button>
+        <dialog aria-label={boards.title} className="game-dialog">
+          <div className="board-options">
+            <div className="options-title">
+              <h2>{boards.title}</h2>
+              <button type="button" aria-label={rule.close}>
+                ×
+              </button>
+            </div>
+            <div className="options-grid">
+              {boardStyles.map((id) => (
+                <button type="button" key={id} data-style={id}>
+                  <img
+                    loading="lazy"
+                    className="board-art"
+                    alt=""
+                    width="800"
+                    height="800"
+                    src={'./assets/preview-' + id + '.svg'}
+                  />
+                  <span>
+                    {boards[id]} <b aria-hidden="true">✓</b>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </dialog>
+      </template>
+      <details className="relative">
+        <summary className="tool" aria-label={label} title={label}>
+          <LanguageIcon />
+        </summary>
+        <nav aria-label={label} className="language-list">
+          <LanguageLinks current={language.code} guide />
+        </nav>
+      </details>
+    </div>
   )
 }
 

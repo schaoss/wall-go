@@ -32,6 +32,13 @@ it('counts starts and outcomes once, with a separate start per rematch', () => {
     'game_abandon',
   ])
   expect(spy.mock.calls[4][2]).toEqual({
+    has_human_action: 0,
+    ai_turns: 0,
+    ai_timeouts: 1,
+    human_timeouts: 0,
+    fallback_count: 0,
+    ui_language: document.documentElement.lang,
+    funnel_version: 2,
     mode: 'ai',
     ai_side: 'B',
     ai_level: 'middle',
@@ -43,6 +50,7 @@ it('counts starts and outcomes once, with a separate start per rematch', () => {
     duration_sec: expect.any(Number),
   })
   expect(JSON.stringify(spy.mock.calls)).not.toMatch(/board|stone|\bpos\b|user_id|session_id/)
+  expect(spy.mock.calls[5][2]).toMatchObject({ has_human_action: 0 })
 })
 it('supports disabled and blocked analytics', () => {
   openRules()
@@ -52,4 +60,42 @@ it('supports disabled and blocked analytics', () => {
   const events = new GameEvents('pvp', 'middle', 'B')
   events.start()
   events.end(playing())
+})
+
+it('distinguishes the first accepted human action from automatic plays in each game', () => {
+  const spy = vi.fn()
+  window.gtag = spy
+  const events = new GameEvents('ai', 'easy', 'R')
+  events.start()
+  events.played('R', true)
+  events.played('B', true)
+  events.fallback()
+  expect(spy).toHaveBeenCalledTimes(1)
+  events.played('B', false)
+  events.played('B', false)
+  events.restart(playing())
+  events.played('B', false)
+  events.end(playing())
+  expect(spy.mock.calls.map((call) => call[1])).toEqual([
+    'game_start',
+    'first_human_action',
+    'game_abandon',
+    'game_restart',
+    'game_start',
+    'first_human_action',
+    'game_abandon',
+  ])
+  expect(spy.mock.calls[2][2]).toMatchObject({
+    ai_turns: 1,
+    human_timeouts: 1,
+    has_human_action: 1,
+    fallback_count: 1,
+  })
+  expect(spy.mock.calls[3][2]).toMatchObject({ has_human_action: 1 })
+  expect(spy.mock.calls[6][2]).toMatchObject({
+    ai_turns: 0,
+    human_timeouts: 0,
+    has_human_action: 1,
+    fallback_count: 0,
+  })
 })

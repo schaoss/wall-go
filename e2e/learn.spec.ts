@@ -1,6 +1,8 @@
+import { spyEvents } from './metrics'
 import { expect, test } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
+  await spyEvents(page)
   // Count only match workers here. The self-play worker is covered in demo.spec.ts.
   await page.addInitScript(() => localStorage.setItem('wallgo.pauseDemo', 'true'))
   await page.route('https://www.googletagmanager.com/**', (r) => r.fulfill({ body: '' }))
@@ -91,7 +93,7 @@ test('finish the tutorial, revisit a step and start a clean local game', async (
       .filter((event) => event[0] === 'event')
       .map((event) => event[1]),
   )
-  expect(starts).toEqual(['tutorial_start', 'tutorial_complete', 'game_start'])
+  expect(starts).toEqual(['tutorial_start', 'tutorial_complete', 'mode_select', 'game_start'])
 })
 
 test('the endgame plays each real turn and going back cancels pending moves', async ({ page }) => {

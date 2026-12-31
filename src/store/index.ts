@@ -30,6 +30,7 @@ export const useGame = create<State>((set, get) => ({
   resetGame() {
     set((s) => ({
       ...makeInitialState(),
+      lastPlay: undefined,
       aiTrail: [],
       ...history([], [], s.humanSide),
       turnId: s.turnId + 1,
@@ -52,6 +53,7 @@ export const useGame = create<State>((set, get) => ({
     if (past.length)
       set({
         ...past.pop()!,
+        lastPlay: undefined,
         ...history(past, future, s.humanSide),
         turnId: s.turnId + Number(!s.stepsTaken),
       })
@@ -65,6 +67,7 @@ export const useGame = create<State>((set, get) => ({
     const next = future.shift()!
     set({
       ...next,
+      lastPlay: undefined,
       ...history(past, future, s.humanSide),
       turnId: s.turnId + Number(!next.stepsTaken),
     })
@@ -98,6 +101,7 @@ export const useGame = create<State>((set, get) => ({
     const placements = s.aiTrail.some((turn) => turn.wall) ? [] : s.aiTrail
     set({
       ...next,
+      lastPlay: { side: s.turn, action, automatic: auto },
       aiTrail:
         s.humanSide && s.humanSide !== s.turn ? [...placements, traceAction(s.board, action)] : [],
       ...history([...s._history, { ...before, aiTrail: s.aiTrail }], [], s.humanSide),
