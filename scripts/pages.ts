@@ -12,7 +12,7 @@ import { showcase } from '../src/utils/showcase'
 import { ruleCopy } from '../src/ruleCopy'
 import { directory, languages, localize, origin, type Language } from '../src/site'
 
-// GitHub Pages and the Docker image serve the same files without a router.
+// Workers Static Assets and the Docker image serve the same files without a router.
 const template = readFileSync('dist/index.html', 'utf8')
 const manifest = JSON.parse(readFileSync('dist/.vite/manifest.json', 'utf8'))
 const startup = readFileSync('scripts/startup.js', 'utf8')

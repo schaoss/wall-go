@@ -100,7 +100,11 @@ See [quality checks and measurements](docs/quality.md) for test positions, time 
 
 After Vite builds the app, [the page generator](scripts/pages.ts) writes six home pages, six illustrated rules pages and a sitemap to `dist/`. Each page has its own canonical URL, language links and sharing metadata. The [guide entry](src/guide.tsx) activates only the header controls. The article, diagrams and language links work without JavaScript.
 
-[GitHub Actions](.github/workflows/depoly.yml) checks pull requests and publishes passing builds from `main` to GitHub Pages. [CNAME](public/CNAME) sets the production domain to `wallgo.garyc.fyi`. Relative asset paths also support the [Docker image](Dockerfile) at `/wall-go/`.
+[GitHub Actions](.github/workflows/depoly.yml) checks pull requests and builds on `main`. Only a passing build from the current main commit publishes a release to `workers-dist`. The release contains [the Worker configuration](cloudflare.config.ts) and the tested files under `public/`. Build metadata and the Pages CNAME are excluded from the site. The [Docker image](Dockerfile) still supports the `/wall-go/` path.
+
+Workers Builds watches only `workers-dist`. It skips dependency installation and deploys the prebuilt site with `npx --yes cf@1.4.0 deploy ./public`. The initial upload uses `WALLGO_ROUTING=stage` without a public route. Keep `WALLGO_ROUTING=live` after the cutover. The Worker handles `wallgo.garyc.fyi/*` via a proxied record managed in cloudflare-infra. Public preview URLs are off.
+
+Verify the `X-Wall-Go-Host: workers` header, localized game and rules pages, and the AI worker after each change. During the cutover, keep the previous GitHub Pages release frozen on `gh-pages`. While its custom domain is still active, removing only the Worker route restores that origin. After retirement, roll back to a verified Worker version instead. Do not force players to refresh an active game.
 
 ## License
 

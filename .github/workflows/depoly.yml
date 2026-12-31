@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: wall-go-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   check:
     runs-on: ubuntu-24.04
@@ -26,11 +30,26 @@ jobs:
         run: |
           grep -Fx 'wallgo.garyc.fyi' dist/CNAME
           grep -F 'src="./assets/' dist/index.html
+      - name: Prepare the tested site for Workers
+        run: |
+          mkdir -p "$RUNNER_TEMP/release/public"
+          cp -R dist/. "$RUNNER_TEMP/release/public/"
+          cp cloudflare.config.ts "$RUNNER_TEMP/release/"
+          cd "$RUNNER_TEMP/release/public"
+          mv CNAME "$RUNNER_TEMP/checked-domain"
+          for locale in . es ja ko zh-Hans zh-Hant; do
+            test -s "$locale/index.html"
+            test -s "$locale/rules/index.html"
+          done
+          test -s sitemap.xml
+          test -s assets/AIWorker-*.js
+          printf '/*\n  X-Wall-Go-Host: workers\n' > _headers
       - uses: actions/upload-artifact@v6
         if: github.event_name == 'push'
         with:
           name: site
-          path: dist
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
           retention-days: 1
 
   deploy:
@@ -46,8 +65,14 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: site
-          path: dist
-      - uses: peaceiris/actions-gh-pages@v4
+          path: release
+      - name: Confirm this build still matches main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Publish only the tested artifact to Workers Builds
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
+          publish_branch: workers-dist
+          publish_dir: ./release
