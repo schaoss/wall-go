@@ -1,4 +1,5 @@
 export const BOARD_SIZE = 7 as const
+export const TURN_MS = 90000
 export type Player = 'R' | 'B'
 export interface Pos {
   x: number
@@ -53,8 +54,16 @@ export interface HistoryFrame extends GameSnapshot {
   aiTrail: import('@/utils/aiTrace').AiTrace[]
 }
 
+export interface RecordedPlay {
+  side: Player
+  action: PlayerAction
+  automatic: boolean
+}
+
 export interface State extends HistoryFrame {
-  lastPlay?: { side: Player; action: PlayerAction; automatic: boolean }
+  lastPlay?: RecordedPlay
+  // The past ends at _history.length. Redo keeps the remaining actions.
+  record: RecordedPlay[]
   placeStone: (pos: Pos) => void
   selectStone: (pos: Pos) => void
   moveTo: (to: Pos) => void

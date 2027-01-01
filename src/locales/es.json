@@ -1,4 +1,14 @@
 {
+  "save": {
+    "resume": "Continuar partida",
+    "keep": "Guardar y salir",
+    "discard": "Descartar partida",
+    "leave": "Guarda la partida para continuar en este navegador. Si la descartas, perderás el progreso.",
+    "replaceTitle": "¿Empezar otra partida?",
+    "replaceBody": "La nueva partida reemplazará la que tienes guardada en este navegador.",
+    "replace": "Reemplazar partida",
+    "unavailable": "No se está guardando la partida. Puedes seguir jugando en esta pestaña."
+  },
   "common": {
     "confirm": "Confirmar",
     "cancel": "Cancelar"
@@ -204,7 +214,7 @@
   },
   "privacy": {
     "title": "Privacidad",
-    "local": "El navegador guarda el estilo, el idioma y las preferencias de demostración y privacidad. En el sitio oficial, Cloudflare mide visitas y velocidad sin cookies.",
+    "local": "Este navegador guarda una partida en curso y tus preferencias de estilo, idioma, demostración y privacidad. En el sitio oficial, Cloudflare mide visitas y velocidad sin cookies.",
     "request": "¿Permites las cookies de Google Analytics para mejorar el tutorial y las partidas? Google recibe las visitas, datos del dispositivo, ajustes y resultados de partidas. No enviamos jugadas ni posiciones. Puedes cambiarlo aquí cuando quieras.",
     "allow": "Permitir análisis",
     "decline": "Rechazar",

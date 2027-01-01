@@ -34,6 +34,12 @@ Playwright exercises setup, two separate moves, the deadline, wall placement, un
 
 The hook tests use controlled clocks and fake Workers to check twenty consecutive resets, timeouts, old replies, undo, redo and unmount. A turn ID changes after a placement, a completed wall, a reset or a history change across a turn boundary. Selecting, moving, undoing or redoing a partial move keeps the original deadline. The rules dialog displays the active turn and its remaining time while the clock continues. A stalled Worker is terminated. The game uses a legal fallback and can start a fresh Worker on the next AI turn.
 
+### Save and resume
+
+Run [the save journeys](../e2e/resume.spec.ts) against the built site. Check the [record format](saved-games.md) when changing actions, history, rules or turn timing. Always test both a new game and the saved redo branch. A legal completed game must produce the same score from its action log.
+
+On iOS Safari and Android Chrome, lock the screen mid-move and during an AI reply. Return after more than 90 seconds. Verify the original time budget, exactly one response and no extra placements. With VoiceOver or TalkBack, confirm the Home button announces the mode and turn, focus returns to the selected stone and a wall can finish the restored move. Check cancellation, replacement, and a device with storage disabled.
+
 ## Home page and search checks
 
 The production build generates six static menus from the same components and translations as the game. Playwright requests each page with scripting disabled and checks the localized heading, rules, language links, canonical, alternate languages, sharing metadata and sitemap. With scripting enabled, changing language must keep the board, clock, query string and fragment intact. The landscape tests exercise AI setup at 568×320 and 844×390.
@@ -54,8 +60,9 @@ The custom event schema uses `funnel_version=2` and `ui_language`. It excludes c
 | `tutorial_retry`, `tutorial_exit`, `tutorial_complete` | Explicit restart, unfinished exit or first completion | Chapter. A restart also starts a new attempt |
 | `mode_select`, `setup_cancel` | Mode button, then cancellation if leaving AI setup | Mode and optional AI level |
 | `game_start` | Entry or rematch, even before a human plays | Mode and AI settings when applicable |
+| `game_resume` | Explicit continuation of an unfinished match, once per resume | Mode and AI settings. Preserve counters and first-action status without sending another start |
 | `first_human_action` | First accepted manual placement, move or wall per game | Excludes selections, auto-play, undo, redo, tutorial and demo |
-| `game_complete`, `game_abandon` | Final result, confirmed exit or nonpersisted pagehide | Mode, phase, elapsed seconds, `has_human_action`, `ai_turns`, `ai_timeouts`, `human_timeouts`, `fallback_count`. Final score adds winner, deciding rule and totals |
+| `game_complete`, `game_abandon` | Final result, explicit discard or replacement of a save. A break or pagehide leaves a resumable match open | Mode, phase, active seconds, `has_human_action`, `ai_turns`, `ai_timeouts`, `human_timeouts`, `fallback_count`. Final score adds winner, deciding rule and totals |
 | `game_restart` | Play Again on the results screen | Mode, optional AI settings and `has_human_action` for the completed game, followed by a new start |
 | `ai_timeout` | Search deadline or Worker watchdog | Progress so far. Duration is elapsed match time |
 

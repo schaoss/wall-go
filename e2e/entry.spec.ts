@@ -211,7 +211,7 @@ test('the two rule links open the same language and count the intended path only
   await expect(page).toHaveURL('/')
   await page.locator('.mode.pvp').tap()
   await page.getByRole('button', { name: 'Menu' }).tap()
-  await page.getByRole('button', { name: 'Confirm' }).tap()
+  await page.getByRole('button', { name: 'Discard game' }).tap()
   await expect(page.locator('.modes')).toBeVisible()
   await expect
     .poll(() => events)

@@ -122,8 +122,12 @@ for (const [width, height] of [
       }
     })
     await expect(page.getByTestId('result')).toContainText('Largest territory')
+    expect(await page.evaluate(() => localStorage.getItem('wallgo.match'))).toBeNull()
     await page.getByRole('button', { name: 'Play Again' }).click()
     await expect(page.getByTestId('instruction')).toContainText('Place a stone')
+    expect(
+      await page.evaluate(() => JSON.parse(localStorage.getItem('wallgo.match')!).plays),
+    ).toEqual([])
     await expect(page.getByTestId('cell-0-0')).toBeFocused()
     await expect(page.getByRole('grid').locator('[tabindex="0"]')).toHaveCount(1)
     await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
@@ -179,7 +183,7 @@ test('a real worker plays a full turn, survives undo/redo and releases the board
   await page.getByRole('button', { name: 'Game Rules' }).click()
   await page.getByRole('button', { name: 'Close' }).click()
   await page.getByRole('button', { name: 'Menu' }).click()
-  await page.getByRole('button', { name: 'Confirm' }).click()
+  await page.getByRole('button', { name: 'Discard game' }).click()
   await page.getByRole('button', { name: /2 Players/ }).click()
   await expect(grid.locator('button.rounded-full')).toHaveCount(4)
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()

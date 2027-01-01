@@ -359,7 +359,7 @@
   .welcome .modes {
     gap: 10px;
   }
-  .welcome .start-grid:not(.choosing) .sample-board {
+  .welcome .start-grid:not(.choosing, .resuming) .sample-board {
     width: 244px;
     display: flex;
     justify-content: center;

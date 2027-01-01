@@ -198,7 +198,7 @@ test('site styles reach the header, typography, surface and scrollable rulebook'
     await expect(dialog).toHaveCSS('animation-name', 'none')
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Menu' }).click()
-    await page.getByRole('button', { name: 'Confirm' }).click()
+    await page.getByRole('button', { name: 'Discard game' }).click()
     await expect(page.locator('.welcome')).toBeVisible()
   }
   expect(papers.size).toBe(4)

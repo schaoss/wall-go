@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { GameSnapshot, HistoryFrame, Player, State } from '@/lib/types'
+import type { GameSnapshot, HistoryFrame, Player, RecordedPlay, State } from '@/lib/types'
 import { makeInitialState, snapshotFromState } from './gameState'
 import { traceAction } from '@/utils/aiTrace'
 import { same } from '@/utils/move'
@@ -12,7 +12,7 @@ function checkpoint(s: State): HistoryFrame {
   return { ...snapshotFromState(s), aiTrail: s.aiTrail }
 }
 
-function history(past: HistoryFrame[], future: HistoryFrame[], side: Player | null) {
+export function history(past: HistoryFrame[], future: HistoryFrame[], side: Player | null) {
   return {
     _history: past,
     _future: future,
@@ -21,8 +21,23 @@ function history(past: HistoryFrame[], future: HistoryFrame[], side: Player | nu
   }
 }
 
+// Use the same transition for live turns and replay, including consecutive AI placements.
+export function advanceFrame(frame: HistoryFrame, play: RecordedPlay, humanSide: Player | null) {
+  const next = applyAction(frame, play.action)
+  if (!next) return null
+  const placements = frame.aiTrail.some((turn) => turn.wall) ? [] : frame.aiTrail
+  return {
+    ...next,
+    aiTrail:
+      humanSide && humanSide !== frame.turn
+        ? [...placements, traceAction(frame.board, play.action)]
+        : [],
+  }
+}
+
 export const useGame = create<State>((set, get) => ({
   ...makeInitialState(),
+  record: [],
   ...history([], [], null),
   humanSide: null,
   aiTrail: [],
@@ -30,6 +45,7 @@ export const useGame = create<State>((set, get) => ({
   resetGame() {
     set((s) => ({
       ...makeInitialState(),
+      record: [],
       lastPlay: undefined,
       aiTrail: [],
       ...history([], [], s.humanSide),
@@ -93,18 +109,19 @@ export const useGame = create<State>((set, get) => ({
     const auto = expectedTurn !== undefined
     if (auto ? expectedTurn !== s.turnId : !human(s, s.humanSide)) return false
     if (auto && action.type === 'move' && (!action.followUp || !action.from)) return false
-    const before = snapshotFromState(s)
-    const next = applyAction(before, action)
+    const before = checkpoint(s)
+    const play = {
+      side: s.turn,
+      automatic: auto,
+      action: action.type === 'move' ? { ...action, from: action.from ?? s.selected } : action,
+    }
+    const next = advanceFrame(before, play, s.humanSide)
     if (!next) return false
-    // Keep double placements (and Red's first move) together. If the other
-    // side is blocked, do not accumulate a whole endgame of computer turns.
-    const placements = s.aiTrail.some((turn) => turn.wall) ? [] : s.aiTrail
     set({
       ...next,
-      lastPlay: { side: s.turn, action, automatic: auto },
-      aiTrail:
-        s.humanSide && s.humanSide !== s.turn ? [...placements, traceAction(s.board, action)] : [],
-      ...history([...s._history, { ...before, aiTrail: s.aiTrail }], [], s.humanSide),
+      lastPlay: play,
+      record: [...s.record.slice(0, s._history.length), play],
+      ...history([...s._history, before], [], s.humanSide),
       turnId: s.turnId + Number(!next.stepsTaken),
     })
     return true

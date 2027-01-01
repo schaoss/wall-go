@@ -4,28 +4,27 @@ import { useGame } from './store'
 import Game from './components/Game'
 import Tutorial from './components/Tutorial'
 import GameModeMenu from './components/ui/GameModeMenu'
-import type { AiLevel } from './lib/types'
-
-type GameMode = 'pvp' | 'ai'
-type AiSide = 'R' | 'B'
+import type { MatchStart } from './store/savedGame'
 
 export default function App({ startLesson = false }: { startLesson?: boolean }) {
   const [learning, setLearning] = useState<'guide' | 'home' | null>(startLesson ? 'guide' : null)
   useLayoutEffect(() => {
+    // Reload opens the menu, so a previous match guard no longer belongs to this entry.
+    if (history.state?.wallGoMatch) {
+      history.replaceState({ ...history.state, wallGoMatch: undefined }, '')
+    }
     window.dispatchEvent(new Event('wallgo-ready'))
   }, [])
-  const [mode, setMode] = useState<GameMode | null>(null)
-  const [aiSide, setAiSide] = useState<AiSide>('B')
-  const [aiLevel, setAiLevel] = useState<AiLevel>('middle')
+  const [match, setMatch] = useState<MatchStart | null>(null)
   const { dark, setDark } = useSiteTheme()
   useLayoutEffect(() => {
-    if (mode || learning) return
+    if (match || learning) return
     const forward = () => {
       if (history.state?.wallGoPanel === 'lesson') setLearning('home')
     }
     window.addEventListener('popstate', forward)
     return () => window.removeEventListener('popstate', forward)
-  }, [mode, learning])
+  }, [match, learning])
 
   if (learning)
     return (
@@ -43,27 +42,23 @@ export default function App({ startLesson = false }: { startLesson?: boolean }) 
         setDark={setDark}
       />
     )
-  return mode === null ? (
+  return match === null ? (
     <GameModeMenu
       learn={() => setLearning('home')}
-      start={(m, level, side) => {
-        useGame.getState().resetGame()
-        useGame.getState().setHumanSide(m === 'ai' ? (side === 'R' ? 'B' : 'R') : null)
-        setAiLevel(level)
-        setAiSide(side)
-        setMode(m)
+      start={(next) => {
+        const { mode, side } = next.config
+        if (next.saved) {
+          useGame.setState({ ...next.saved.position, turnId: useGame.getState().turnId + 1 })
+        } else {
+          useGame.getState().resetGame()
+          useGame.getState().setHumanSide(mode === 'ai' ? (side === 'R' ? 'B' : 'R') : null)
+        }
+        setMatch(next)
       }}
       dark={dark}
       setDark={setDark}
     />
   ) : (
-    <Game
-      gameMode={mode}
-      aiSide={aiSide}
-      aiLevel={aiLevel}
-      setGameMode={setMode}
-      dark={dark}
-      setDark={setDark}
-    />
+    <Game match={match} onHome={() => setMatch(null)} dark={dark} setDark={setDark} />
   )
 }

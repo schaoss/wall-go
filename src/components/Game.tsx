@@ -1,7 +1,7 @@
 import { boardColors, useBoardStyle } from '@/lib/boardStyles'
-import { PLAYER_LIST, type AiLevel, type GameMode, type Player } from '@/lib/types'
+import { PLAYER_LIST, type Player } from '@/lib/types'
 import { useTranslation } from 'react-i18next'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import GameButton from './ui/GameButton'
 import Navbar from './ui/Navbar'
 import ConfirmDialog from './ui/ConfirmDialog'
@@ -11,7 +11,8 @@ import { squareName } from '@/utils/region'
 import { useGame } from '@/store'
 import { checkGameEnd } from '@/utils/game'
 import { getLegalWallActions } from '@/utils/wall'
-import { GameEvents } from '@/lib/analytics'
+import { useSavedMatch } from './useSavedMatch'
+import type { MatchStart } from '@/store/savedGame'
 import { useTurn, type AutoPlay } from './useTurn'
 import { useMatchHistory } from './useMatchHistory'
 import { wallArrow } from '@/utils/aiTrace'
@@ -19,21 +20,18 @@ import { ReplayButton, ReplayMarks } from './Board/Replay'
 import WallChoices from './Board/WallChoices'
 
 export default function Game({
-  gameMode,
-  aiSide,
-  aiLevel,
-  setGameMode,
+  match,
+  onHome,
   dark,
   setDark,
 }: {
-  gameMode: GameMode
-  aiSide: Player
-  aiLevel: AiLevel
-  setGameMode: (mode: GameMode | null) => void
+  match: MatchStart
+  onHome: () => void
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
 }) {
   const { t } = useTranslation()
+  const { mode: gameMode, level: aiLevel, side: aiSide } = match.config
   const style = useBoardStyle((s) => s.style)
   const state = useGame()
   const { board, players, turn, phase, stepsTaken, selected, legal, result } = state
@@ -41,11 +39,18 @@ export default function Game({
   const [replay, setReplay] = useState(0)
   const [showRule, setShowRule] = useState(false)
   const [confirm, setConfirm] = useState(false)
-  const [events] = useState(() => new GameEvents(gameMode, aiLevel, aiSide))
+  const {
+    events,
+    clock: turnClock,
+    available,
+    visibility,
+    fallback,
+    keep,
+    exit,
+  } = useSavedMatch(match)
   const onTimeout = useCallback(() => events.timeout(useGame.getState()), [events])
   const [auto, setAuto] = useState<AutoPlay>()
-  const onFallback = useCallback(() => events.fallback(), [events])
-  const seconds = useTurn(aiLevel, onTimeout, setAuto, onFallback)
+  const seconds = useTurn(aiLevel, onTimeout, setAuto, fallback, turnClock, visibility)
   const finished = phase === 'finished'
   const thinking = !finished && gameMode === 'ai' && turn === aiSide
   const active = !finished && !thinking
@@ -54,20 +59,6 @@ export default function Game({
   const last = state.lastPlay
   const lastDir = last?.action.followUp?.dir ?? last?.action.dir
   const choices = active && selected ? getLegalWallActions(board, selected.x, selected.y) : []
-  useLayoutEffect(() => {
-    events.start()
-    const unsubscribe = useGame.subscribe(({ lastPlay }, prev) => {
-      if (lastPlay && lastPlay !== prev.lastPlay) events.played(lastPlay.side, lastPlay.automatic)
-    })
-    const leave = (e: PageTransitionEvent) => {
-      if (!e.persisted) events.end(useGame.getState())
-    }
-    window.addEventListener('pagehide', leave)
-    return () => {
-      unsubscribe()
-      window.removeEventListener('pagehide', leave)
-    }
-  }, [events])
   useEffect(() => {
     if (finished) events.end(useGame.getState())
   }, [events, finished])
@@ -75,9 +66,8 @@ export default function Game({
     finished,
     () => setConfirm(true),
     () => {
-      events.end(useGame.getState())
-      state.resetGame()
-      setGameMode(null)
+      exit()
+      onHome()
     },
   )
   const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
@@ -244,6 +234,11 @@ export default function Game({
           </Board>
         </div>
         <div className="controls">
+          {!available && !finished && (
+            <p role="status" className="text-sm">
+              {t('save.unavailable')}
+            </p>
+          )}
           {showTrail && (
             <ReplayButton trail={state.aiTrail} replay={() => setReplay((n) => n + 1)} />
           )}
@@ -253,6 +248,7 @@ export default function Game({
                 variant="success"
                 onClick={() => {
                   events.restart(state)
+                  setConfirm(false)
                   setAuto(undefined)
                   state.resetGame()
                 }}
@@ -289,12 +285,16 @@ export default function Game({
         notice={notice}
       />
       <ConfirmDialog
-        open={confirm}
+        open={confirm && !finished}
         clock={liveClock}
         notice={notice}
         title={t('menu.home')}
-        message={t('menu.confirmHome')}
-        confirmText={t('common.confirm')}
+        message={available ? t('save.leave') : t('menu.confirmHome')}
+        confirmText={t('save.discard')}
+        saveText={available && !finished ? t('save.keep') : undefined}
+        onSave={() => {
+          if (keep()) home()
+        }}
         cancelText={t('common.cancel')}
         onConfirm={home}
         onCancel={() => setConfirm(false)}

@@ -5,9 +5,12 @@ import { useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent } from 're
 export function useGridKeys(enabled: boolean, finished: boolean, cancel?: () => void) {
   const grid = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    // Play Again removes the focused button. Start the new board at A7.
+    // Return focus to a resumed selection. A new game starts at A7.
     if (!enabled || finished) return
-    grid.current?.querySelector<HTMLElement>('.square')?.focus({ preventScroll: true })
+    const target =
+      grid.current?.querySelector<HTMLElement>('.square[aria-selected=true]') ??
+      grid.current?.querySelector<HTMLElement>('.square')
+    target?.focus({ preventScroll: true })
   }, [enabled, finished])
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {

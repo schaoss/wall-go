@@ -13,6 +13,7 @@ Wall Go is a free, two-player territory game on a 7×7 board. Play against the c
 - **Guided tutorial** lets you try moves without a timer. Seal a four-square corner, count the points, then watch five turns unfold before you play the final wall. You can retry a move, go back or skip the playback. Reopen an unfinished lesson in the same tab to resume at the last step.
 - **Play vs AI** offers four difficulty levels. Go first as Red, go second as Blue or let the game pick your side.
 - **2 Players** starts a local match. Pass the device after each turn, except when Blue places twice in a row during setup.
+- **Continue game** appears when this browser has an unfinished match. The game saves automatically. Use **Menu → Save & exit** to take a break, or **Discard game** to clear the save. Starting a different match asks before replacing it.
 
 Prefer to watch first? The home screen shows two Easy AIs playing a live game. You can pause it at any time. Starting your own match gives you a fresh board.
 
@@ -33,6 +34,8 @@ Made with ♡ by [Gary](https://garyc.fyi/).
 
 Each setup placement gets **90 seconds**. After setup, moving and building share one 90-second clock. When time runs out, the game randomly places a stone or builds a wall from the legal options. If you already moved, the wall goes beside that stone.
 
+Hiding the tab or saving and leaving pauses the clock and the computer. Returning restores the remaining time. If the browser stops without warning, the saved deadline still applies. An expired turn resolves once when you resume.
+
 The [WallZero rules overview](https://arxiv.org/html/2606.17847v1#S2.SS1) describes the two-player mechanics. The timer, timeout behavior and tiebreak above apply to this version of Wall Go.
 
 ### Reading the board
@@ -51,7 +54,7 @@ Use the globe to change languages. Switching languages keeps you on the same pag
 
 ## Privacy
 
-Moves and tutorial progress stay in your browser. The live site uses Cloudflare Web Analytics for cookie-free traffic and performance measurements. Google Analytics is optional and off by default. Open **Privacy** on the home or rules page to allow or decline it. You can still play if browser storage is blocked.
+One unfinished game stays in this browser profile, including its moves, remaining time and undo history. Anyone sharing the profile can resume it. Tutorial progress is separate and lasts only in the same tab. You can play without saving if storage is blocked. The live site uses Cloudflare Web Analytics for cookie-free traffic and performance measurements. Google Analytics is optional and off by default. Open **Privacy** on the home or rules page to allow or decline it.
 
 ## How the AI plays
 
@@ -65,6 +68,8 @@ Moves and tutorial progress stay in your browser. The live site uses Cloudflare 
 A turn in the search is one placement or a player's move and wall together. The depth includes the opponent's replies. Medium and Hard use iterative deepening with alpha-beta pruning. The [search](src/ai/search.ts) runs in a [Web Worker](src/agents/Computer.ts) so the board stays responsive.
 
 ## Development
+
+See the [roadmap](docs/roadmap.md) for current priorities and the [saved game format](docs/saved-games.md) for the replay contract.
 
 The game uses React, TypeScript, Vite, Tailwind CSS, Zustand and i18next. CI runs on Node.js 22.14.0 and Bun.
 

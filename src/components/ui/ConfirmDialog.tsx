@@ -8,6 +8,8 @@ interface ConfirmDialogProps {
   clock?: string
   notice?: string
   confirmText?: string
+  saveText?: string
+  onSave?: () => void
   cancelText?: string
   onConfirm: () => void
   onCancel: () => void
@@ -20,6 +22,8 @@ export default function ConfirmDialog({
   clock,
   notice,
   confirmText = '確定',
+  saveText,
+  onSave,
   cancelText = '取消',
   onConfirm,
   onCancel,
@@ -40,7 +44,12 @@ export default function ConfirmDialog({
             {notice}
           </p>
         )}
-        <div className="flex gap-4 flex-wrap justify-end">
+        {saveText && onSave && (
+          <GameButton onClick={onSave} className="min-h-11" variant="primary">
+            {saveText}
+          </GameButton>
+        )}
+        <div className="flex gap-3 flex-wrap justify-end">
           <GameButton className="min-h-11" onClick={onCancel}>
             {cancelText}
           </GameButton>

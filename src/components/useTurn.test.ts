@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import { useGame } from '@/store'
-import { useTurn, TURN_MS } from './useTurn'
+import { useTurn, TURN_MS, TurnClock } from './useTurn'
 import { playing } from '@/test/fixtures'
 
 class MockWorker {
@@ -140,4 +140,60 @@ it('undo cancels a pending computer turn and redo starts only one new request', 
   hook.unmount()
   expect(MockWorker.live.size).toBe(0)
   expect(vi.getTimerCount()).toBe(0)
+})
+
+it('pauses a restored clock across pagehide, then times out exactly once', () => {
+  const notify = vi.fn()
+  const timeout = vi.fn()
+  const clock = new TurnClock(20000)
+  const hook = renderHook(() => useTurn('easy', timeout, notify, undefined, clock))
+  act(() => {
+    vi.advanceTimersByTime(5000)
+    window.dispatchEvent(new Event('pagehide'))
+    vi.advanceTimersByTime(150000)
+  })
+  expect(hook.result.current).toBe(15)
+  expect(notify).not.toHaveBeenCalled()
+  act(() => {
+    window.dispatchEvent(new Event('pageshow'))
+    window.dispatchEvent(new Event('pageshow'))
+    vi.advanceTimersByTime(15000)
+  })
+  expect(notify).toHaveBeenCalledOnce()
+  expect(useGame.getState().record).toHaveLength(1)
+  hook.unmount()
+})
+
+it('ignores an obsolete worker even when the same turn resumes', () => {
+  useGame.setState({ humanSide: 'B' })
+  const onTimeout = vi.fn()
+  const hook = renderHook(() => useTurn('hard', onTimeout))
+  const [old] = MockWorker.live
+  act(() => {
+    window.dispatchEvent(new Event('pagehide'))
+  })
+  expect(MockWorker.live.size).toBe(0)
+  act(() => {
+    window.dispatchEvent(new Event('pageshow'))
+  })
+  const [fresh] = MockWorker.live
+  const reply = {
+    data: { id: useGame.getState().turnId, action: { type: 'place', pos: { x: 0, y: 0 } } },
+  }
+  act(() => old.onmessage(reply))
+  expect(useGame.getState().record).toHaveLength(0)
+  act(() => fresh.onmessage(reply))
+  expect(useGame.getState().record).toHaveLength(1)
+  hook.unmount()
+})
+
+it('settles an expired save before starting a new timer', () => {
+  const notify = vi.fn()
+  const timeout = vi.fn()
+  const clock = new TurnClock(0)
+  const hook = renderHook(() => useTurn('easy', timeout, notify, undefined, clock))
+  expect(notify).toHaveBeenCalledOnce()
+  expect(useGame.getState().stonesPlaced).toEqual({ R: 3, B: 2 })
+  expect(hook.result.current).toBe(90)
+  hook.unmount()
 })

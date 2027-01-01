@@ -1,4 +1,14 @@
 {
+  "save": {
+    "resume": "繼續對局",
+    "keep": "儲存並離開",
+    "discard": "放棄對局",
+    "leave": "儲存後可在這個瀏覽器繼續對局。放棄對局會清除進度。",
+    "replaceTitle": "開始新對局？",
+    "replaceBody": "開始新對局會覆蓋這個瀏覽器中尚未下完的棋局。",
+    "replace": "覆蓋並開局",
+    "unavailable": "目前無法儲存對局。你仍可在此分頁繼續遊玩。"
+  },
   "common": {
     "confirm": "確定",
     "cancel": "取消"
@@ -204,7 +214,7 @@
   },
   "privacy": {
     "title": "隱私設定",
-    "local": "瀏覽器會記住樣式、語言、示範和隱私偏好。正式站使用不設 Cookie 的 Cloudflare 統計瀏覽量和速度。",
+    "local": "這個瀏覽器會保存一盤未完成的對局，以及樣式、語言、示範和隱私偏好。正式站使用不設 Cookie 的 Cloudflare 統計瀏覽量和速度。",
     "request": "願意讓我們使用 Google Analytics Cookie 改善教學與對局嗎？Google 會收到頁面瀏覽、裝置資訊、對戰設定和結果。我們不傳送棋譜或棋盤位置。你隨時可以回到這裡更改選擇。",
     "allow": "允許分析",
     "decline": "拒絕分析",

@@ -29,16 +29,18 @@ export class Computer {
         type: 'module',
       }))
       worker.onmessage = ({ data }: MessageEvent<Reply>) => {
-        if (this.pending !== id || data?.id !== id) return
+        if (worker !== this.worker || this.pending !== id || data?.id !== id) return
         clearTimeout(this.timer)
         this.pending = undefined
         done(data)
       }
       worker.onerror = (e) => {
         e.preventDefault()
-        fail()
+        if (worker === this.worker) fail()
       }
-      worker.onmessageerror = () => fail()
+      worker.onmessageerror = () => {
+        if (worker === this.worker) fail()
+      }
       this.timer = setTimeout(() => fail(true), budgets[level])
       worker.postMessage({ id, state, level })
     } catch {

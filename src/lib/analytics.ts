@@ -8,6 +8,7 @@ declare global {
 
 type Event =
   | 'game_start'
+  | 'game_resume'
   | 'game_complete'
   | 'game_abandon'
   | 'game_restart'
@@ -62,7 +63,16 @@ export function openRules() {
   send('rules_open', { screen: 'menu' })
 }
 
-// Per mounted game. No board, coordinates, identifiers or arbitrary user input.
+export interface MatchProgress {
+  elapsed: number
+  humanAction: boolean
+  aiTurns: number
+  aiTimeouts: number
+  humanTimeouts: number
+  fallbacks: number
+}
+
+// Per game, including resumed sessions. No board, coordinates or identifiers.
 export class GameEvents {
   private startTime?: number
   private ended = false
@@ -75,12 +85,38 @@ export class GameEvents {
   constructor(mode: GameMode, level: AiLevel, side: Player) {
     this.fields = mode === 'ai' ? { mode, ai_level: level, ai_side: side } : { mode }
   }
-  start() {
+  start(saved?: MatchProgress) {
     if (this.startTime !== undefined) return
-    this.startTime = Date.now()
-    this.humanAction = false
-    this.aiTurns = this.aiTimeouts = this.humanTimeouts = this.fallbacks = 0
-    send('game_start', this.fields)
+    this.restore(saved)
+    send(saved ? 'game_resume' : 'game_start', this.fields)
+  }
+  private restore(saved?: MatchProgress) {
+    this.startTime = Date.now() - (saved?.elapsed ?? 0)
+    this.humanAction = saved?.humanAction ?? false
+    this.aiTurns = saved?.aiTurns ?? 0
+    this.aiTimeouts = saved?.aiTimeouts ?? 0
+    this.humanTimeouts = saved?.humanTimeouts ?? 0
+    this.fallbacks = saved?.fallbacks ?? 0
+  }
+  snapshot(): MatchProgress {
+    return {
+      elapsed: Math.max(0, Date.now() - (this.startTime ?? Date.now())),
+      humanAction: this.humanAction,
+      aiTurns: this.aiTurns,
+      aiTimeouts: this.aiTimeouts,
+      humanTimeouts: this.humanTimeouts,
+      fallbacks: this.fallbacks,
+    }
+  }
+  excludePause(ms: number) {
+    if (this.startTime !== undefined) this.startTime += ms
+  }
+  discard(saved: MatchProgress, state: GameSnapshot) {
+    this.restore(saved)
+    this.end(state)
+  }
+  detach() {
+    this.ended = true
   }
   played(side: Player, automatic: boolean) {
     if (this.ended) return

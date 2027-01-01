@@ -1,4 +1,14 @@
 {
+  "save": {
+    "resume": "Continue game",
+    "keep": "Save & exit",
+    "discard": "Discard game",
+    "leave": "Save this game to continue later in this browser. Discarding it clears your progress.",
+    "replaceTitle": "Start a new game?",
+    "replaceBody": "Starting a new game will replace the unfinished game saved in this browser.",
+    "replace": "Replace game",
+    "unavailable": "This game isn’t being saved. You can keep playing in this tab."
+  },
   "menu": {
     "title": "Wall Go",
     "mode": {
@@ -204,7 +214,7 @@
   },
   "privacy": {
     "title": "Privacy",
-    "local": "Style, language, demo and privacy choices stay in this browser. Cloudflare measures visits and speed without cookies on the live site.",
+    "local": "This browser saves one unfinished game along with your style, language, demo and privacy settings. Cloudflare measures visits and speed without cookies on the live site.",
     "request": "Allow Google Analytics cookies to help improve the tutorial and matches? Google receives page visits, device information, game settings and results. We exclude moves and board positions. You can change this choice here at any time.",
     "allow": "Allow analytics",
     "decline": "Decline",

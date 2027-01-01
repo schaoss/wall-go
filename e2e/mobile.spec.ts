@@ -56,6 +56,10 @@ test('touches inside a legal move beat overlapping wall hit areas, with direct w
     await btn(page, 'Build right wall at B6').tap()
     await expect(page.locator('.wall')).toHaveCount(1)
     await expect(page.locator('h1')).toHaveText('Blue to play')
+    await btn(page, 'Menu').tap()
+    await btn(page, 'Discard game').tap()
+    await expect(page.locator('.modes')).toBeVisible()
+    await expect(page.locator('.resume')).toHaveCount(0)
   }
 })
 
@@ -88,7 +92,7 @@ test('Back closes overlays first, preserves moves, keeps a single exit guard, an
   await expect(page.getByRole('dialog')).toBeVisible()
   await expect(page).toHaveURL('/zh-Hant/')
   expect(await page.evaluate(() => history.length)).toEqual(before)
-  await btn(page, '確定').tap()
+  await btn(page, '放棄對局').tap()
   await expect(page.locator('.mode.pvp')).toBeVisible()
   await expect(page).toHaveURL('/zh-Hant/')
   await page.goBack()
@@ -172,7 +176,7 @@ test('entering an AI game consumes the setup entry', async ({ page }) => {
   await page.locator('.mode.ai').tap()
   await btn(page, 'First').tap()
   await page.goBack()
-  await btn(page, 'Confirm').tap()
+  await btn(page, 'Discard game').tap()
   await expect(page.locator('.mode.ai')).toBeVisible()
   await page.goBack()
   await expect(page).toHaveURL('/rules/')

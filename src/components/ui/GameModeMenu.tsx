@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AI_LEVELS, type AiLevel, type GameMode, type AiSide } from '../../lib/types'
 import { chooseMode, cancelSetup } from '../../lib/analytics'
+import { readSlot, SAVE_KEY, type MatchConfig, type MatchStart } from '../../store/savedGame'
+import ConfirmDialog from './ConfirmDialog'
 import { usePanelHistory } from '../usePanelHistory'
 import Demo from '../Board/Demo'
 import SiteLayout, { Wordmark } from './SiteLayout'
@@ -15,7 +17,7 @@ export default function GameModeMenu({
   setDark,
 }: {
   learn: () => void
-  start: (mode: GameMode, level: AiLevel, side: AiSide) => void
+  start: (match: MatchStart) => void
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
 }) {
@@ -25,6 +27,47 @@ export default function GameModeMenu({
   const [selectedLevel, setSelectedLevel] = useState<AiLevel>('middle')
   const aiButton = useRef<HTMLButtonElement>(null)
   const secondaryTitle = t('menu.title').split(' · ')[1]
+  const [slot, setSlot] = useState(readSlot)
+  const [pending, setPending] = useState<MatchConfig>()
+  const { saved } = slot
+  useEffect(() => {
+    const refresh = () => {
+      setSlot(readSlot())
+      setPending(undefined)
+    }
+    const storage = (e: StorageEvent) => {
+      if (e.key === SAVE_KEY || e.key === null) refresh()
+    }
+    window.addEventListener('storage', storage)
+    window.addEventListener('pageshow', refresh)
+    return () => {
+      window.removeEventListener('storage', storage)
+      window.removeEventListener('pageshow', refresh)
+    }
+  }, [])
+  function begin(mode: GameMode, level: AiLevel, side: AiSide) {
+    const current = readSlot()
+    const config = { mode, level, side }
+    if (current.saved) {
+      setSlot(current)
+      setPending(config)
+    } else start({ config, raw: current.raw })
+  }
+  function replace() {
+    const current = readSlot()
+    if (pending && saved && current.raw === slot.raw) {
+      start({ config: pending, raw: slot.raw, replaced: saved })
+    } else {
+      setSlot(current)
+      setPending(undefined)
+    }
+  }
+  function resume() {
+    const current = readSlot()
+    if (current.saved && current.raw === slot.raw)
+      start({ config: current.saved.config, raw: current.raw, saved: current.saved })
+    else setSlot(current)
+  }
   useEffect(() => {
     const forward = () => {
       if (!showAiSelect && history.state?.wallGoPanel === 'setup') {
@@ -43,7 +86,7 @@ export default function GameModeMenu({
 
   return (
     <SiteLayout language={language} tools={<LanguageThemeSwitcher dark={dark} setDark={setDark} />}>
-      <main className={'start-grid' + (showAiSelect ? ' choosing' : '')}>
+      <main className={'start-grid' + (showAiSelect ? ' choosing' : saved ? ' resuming' : '')}>
         <section className="intro">
           <h1>
             <Wordmark />
@@ -59,6 +102,44 @@ export default function GameModeMenu({
         <Demo />
         {!showAiSelect ? (
           <div className="modes">
+            {saved && (
+              <button className="mode resume" type="button" onClick={resume}>
+                <svg
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M3 11a9 9 0 1 1 2.4 7M3 5v6h6M12 7v5l3 2" />
+                </svg>
+                <span>
+                  <strong>{t('save.resume')}</strong>
+                  <small>
+                    {saved.config.mode === 'ai'
+                      ? 'AI · ' + t('menu.ai.levels.' + saved.config.level)
+                      : t('menu.mode.pvp')}
+                    {' · '}
+                    {t('game.turn', {
+                      color: t(saved.position.turn === 'R' ? 'game.red' : 'game.blue'),
+                    })}
+                  </small>
+                </span>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  fill="currentColor"
+                >
+                  <path d="M6 4l13 8-13 8Z" />
+                </svg>
+              </button>
+            )}
             {(['ai', 'pvp'] as const).map((mode) => (
               <button
                 key={mode}
@@ -69,7 +150,7 @@ export default function GameModeMenu({
                 onClick={() => {
                   chooseMode(mode)
                   if (mode === 'ai') setShowAiSelect(true)
-                  else start('pvp', selectedLevel, 'B')
+                  else begin('pvp', selectedLevel, 'B')
                 }}
               >
                 <svg
@@ -156,16 +237,16 @@ export default function GameModeMenu({
             <fieldset>
               <legend>{t('menu.ai.select')}</legend>
               <div className="sides">
-                <button type="button" onClick={() => start('ai', selectedLevel, 'B')}>
+                <button type="button" onClick={() => begin('ai', selectedLevel, 'B')}>
                   {t('menu.ai.first')}
                 </button>
                 <button
                   type="button"
-                  onClick={() => start('ai', selectedLevel, Math.random() < 0.5 ? 'B' : 'R')}
+                  onClick={() => begin('ai', selectedLevel, Math.random() < 0.5 ? 'B' : 'R')}
                 >
                   {t('menu.ai.random')}
                 </button>
-                <button type="button" onClick={() => start('ai', selectedLevel, 'R')}>
+                <button type="button" onClick={() => begin('ai', selectedLevel, 'R')}>
                   {t('menu.ai.second')}
                 </button>
               </div>
@@ -176,6 +257,15 @@ export default function GameModeMenu({
           </div>
         )}
       </main>
+      <ConfirmDialog
+        open={!!pending}
+        title={t('save.replaceTitle')}
+        message={t('save.replaceBody')}
+        confirmText={t('save.replace')}
+        cancelText={t('common.cancel')}
+        onConfirm={replace}
+        onCancel={() => setPending(undefined)}
+      />
     </SiteLayout>
   )
 }

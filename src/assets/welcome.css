@@ -177,7 +177,8 @@ a:is(:hover, :focus-visible) .link-label::after {
   padding: 16px 21px;
   transition: transform 0.16s;
 }
-.mode.ai {
+.start-grid:not(.resuming) .mode.ai,
+.mode.resume {
   background: var(--primary);
   color: var(--on-primary);
   border-color: var(--primary);
@@ -196,7 +197,8 @@ a:is(:hover, :focus-visible) .link-label::after {
   margin-top: 2px;
   color: var(--muted);
 }
-.ai small {
+.start-grid:not(.resuming) .ai small,
+.resume small {
   color: inherit;
   opacity: 0.92;
 }
@@ -305,6 +307,9 @@ a:is(:hover, :focus-visible) .link-label::after {
     width: min(80%, max(130px, 100dvh - 570px));
     justify-self: center;
   }
+  .resuming .sample-board {
+    width: min(80%, max(130px, 100dvh - 650px));
+  }
   .mode {
     padding: 12px 16px;
   }
@@ -328,6 +333,22 @@ a:is(:hover, :focus-visible) .link-label::after {
   }
   .welcome footer {
     padding-block: 4px;
+  }
+}
+@media (max-width: 740px) and (max-height: 710px) {
+  .resuming .sample-board {
+    display: none;
+  }
+}
+@media (max-height: 420px) and (min-width: 560px) {
+  .resuming .modes {
+    gap: 6px;
+  }
+  .resuming .mode:not(.resume) small {
+    display: none;
+  }
+  .resuming .mode {
+    padding-block: 7px;
   }
 }
 @media (min-width: 560px) and (orientation: landscape) and (max-height: 600px) {
