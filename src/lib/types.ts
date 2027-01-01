@@ -1,6 +1,10 @@
 export const BOARD_SIZE = 7 as const
 export const TURN_MS = 90000
-export type Player = 'R' | 'B'
+export const ALL_PLAYERS = ['R', 'B', 'G', 'Y'] as const
+export type Player = (typeof ALL_PLAYERS)[number]
+export const PLAYER_LIST: readonly Player[] = ALL_PLAYERS.slice(0, 2)
+export type PlayerCount = 2 | 3 | 4
+export type PlayerCounts = { R: number; B: number; G?: number; Y?: number }
 export interface Pos {
   x: number
   y: number
@@ -22,7 +26,6 @@ export const budgets = { beginner: 500, easy: 1000, middle: 2000, hard: 3500 } s
 >
 export type Phase = 'selecting' | 'placing' | 'playing' | 'finished'
 export type WallDir = 'top' | 'left' | 'right' | 'bottom'
-export const PLAYER_LIST = ['R', 'B'] as readonly Player[]
 export const STONES_PER_PLAYER = 4 as const
 export const WallDirArray = ['top', 'left', 'right', 'bottom'] as const
 
@@ -32,6 +35,7 @@ export interface PlayerAction {
   from?: Pos // only needed in 'playing' phase
   pos: Pos // target position (move: to, wall: wall position, place: placement)
   dir?: WallDir
+  breakWall?: boolean // move one step across a wall and remove it
   followUp?: PlayerAction // if present, means auto-build wall after move
 }
 
@@ -44,7 +48,8 @@ export interface GameSnapshot {
   phase: Phase
   players: Player[]
   stonesLimit: number
-  stonesPlaced: Record<Player, number>
+  stonesPlaced: PlayerCounts
+  breaksUsed: Player[]
   result?: import('@/utils/game').GameResult
   skipReason?: string
 }
@@ -68,7 +73,7 @@ export interface State extends HistoryFrame {
   selectStone: (pos: Pos) => void
   moveTo: (to: Pos) => void
   buildWall: (pos: Pos, dir: WallDir) => void
-  resetGame: () => void
+  resetGame: (count?: PlayerCount) => void
   undo: () => void
   redo: () => void
   canUndo: boolean

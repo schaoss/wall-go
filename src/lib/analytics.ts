@@ -81,9 +81,10 @@ export class GameEvents {
   private aiTimeouts = 0
   private humanTimeouts = 0
   private fallbacks = 0
-  private fields: Record<string, string>
-  constructor(mode: GameMode, level: AiLevel, side: Player) {
+  private fields: Record<string, string | number>
+  constructor(mode: GameMode, level: AiLevel, side: Player, count = 2) {
     this.fields = mode === 'ai' ? { mode, ai_level: level, ai_side: side } : { mode }
+    if (count > 2) this.fields.player_count = count
   }
   start(saved?: MatchProgress) {
     if (this.startTime !== undefined) return
@@ -161,6 +162,8 @@ export class GameEvents {
         decided_by: result.decidedBy ?? 'draw',
         red_score: result.score.R,
         blue_score: result.score.B,
+        ...(result.score.G !== undefined && { green_score: result.score.G }),
+        ...(result.score.Y !== undefined && { yellow_score: result.score.Y }),
       })
     } else send('game_abandon', this.progress(s))
   }

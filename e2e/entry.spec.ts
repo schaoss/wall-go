@@ -7,6 +7,20 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://www.googletagmanager.com/**', (r) => r.fulfill({ body: '' }))
 })
 
+test('the local rules note and menu actions fit on a small phone in each language', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  for (const lang of languages) {
+    await page.goto('/' + directory(lang))
+    const note = page.locator('#multiplayer-note')
+    await expect(note).toHaveText(lang.translation.multi.note)
+    await expect(note).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.home-links')).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  }
+})
+
 test('rules are readable and linked in all languages without scripts', async ({
   browser,
   baseURL,
@@ -26,6 +40,16 @@ test('rules are readable and linked in all languages without scripts', async ({
       await page.locator('.static-start > a').click()
       await expect(page).toHaveURL('/' + path)
       await expect(page.locator('h1')).toHaveText(ruleCopy[lang.code].heading)
+      const { multi } = lang.translation
+      await expect(page.locator('.rule-comparison p')).toHaveText([multi.duelNote, multi.note])
+      for (const count of [3, 4]) {
+        const variant = page.locator('.variant-guide').nth(count - 3)
+        await expect(variant.locator('summary small')).toHaveCount(count === 4 ? 1 : 0)
+        await variant.locator('summary').click()
+        await expect(variant.locator('.setup-order li')).toHaveCount(count)
+        await expect(variant.locator('.break-legend')).toHaveText(multi.breakRule)
+        await variant.locator('summary').click()
+      }
       await expect(page.locator('.guide-score')).toContainText(ruleCopy[lang.code].points)
       await expect(page.locator('.guide-faq h3')).toHaveCount(4)
       await expect(page.locator('a[data-guide-link]')).toHaveCount(4)

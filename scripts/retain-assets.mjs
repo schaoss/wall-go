@@ -7,6 +7,29 @@ import { pathToFileURL } from 'node:url'
 const hashed = /^[a-zA-Z0-9_.-]+-[a-zA-Z0-9_-]{8}\.(js|css|woff2?|png|svg|webp)$/
 const manifest = 'current-assets.json'
 
+// Check the complete public tree, including files copied from earlier builds.
+const staticFiles = new Set([
+  '_headers', 'apple-touch-icon.png', 'board.svg', 'cover.png', 'favicon.ico',
+  'mark.svg', 'robots.txt', 'sitemap.xml',
+])
+const page = /^(?:(?:es|ja|ko|zh-Hans|zh-Hant)\/)?(?:rules\/)?index\.html$/
+const card = /^share(?:-rules)?(?:-es|-ja|-ko|-zh-Hans|-zh-Hant)?\.png$/
+const preview = /^assets\/preview-(chamber|classic|ink|night)\.svg$/
+
+export function verifyPublic(dir, prefix = '') {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const file = prefix + entry.name
+    if (entry.isDirectory()) {
+      verifyPublic(join(dir, entry.name), file + '/')
+      continue
+    }
+    const asset = prefix === 'assets/' && !entry.name.startsWith('.') && hashed.test(entry.name)
+    if (!entry.isFile() || !(staticFiles.has(file) || page.test(file) || card.test(file) || preview.test(file) || asset)) {
+      throw Error('Unexpected public file: ' + file)
+    }
+  }
+}
+
 export function prepare(release, repo, ref = 'HEAD') {
   const dir = join(release, 'public/assets')
   const current = readdirSync(dir).filter(name => hashed.test(name)).sort()
@@ -39,4 +62,5 @@ export function prepare(release, repo, ref = 'HEAD') {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   prepare(...process.argv.slice(2))
+  verifyPublic(join(process.argv[2], 'public'))
 }

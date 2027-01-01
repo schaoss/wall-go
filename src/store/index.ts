@@ -42,9 +42,9 @@ export const useGame = create<State>((set, get) => ({
   humanSide: null,
   aiTrail: [],
   turnId: 0,
-  resetGame() {
+  resetGame(count = 2) {
     set((s) => ({
-      ...makeInitialState(),
+      ...makeInitialState(count),
       record: [],
       lastPlay: undefined,
       aiTrail: [],

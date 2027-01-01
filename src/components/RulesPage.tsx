@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { directory, type Language } from '../site'
 import { ruleCopy } from '../ruleCopy'
+import MultiplayerRules from './ui/MultiplayerRules'
 import { Diagram } from './ui/RuleDialog'
 import SiteLayout from './ui/SiteLayout'
 import { GuideLanguages } from './ui/LanguageThemeSwitcher'
@@ -8,7 +9,7 @@ import { GuideLanguages } from './ui/LanguageThemeSwitcher'
 export default function RulesPage({ language, tools }: { language: Language; tools?: ReactNode }) {
   const {
     code,
-    translation: { menu, rule, lesson },
+    translation: { menu, rule, lesson, multi },
   } = language
   const copy = ruleCopy[code]
   const home = './' + directory(language)
@@ -40,6 +41,22 @@ export default function RulesPage({ language, tools }: { language: Language; too
           <p>{menu.intro}</p>
           {tutorialLink}
         </section>
+        <div className="rule-comparison">
+          <p>{multi.duelNote}</p>
+          <p>{multi.note}</p>
+        </div>
+        {[3, 4].map((count) => (
+          <details className="variant-guide" key={count}>
+            <summary>
+              {multi.players.replace('{{count}}', String(count))}
+              {count === 4 && <small>{multi.house}</small>}
+            </summary>
+            <MultiplayerRules count={count} language={language} />
+          </details>
+        ))}
+        <h2>
+          {menu.mode.pvp} · {menu.mode.ai}
+        </h2>
         <div className="guide-steps">
           {rule.content.split('\n\n').map((part, index) => {
             const [title, ...lines] = part.split('\n')

@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef } from 'react'
 // the match reuse it when the player finishes setup. A tutorial linked from
 // the guide already has a natural Back destination.
 export function usePanelHistory(
-  panel: 'lesson' | 'setup',
+  panel: 'lesson' | 'setup' | 'history',
   open: boolean,
   close: () => void,
   linked = false,

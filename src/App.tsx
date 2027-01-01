@@ -4,7 +4,7 @@ import { useGame } from './store'
 import Game from './components/Game'
 import Tutorial from './components/Tutorial'
 import GameModeMenu from './components/ui/GameModeMenu'
-import type { MatchStart } from './store/savedGame'
+import { humanColor, type MatchStart } from './store/savedGame'
 
 export default function App({ startLesson = false }: { startLesson?: boolean }) {
   const [learning, setLearning] = useState<'guide' | 'home' | null>(startLesson ? 'guide' : null)
@@ -46,12 +46,11 @@ export default function App({ startLesson = false }: { startLesson?: boolean }) 
     <GameModeMenu
       learn={() => setLearning('home')}
       start={(next) => {
-        const { mode, side } = next.config
         if (next.saved) {
           useGame.setState({ ...next.saved.position, turnId: useGame.getState().turnId + 1 })
         } else {
-          useGame.getState().resetGame()
-          useGame.getState().setHumanSide(mode === 'ai' ? (side === 'R' ? 'B' : 'R') : null)
+          useGame.getState().resetGame(next.config.count)
+          useGame.getState().setHumanSide(humanColor(next.config))
         }
         setMatch(next)
       }}

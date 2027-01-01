@@ -219,6 +219,7 @@ test('six localized continue buttons fit on small phones in either orientation',
     ]) {
       await page.setViewportSize({ width, height })
       await expect(page.locator('.resume')).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('#multiplayer-note')).toBeInViewport({ ratio: 1 })
       await expect(
         page.locator('.learn'),
         `Tutorial on /${lang} at ${width}×${height}`,

@@ -38,6 +38,12 @@
 [data-player='B'] {
   --piece: var(--blue);
 }
+[data-player='G'] {
+  --piece: var(--green);
+}
+[data-player='Y'] {
+  --piece: var(--yellow);
+}
 .square button {
   position: absolute;
   cursor: pointer;

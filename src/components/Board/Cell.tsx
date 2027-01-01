@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next'
+import { colorName } from '@/lib/playerNames'
 import type { Cell as Square, GameSnapshot, Player, Pos, WallDir } from '@/lib/types'
 import { squareName } from '@/utils/region'
 import { getLegalWallActions } from '@/utils/wall'
@@ -11,6 +12,7 @@ interface CellProps extends BoardInput, Pick<GameSnapshot, 'board' | 'phase' | '
   cell: Square
   pos: Pos
   selected: boolean
+  canBreak: boolean
   legal: boolean
   territory: Player | null
   guide: boolean
@@ -26,6 +28,7 @@ export default function Cell({
   phase,
   turn,
   selected,
+  canBreak,
   legal,
   territory,
   guide,
@@ -38,12 +41,9 @@ export default function Cell({
   const { x, y } = pos
   const square = squareName(pos)
   const { stone } = cell
-  const canSelect =
-    !!selectStone &&
-    stone === turn &&
-    phase === 'playing' &&
-    getLegalWallActions(board, x, y).length > 0
-  const color = (side: Player) => t(side === 'R' ? 'game.red' : 'game.blue')
+  const builds = stone === turn && phase === 'playing' ? getLegalWallActions(board, x, y) : []
+  const canSelect = !!selectStone && (builds.length > 0 || canBreak)
+  const color = (side: Player) => colorName(t, side)
   const walls = {
     top: cell.wallTop,
     left: cell.wallLeft,
@@ -61,7 +61,7 @@ export default function Cell({
     placeStone && !stone && t('game.place'),
     legal && moveTo && t('game.move') + ' ' + square,
     canSelect && t('game.select'),
-    selected && t('game.build'),
+    selected && builds.length && t('game.build'),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -85,7 +85,7 @@ export default function Cell({
           type="button"
           className="stone rounded-full"
           data-player={stone}
-          aria-label={t(stone === 'R' ? 'game.red' : 'game.blue') + ' ' + square}
+          aria-label={color(stone) + ' ' + square}
           aria-pressed={selected}
           disabled={!canSelect}
           onClick={() => selectStone?.(pos)}
@@ -111,7 +111,7 @@ export default function Cell({
       )}
       {buildWall &&
         selected &&
-        getLegalWallActions(board, x, y).map(
+        builds.map(
           ({ dir }) =>
             dir &&
             (!guideDirs || guideDirs.includes(dir)) && (

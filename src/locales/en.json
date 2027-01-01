@@ -1,4 +1,23 @@
 {
+  "multi": {
+    "note": "3–4 players get 2 stones and 1 wall break each.",
+    "duelNote": "In two-player and AI games, each side has 4 stones. Walls are permanent.",
+    "house": "Wall Go house rules",
+    "green": "Green",
+    "yellow": "Yellow",
+    "players": "{{count}} Players",
+    "break": "Break wall",
+    "available": "One wall break left",
+    "mustBreak": "Spend 1 step to break through a wall",
+    "autoBreak": "{{color}} timed out, broke through to {{square}} and built a wall ({{direction}}).",
+    "historyFailure": "History couldn’t be saved. Review this game before leaving.",
+    "rules": "Setup\nStart on an empty 7×7 board. Place one stone at a time, two per player. The last player places twice, then the order reverses back to Red. Red moves first, followed by the other seats in order.\n\nMove and build\nChoose one stone. Stay put or take up to two steps up, down, left or right. You may turn but can’t jump over stones. Finish by building a wall on an open side of that stone.\n\nTime\nSkip players with no legal action. Each placement or turn lasts 90 seconds. On timeout the game places a stone or builds a wall automatically. It only breaks a wall if there is no other way to play.\n\nScoring\nWhen no region contains different colors, each claimed square scores one point. Empty regions score nothing. The highest total wins. Break ties by the largest single region. If still tied, the game is a draw.",
+    "breakRule": "This mark beside your score means you have one wall break left. Step through a wall into an adjacent empty square to remove it. This costs one step. You must still build a wall.",
+    "breakChoice": "Steps left · {{count}} · Break a wall once per game for 1 step",
+    "breakLabel": "Break wall, move {{direction}} to {{square}}. Costs one step, once per game.",
+    "spent": "Wall break used",
+    "keyboard": "Use arrows to explore, Enter to play, Tab to build or break a wall and Escape to deselect before moving."
+  },
   "save": {
     "resume": "Continue game",
     "keep": "Save & exit",
@@ -77,9 +96,9 @@
     "reason": {
       "total": "The higher total wins.",
       "largest": "Totals tied. The largest single territory wins.",
-      "draw": "Both totals and largest territories match."
+      "draw": "The leaders tied on total points and largest territory."
     },
-    "againBlue": "Blue places a second stone",
+    "placeAgain": "{{color}} places a second stone",
     "replay": "Replay AI",
     "board": {
       "keyboard": "Use arrows to explore, Enter to play, Tab for wall directions and Escape to deselect before moving.",
@@ -93,8 +112,8 @@
     "loading": "Loading game…",
     "failed": "The game couldn’t load.",
     "retry": "Retry",
-    "title": "Wall Go | Play a territory game against AI or a friend",
-    "description": "Play Wall Go free in your browser. Share a device with a friend or challenge four AI levels. Move your stones and build walls to claim the most territory on a 7×7 board.",
+    "title": "Wall Go | Play with 2–4 players on one device or face AI",
+    "description": "Build walls and claim territory on a 7×7 board. Play free in your browser with 2–4 players on one device or face four AI levels. Replay each turn after the game.",
     "alt": "Wall Go board with red and blue stones and walls",
     "enable": "Enable JavaScript to play."
   },
@@ -122,7 +141,7 @@
     "retry": "Try again",
     "place": {
       "title": "Place the final stone",
-      "body": "You’re Red. Setup goes Red, Blue, Blue, Red. The first three moves are in. Tap D6 to place your last stone."
+      "body": "You’re Red in a two-player game. Setup goes Red, Blue, Blue, Red. The first three moves are in. Tap D6 to place your last stone."
     },
     "select": {
       "title": "Choose your stone",
@@ -146,7 +165,7 @@
     },
     "extend": {
       "title": "Join the walls",
-      "body": "Build left of C6 to extend your first wall. Walls are permanent, so keep the squares you want connected."
+      "body": "Build left of C6 to extend your first wall. In two-player games walls are permanent, so keep the squares you want connected."
     },
     "gap": {
       "title": "Find the last gap",
@@ -214,11 +233,41 @@
   },
   "privacy": {
     "title": "Privacy",
-    "local": "This browser saves one unfinished game along with your style, language, demo and privacy settings. Cloudflare measures visits and speed without cookies on the live site.",
+    "local": "This browser saves one unfinished game and the last 50 completed games along with your style, language, demo and privacy settings. Cloudflare measures visits and speed without cookies on the live site.",
     "request": "Allow Google Analytics cookies to help improve the tutorial and matches? Google receives page visits, device information, game settings and results. We exclude moves and board positions. You can change this choice here at any time.",
     "allow": "Allow analytics",
     "decline": "Decline",
     "on": "On",
     "off": "Off"
+  },
+  "review": {
+    "history": "Game history",
+    "open": "Review game",
+    "local": "Last 50 games finished in this browser",
+    "empty": "Finish a game to review it here.",
+    "versus": "{{level}} · AI as {{color}}",
+    "stats": "Your results against AI",
+    "rate": "Win rate",
+    "record": "W · D · L",
+    "streak": "Win streak",
+    "remove": "Delete game",
+    "removePrompt": "Delete this game and remove it from your results? This can’t be undone.",
+    "clear": "Clear history",
+    "clearPrompt": "Delete all completed games and results in this browser? This can’t be undone.",
+    "failed": "Couldn’t update your history in this browser.",
+    "unavailable": "This game could not be replayed.",
+    "turn": "Turn {{current}} / {{total}}",
+    "initial": "Starting position",
+    "place": "Placed at {{square}}",
+    "break": "Broke through a wall",
+    "wall": "Wall ({{direction}})",
+    "timeout": "Time expired",
+    "start": "Starting position",
+    "prev": "Previous turn",
+    "play": "Play",
+    "pause": "Pause",
+    "download": "Download final board (SVG)",
+    "next": "Next turn",
+    "end": "Final position"
   }
 }

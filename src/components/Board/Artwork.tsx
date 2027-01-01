@@ -83,8 +83,36 @@ function Frame({ style }: { style: BoardStyle }) {
   )
 }
 
+// Match each extra player's stone outline to the badge on their walls.
+const shapes = {
+  G: 'M0 -34L30 20H-30Z',
+  Y: 'M-25 -25H25V25H-25Z',
+}
+
 function Stone({ style, player }: { style: BoardStyle; player: Player }) {
   const color = boards[style][player]
+  if (player === 'G' || player === 'Y') {
+    const gold = style === 'chamber'
+    return (
+      <g strokeLinejoin="round">
+        <path
+          d={shapes[player]}
+          fill={color}
+          stroke={gold ? '#ccaf74' : color}
+          strokeWidth={gold ? 2.5 : 5}
+        />
+        {gold && (
+          <path
+            d={shapes[player]}
+            transform="scale(.6)"
+            fill="none"
+            stroke="#edcf93"
+            strokeWidth="3"
+          />
+        )}
+      </g>
+    )
+  }
   if (style === 'chamber')
     return (
       <>
@@ -111,6 +139,24 @@ function Stone({ style, player }: { style: BoardStyle; player: Player }) {
 }
 
 function Wall({ style, player }: { style: BoardStyle; player: Player }) {
+  return (
+    <>
+      <WallBody style={style} player={player} />
+      {(player === 'G' || player === 'Y') && (
+        <path
+          d={shapes[player]}
+          transform="scale(.28)"
+          fill={boards[style].face}
+          stroke={boards[style][player]}
+          strokeWidth="10"
+          strokeLinejoin="round"
+        />
+      )}
+    </>
+  )
+}
+
+function WallBody({ style, player }: { style: BoardStyle; player: Player }) {
   const color = boards[style][player]
   if (style === 'chamber')
     return (

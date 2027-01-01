@@ -94,6 +94,7 @@ export function localize(
               image,
               gamePlatform: 'Web browser',
               isAccessibleForFree: true,
+              numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 4 },
               playMode: ['https://schema.org/SinglePlayer', 'https://schema.org/MultiPlayer'],
               inLanguage: languages.map(({ code }) => code),
             },

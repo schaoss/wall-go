@@ -4,7 +4,7 @@
     "workers-dist"
   ],
   "root": "/",
-  "build": "test \"$WORKERS_CI_BRANCH\" = workers-dist && test -s public/index.html && test -s public/zh-Hant/rules/index.html && test -s public/assets/AIWorker-*.js && test ! -e public/CNAME",
+  "build": "test \"$WORKERS_CI_BRANCH\" = workers-dist && test -s public/index.html && test -s public/zh-Hant/rules/index.html && for worker in public/assets/AIWorker-*.js; do test -s \"$worker\" || exit 1; done && test ! -e public/CNAME",
   "deploy": "npx --yes cf@1.4.0 deploy ./public",
   "caching": false,
   "vars": {

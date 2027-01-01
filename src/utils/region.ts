@@ -6,7 +6,8 @@ export function squareName({ x, y }: Pos) {
 
 export interface Region {
   cells: Pos[]
-  borderingCounts: Record<Player, number>
+  owner: Player | null
+  contested: boolean
 }
 
 // Stones count as squares and never interrupt connectivity. Only walls do.
@@ -17,7 +18,8 @@ export function floodRegions(board: Cell[][]): Region[] {
   for (let start = 0; start < n * n; start++) {
     if (seen[start]) continue
     const cells: Pos[] = []
-    const borderingCounts = { R: 0, B: 0 }
+    let owner: Player | null = null
+    let contested = false
     function add(i: number) {
       if (!seen[i]) {
         seen[i] = 1
@@ -28,14 +30,17 @@ export function floodRegions(board: Cell[][]): Region[] {
     for (let i = 0; i < cells.length; i++) {
       const { x, y } = cells[i]
       const cell = board[y][x]
-      if (cell.stone) borderingCounts[cell.stone]++
+      if (cell.stone) {
+        if (owner && owner !== cell.stone) contested = true
+        owner = cell.stone
+      }
       const id = y * n + x
       if (x > 0 && !cell.wallLeft) add(id - 1)
       if (y > 0 && !cell.wallTop) add(id - n)
       if (x + 1 < n && !board[y][x + 1].wallLeft) add(id + 1)
       if (y + 1 < n && !board[y + 1][x].wallTop) add(id + n)
     }
-    regions.push({ cells, borderingCounts })
+    regions.push({ cells, owner: contested ? null : owner, contested })
   }
   return regions
 }

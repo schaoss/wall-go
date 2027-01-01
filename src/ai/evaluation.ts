@@ -26,13 +26,16 @@ const edges: Record<WallDir, [number, number, number]> = {
 // Only expanded moves need a full snapshot. The rules engine still generates
 // every legal turn, advances play, and decides every terminal result.
 export function positionScorer(state: GameSnapshot) {
+  const turn = state.turn
+  if (state.players.length !== 2 || (turn !== 'R' && turn !== 'B'))
+    throw new Error('AI requires a two-player game')
   const open = new Uint8Array(size)
   const stones = { R: [] as number[], B: [] as number[] }
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
       const i = y * n + x
       const c = state.board[y][x]
-      if (c.stone) stones[c.stone].push(i)
+      if (c.stone === 'R' || c.stone === 'B') stones[c.stone].push(i)
       if (x && !c.wallLeft) {
         open[i] |= left
         open[i - 1] |= right
@@ -76,7 +79,7 @@ export function positionScorer(state: GameSnapshot) {
   }
 
   return (action?: PlayerAction) => {
-    const own = stones[state.turn]
+    const own = stones[turn]
     const pos = action ? action.pos.y * n + action.pos.x : -1
     const from = action?.type === 'move' && action.from ? action.from.y * n + action.from.x : -1
     const index = own.indexOf(from)

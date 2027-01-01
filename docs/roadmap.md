@@ -6,7 +6,7 @@ Keep the game free and easy to start on a shared device. Give players a reason t
 
 ## Phase 1 · Save and resume
 
-In development. Keep one unfinished local or AI match in this browser, without an account or server. See the [save format](saved-games.md) and [release checks](quality.md).
+Released for two players on 2027-01-01. Keep one unfinished local or AI match in this browser, without an account or server. See the [save format](saved-games.md) and [release checks](quality.md).
 
 - Resume from Home after a reload, tab eviction or intentional break. Show the mode, difficulty when relevant and whose turn it is.
 - Preserve setup order, partial moves, legal walls, undo and redo, the computer's last response and the remaining turn time.
@@ -17,11 +17,15 @@ In development. Keep one unfinished local or AI match in this browser, without a
 
 ## Phase 2 · Replay and local history
 
-Use the same action log to step forward and back from the initial board to the score. Group consecutive steps and the wall into one turn, keeping separate setup placements. Keep completed games and per-level results locally, with controls to review and delete them. Explore a shareable final board.
+Released on 2027-01-01 alongside local multiplayer. Keep the latest 50 completed games in this browser. Recompute per-level AI records, win rates and current win streaks from retained games. Support individual removal and clearing history independently of the unfinished game.
 
-### Next rules experiment · Three and four players on one device
+Open a review from the result or Game history. Step, scrub or play through the original game from setup to the final score. Group movement and its required wall into one turn. Download an SVG of the final board even when reviewing an earlier turn.
 
-After the save format is stable, prototype three human players, then four. This work can run alongside replay. It does not require online rooms. Confirm placement order, wall breaking, blocked turns, ties and end conditions with example games before shipping. Check each seat's turn indicator and replay the same positions from the log. Evaluate mixed human and AI seats separately. [The original four-player contribution](https://github.com/schaoss/wall-go/pull/9) is useful design history.
+### Three and four players on one device
+
+Both local variants are available for human players on one device. See [the versioned rules and seat order](saved-games.md#record-version-2). Collect feedback on the four-player house rules, especially the value of breaking a wall late in the game. Mixed human and AI seats would require a separate AI design. [The original four-player contribution](https://github.com/schaoss/wall-go/pull/9) is useful design history.
+
+Keep one-tap starts. Explain the two-stone limit and one wall break under the local seats. The guide and the in-game rules share a numbered color key and derive the placement sequence from the game rules. During setup, explicitly prompt the last player to place again. The guided tutorial teaches the two-player rules.
 
 ## Phase 3 · Strategy and AI
 

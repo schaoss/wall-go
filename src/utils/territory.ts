@@ -8,15 +8,9 @@ export function getTerritoryMap(board: Cell[][]): (Player | null)[][] {
   const territory = Array.from({ length: BOARD_SIZE }, () =>
     Array<Player | null>(BOARD_SIZE).fill(null),
   )
-  const regions = floodRegions(board)
-  regions.forEach(({ borderingCounts: bc, cells }) => {
-    const numPlayers = (bc['R'] > 0 ? 1 : 0) + (bc['B'] > 0 ? 1 : 0)
-    if (numPlayers === 1) {
-      const owner = bc['R'] > 0 ? 'R' : 'B'
-      cells.forEach(({ x, y }) => {
-        territory[y][x] = owner
-      })
-    }
-  })
+  for (const { owner, cells } of floodRegions(board)) {
+    if (!owner) continue
+    for (const { x, y } of cells) territory[y][x] = owner
+  }
   return territory
 }

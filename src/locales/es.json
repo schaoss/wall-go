@@ -1,4 +1,23 @@
 {
+  "multi": {
+    "note": "3 o 4 jugadores · 2 fichas y 1 muro para romper por persona",
+    "duelNote": "En partidas de dos o contra la IA, cada lado tiene 4 fichas y los muros son permanentes.",
+    "house": "Variante de Wall Go",
+    "green": "Verde",
+    "yellow": "Amarillo",
+    "players": "{{count}} jugadores",
+    "break": "Romper muro",
+    "available": "Queda una rotura de muro",
+    "mustBreak": "Usa 1 paso para romper un muro y avanzar",
+    "autoBreak": "Se agotó el tiempo de {{color}}. Rompió un muro, pasó a {{square}} y levantó otro ({{direction}}).",
+    "historyFailure": "No se pudo guardar el historial. Puedes revisar la partida antes de salir.",
+    "rules": "Preparación\nEmpieza con el tablero de 7×7 vacío. Cada persona coloca dos fichas, una por turno. La última coloca las dos seguidas y el orden se invierte hasta volver a Rojo. Luego empieza Rojo y se juega por orden de asiento.\n\nMover y construir\nElige una ficha. Puedes dejarla quieta o dar hasta dos pasos en horizontal o vertical. Puedes girar, pero no saltar fichas. Termina levantando un muro en un lado libre de esa ficha.\n\nTiempo\nSi no puedes jugar, pierdes el turno. Cada colocación o turno dura 90 segundos. Al agotarse el tiempo, se coloca una ficha o un muro automáticamente. Solo se rompe un muro si no hay otra jugada.\n\nPuntuación\nLa partida termina cuando ninguna región contiene varios colores. Cada casilla de una región con fichas vale un punto para su color. Gana el total más alto. En caso de empate gana la mayor región individual. Si persiste, hay empate.",
+    "breakRule": "Este símbolo junto a tu puntuación indica que aún puedes romper un muro. Atraviésalo y pasa a la casilla vacía contigua para quitarlo. Cuenta como un paso. Después debes construir un muro.",
+    "breakChoice": "Pasos · {{count}} · Romper cuesta 1 paso, una vez por partida",
+    "breakLabel": "Romper muro y avanzar a {{square}} ({{direction}}). Cuesta un paso, una vez por partida.",
+    "spent": "Ya rompiste un muro",
+    "keyboard": "Usa las flechas para explorar, Enter para jugar y Tab para construir o romper un muro. Esc anula la selección antes de moverte."
+  },
   "save": {
     "resume": "Continuar partida",
     "keep": "Guardar y salir",
@@ -16,7 +35,7 @@
   "menu": {
     "title": "Wall Go · Go de Muros",
     "mode": {
-      "pvp": "Dos jugadores",
+      "pvp": "2 jugadores",
       "pvpHint": "En el mismo dispositivo",
       "ai": "Jugar contra la IA",
       "aiHint": "Cuatro niveles de dificultad"
@@ -79,7 +98,7 @@
       "largest": "Empate en puntos. Decide el mayor territorio.",
       "draw": "Empate en puntos y en territorio mayor."
     },
-    "againBlue": "El azul coloca otra ficha",
+    "placeAgain": "{{color}} coloca otra ficha",
     "replay": "Repetir IA",
     "board": {
       "keyboard": "Usa las flechas para explorar, Enter para jugar y Tab para elegir el muro. Esc anula la selección antes de moverte.",
@@ -93,8 +112,8 @@
     "loading": "Cargando partida…",
     "failed": "No se pudo cargar el juego.",
     "retry": "Reintentar",
-    "title": "Wall Go | Juego de estrategia para dos o contra la IA",
-    "description": "Juega gratis a Wall Go en el navegador. Comparte dispositivo o elige entre cuatro niveles de IA. Mueve tus fichas y levanta muros para ganar territorio en un tablero de 7×7.",
+    "title": "Wall Go | De 2 a 4 jugadores en un dispositivo o contra la IA",
+    "description": "Levanta muros y gana terreno en un tablero de 7×7. Juega gratis en un dispositivo con 2 a 4 jugadores o elige entre cuatro niveles de IA. Repasa cada turno.",
     "alt": "Tablero de Wall Go con fichas y muros rojos y azules",
     "enable": "Activa JavaScript para jugar."
   },
@@ -122,7 +141,7 @@
     "retry": "Reintentar",
     "place": {
       "title": "Coloca la última ficha",
-      "body": "Juegas con rojas. Se colocan en orden rojo, azul, azul, rojo. Ya hay tres nuevas. Toca D6 para poner la última."
+      "body": "Juegas con rojas en una partida de dos. El orden es rojo, azul, azul, rojo. Toca D6 para colocar la última ficha."
     },
     "select": {
       "title": "Elige tu ficha",
@@ -146,7 +165,7 @@
     },
     "extend": {
       "title": "Une los muros",
-      "body": "Construye a la izquierda de C6 para alargar el muro. No se puede quitar. Mantén unidas las casillas que quieres."
+      "body": "Construye a la izquierda de C6 para alargar el muro. En partidas de dos los muros son permanentes. Mantén unidas las casillas que quieres."
     },
     "gap": {
       "title": "Busca el último paso",
@@ -214,11 +233,41 @@
   },
   "privacy": {
     "title": "Privacidad",
-    "local": "Este navegador guarda una partida en curso y tus preferencias de estilo, idioma, demostración y privacidad. En el sitio oficial, Cloudflare mide visitas y velocidad sin cookies.",
+    "local": "Este navegador guarda una partida en curso, las últimas 50 partidas terminadas y tus preferencias de estilo, idioma, demostración y privacidad. En el sitio oficial, Cloudflare mide visitas y velocidad sin cookies.",
     "request": "¿Permites las cookies de Google Analytics para mejorar el tutorial y las partidas? Google recibe las visitas, datos del dispositivo, ajustes y resultados de partidas. No enviamos jugadas ni posiciones. Puedes cambiarlo aquí cuando quieras.",
     "allow": "Permitir análisis",
     "decline": "Rechazar",
     "on": "Activado",
     "off": "Desactivado"
+  },
+  "review": {
+    "history": "Historial de partidas",
+    "open": "Revisar partida",
+    "local": "Últimas 50 partidas terminadas en este navegador",
+    "empty": "Termina una partida para revisarla aquí.",
+    "versus": "{{level}} · IA con {{color}}",
+    "stats": "Tus resultados contra la IA",
+    "rate": "Victorias",
+    "record": "G · E · P",
+    "streak": "Racha",
+    "remove": "Eliminar partida",
+    "removePrompt": "¿Quieres eliminar esta partida de tu historial y tus resultados? No se puede deshacer.",
+    "clear": "Borrar historial",
+    "clearPrompt": "¿Quieres borrar todas las partidas terminadas y los resultados de este navegador? No se puede deshacer.",
+    "failed": "No se pudo actualizar el historial de este navegador.",
+    "unavailable": "No se pudo reproducir esta partida.",
+    "turn": "Turno {{current}} / {{total}}",
+    "initial": "Posición inicial",
+    "place": "Ficha en {{square}}",
+    "break": "Derriba el muro",
+    "wall": "Muro ({{direction}})",
+    "timeout": "Tiempo agotado",
+    "start": "Ir al inicio",
+    "prev": "Turno anterior",
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "download": "Descargar tablero final (SVG)",
+    "next": "Turno siguiente",
+    "end": "Ir al final"
   }
 }

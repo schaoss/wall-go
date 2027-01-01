@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import Modal from './Modal'
+import { languages } from '@/site'
+import MultiplayerRules from './MultiplayerRules'
 
 interface RuleDialogProps {
+  count?: number
   open: boolean
   onClose: () => void
   clock?: string
@@ -75,10 +78,12 @@ export function Diagram({ index }: { index: number }) {
   )
 }
 
-export default function RuleDialog({ open, onClose, clock, notice }: RuleDialogProps) {
-  const { t } = useTranslation()
+export default function RuleDialog({ open, onClose, clock, notice, count = 2 }: RuleDialogProps) {
+  const { t, i18n } = useTranslation()
   if (!open) return null
-  const label = t('rule.title')
+  const language = languages.find((l) => l.code === i18n.language)!
+  const label =
+    count === 2 ? t('rule.title') : t('multi.players', { count }) + ' · ' + t('rule.title')
   return (
     <Modal title={label} onCancel={onClose}>
       <section className="rulebook">
@@ -105,21 +110,28 @@ export default function RuleDialog({ open, onClose, clock, notice }: RuleDialogP
           </button>
         </div>
         <div className="rule-sections" role="region" tabIndex={0} aria-label={label}>
-          {t('rule.content')
-            .split('\n\n')
-            .map((section, i) => {
-              const [title, ...lines] = section.split('\n')
-              return (
-                <section key={title}>
-                  <Diagram index={i} />
-                  <h3>
-                    <span aria-hidden="true">0{i + 1}</span>
-                    {title}
-                  </h3>
-                  <p>{lines.join('\n')}</p>
-                </section>
-              )
-            })}
+          {count > 2 ? (
+            <>
+              {count === 4 && <p className="house-note">{t('multi.house')}</p>}
+              <MultiplayerRules language={language} count={count} />
+            </>
+          ) : (
+            t('rule.content')
+              .split('\n\n')
+              .map((section, i) => {
+                const [title, ...lines] = section.split('\n')
+                return (
+                  <section key={title}>
+                    <Diagram index={i} />
+                    <h3>
+                      <span aria-hidden="true">0{i + 1}</span>
+                      {title}
+                    </h3>
+                    <p>{lines.join('\n')}</p>
+                  </section>
+                )
+              })
+          )}
         </div>
         {notice && (
           <p className="timeout-note" role="status">

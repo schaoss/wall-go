@@ -1,6 +1,15 @@
 import type { Pos, Cell } from '@/lib/types'
 import { DIRS, isWallBetween } from './wall'
 
+export function adjacentBreaks(board: Cell[][], from: Pos) {
+  const targets: Pos[] = []
+  for (const [dx, dy] of DIRS) {
+    const pos = { x: from.x + dx, y: from.y + dy }
+    if (board[pos.y]?.[pos.x]?.stone === null && isWallBetween(board, from, pos)) targets.push(pos)
+  }
+  return targets
+}
+
 // Breadth-first order records the shortest legal path, including a turn.
 export function destinations(board: Cell[][], from: Pos, maxSteps = 2) {
   const queue = [{ pos: from, steps: 0 }]

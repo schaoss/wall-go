@@ -5,6 +5,7 @@ import { Artwork } from './Artwork'
 import { useBoardStyle, boardColors } from '@/lib/boardStyles'
 import type { GameSnapshot, Pos, WallDir } from '@/lib/types'
 import { same } from '@/utils/move'
+import { breakDestinations } from '@/utils/rules'
 import { getTerritoryMap } from '@/utils/territory'
 import Cell from './Cell'
 import { useTouchMove } from './useTouchMove'
@@ -45,7 +46,12 @@ function Board({ position, guide, children, keyboard = false, ...input }: BoardP
       <div
         data-testid="board-grid"
         className="board-grid"
-        aria-label={keyboard ? 'Wall Go · ' + t('game.board.keyboard') : undefined}
+        aria-label={
+          keyboard
+            ? 'Wall Go · ' +
+              t(position.players.length > 2 ? 'multi.keyboard' : 'game.board.keyboard')
+            : undefined
+        }
         {...keys}
         {...touch}
       >
@@ -65,6 +71,12 @@ function Board({ position, guide, children, keyboard = false, ...input }: BoardP
                   phase={phase}
                   turn={turn}
                   selected={same(selected, pos)}
+                  canBreak={
+                    !!input.selectStone &&
+                    phase === 'playing' &&
+                    cell.stone === turn &&
+                    breakDestinations(position, pos).length > 0
+                  }
                   legal={legal.has(x + ',' + y)}
                   territory={territory[y][x]}
                   guide={target}

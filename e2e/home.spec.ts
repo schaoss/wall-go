@@ -68,6 +68,8 @@ test('six indexable language pages work without client scripts', async ({
           name: 'Wall Go',
           gamePlatform: 'Web browser',
           isAccessibleForFree: true,
+          numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 4 },
+          description: seo.description,
           playMode: ['https://schema.org/SinglePlayer', 'https://schema.org/MultiPlayer'],
           inLanguage: languages.map(({ code }) => code),
         },

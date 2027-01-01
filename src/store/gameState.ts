@@ -1,11 +1,12 @@
 import {
   BOARD_SIZE,
-  PLAYER_LIST,
+  ALL_PLAYERS,
   STONES_PER_PLAYER,
-  type Player,
+  type PlayerCount,
   type Cell,
   type GameSnapshot,
 } from '@/lib/types'
+import { emptyCounts } from '@/utils/player'
 
 export function createEmptyBoard(): Cell[][] {
   const emptyCell = (): Cell => ({
@@ -33,19 +34,21 @@ export function set2PlayerDefaultBoard(board: Cell[][]): Cell[][] {
   return board
 }
 
-export function makeInitialState(): GameSnapshot {
-  let board = createEmptyBoard()
-  if (PLAYER_LIST.length === 2) board = set2PlayerDefaultBoard(board)
+export function makeInitialState(count: PlayerCount = 2): GameSnapshot {
+  const players = ALL_PLAYERS.slice(0, count)
+  const board = createEmptyBoard()
+  if (count === 2) set2PlayerDefaultBoard(board)
   return {
     board,
-    turn: PLAYER_LIST[0],
+    turn: players[0],
     selected: undefined,
     legal: new Set(),
     stepsTaken: 0,
     phase: 'placing',
-    players: [...PLAYER_LIST],
-    stonesLimit: STONES_PER_PLAYER,
-    stonesPlaced: Object.fromEntries(PLAYER_LIST.map((p) => [p, 2])) as Record<Player, number>,
+    players,
+    stonesLimit: count === 2 ? STONES_PER_PLAYER : 2,
+    stonesPlaced: count === 2 ? { R: 2, B: 2 } : emptyCounts(players),
+    breaksUsed: [],
     result: undefined,
     skipReason: undefined,
   }
@@ -62,6 +65,7 @@ export function snapshotFromState(state: GameSnapshot): GameSnapshot {
     players: [...state.players],
     stonesLimit: state.stonesLimit,
     stonesPlaced: { ...state.stonesPlaced },
+    breaksUsed: [...state.breaksUsed],
     result: state.result ? JSON.parse(JSON.stringify(state.result)) : undefined,
     skipReason: state.skipReason,
   }

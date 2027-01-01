@@ -1,13 +1,16 @@
 import {
   AI_LEVELS,
+  ALL_PLAYERS,
   BOARD_SIZE,
   PLAYER_LIST,
   TURN_MS,
   WallDirArray,
   type AiLevel,
+  type AiSide,
   type GameMode,
   type HistoryFrame,
   type Player,
+  type PlayerCount,
   type PlayerAction,
   type Pos,
   type RecordedPlay,
@@ -15,26 +18,68 @@ import {
 } from '@/lib/types'
 import type { MatchProgress } from '@/lib/analytics'
 import { readPreference } from '@/lib/preferences'
-import { select } from '@/utils/rules'
+import { legalTurns, select } from '@/utils/rules'
 import { same } from '@/utils/move'
 import { advanceFrame, history } from './index'
 import { makeInitialState } from './gameState'
 
 export const SAVE_KEY = 'wallgo.match'
 const RULES = 'classic-2p-v1'
-// Four extra stones, then at most two steps and one wall per interior edge.
-const MAX_PLAYS = 4 + 3 * 2 * BOARD_SIZE * (BOARD_SIZE - 1)
+// Each break reopens one edge, allowing at most one extra complete turn.
+const EDGES = 2 * BOARD_SIZE * (BOARD_SIZE - 1)
 
 export interface MatchConfig {
   mode: GameMode
   level: AiLevel
-  side: Player // Computer color, ignored in local games.
+  side: AiSide // Computer color, ignored in local games.
+  count?: PlayerCount
 }
 
-interface Save {
-  version: 1
-  rules: typeof RULES
-  config: MatchConfig
+type Seat = { side: Player; controller: 'human' }
+export type RecordHeader =
+  | { version: 1; rules: typeof RULES; config: MatchConfig }
+  | { version: 2; rules: 'local-3p-v1' | 'local-4p-v1'; seats: Seat[] }
+
+// Keep two-player records readable by the original release, including older open tabs.
+export function recordHeader(config: MatchConfig): RecordHeader {
+  if (!config.count || config.count === 2) return { version: 1, rules: RULES, config }
+  return {
+    version: 2,
+    rules: config.count === 3 ? 'local-3p-v1' : 'local-4p-v1',
+    seats: ALL_PLAYERS.slice(0, config.count).map((side) => ({ side, controller: 'human' })),
+  }
+}
+
+export function readConfig(data: RecordHeader): MatchConfig | null {
+  if (data.version === 1 && data.rules === RULES) {
+    const c = data.config
+    if (
+      !c ||
+      !['ai', 'pvp'].includes(c.mode) ||
+      !AI_LEVELS.includes(c.level) ||
+      !PLAYER_LIST.includes(c.side) ||
+      (c.count !== undefined && c.count !== 2)
+    )
+      return null
+    return { mode: c.mode, level: c.level, side: c.side }
+  }
+  if (data.version !== 2) return null
+  const count = data.rules === 'local-3p-v1' ? 3 : data.rules === 'local-4p-v1' ? 4 : null
+  if (
+    !count ||
+    !Array.isArray(data.seats) ||
+    data.seats.length !== count ||
+    !data.seats.every((seat, i) => seat?.side === ALL_PLAYERS[i] && seat.controller === 'human')
+  )
+    return null
+  return { mode: 'pvp', count, level: 'middle', side: 'B' }
+}
+
+export function humanColor(config: MatchConfig): Player | null {
+  return config.mode === 'pvp' ? null : config.side === 'R' ? 'B' : 'R'
+}
+
+type Save = RecordHeader & {
   plays: RecordedPlay[]
   cursor: number
   selections: (Pos | null)[]
@@ -51,9 +96,7 @@ export function encodeGame(
   progress: MatchProgress,
 ) {
   return JSON.stringify({
-    version: 1,
-    rules: RULES,
-    config,
+    ...recordHeader(config),
     plays: state.record,
     cursor: state._history.length,
     selections: [...state._history, state, ...state._future].map((frame) => frame.selected ?? null),
@@ -69,6 +112,7 @@ function validPos(p: Pos) {
 
 function validAction(a: PlayerAction, automatic: boolean): boolean {
   if (!a || !validPos(a.pos)) return false
+  if (a.breakWall !== undefined && (a.type !== 'move' || a.breakWall !== true)) return false
   if (a.type === 'place') return !a.followUp && !a.dir && !a.from
   if (a.type === 'wall') return !a.followUp && !!a.dir && WallDirArray.includes(a.dir)
   if (a.type !== 'move' || !a.from || !validPos(a.from) || a.dir) return false
@@ -97,10 +141,11 @@ function withSelection(frame: HistoryFrame, pos: Pos | undefined, humanSide: Pla
 
 // Check every action, including redo, before changing the live store. No board
 // cells, legal moves, Worker IDs or executable store methods come from storage.
-export function replay(plays: RecordedPlay[], humanSide: Player | null) {
-  if (!Array.isArray(plays) || plays.length > MAX_PLAYS) return null
+export function replay(plays: RecordedPlay[], humanSide: Player | null, count: PlayerCount = 2) {
+  const maxPlays = count * 2 + 3 * (EDGES + (count > 2 ? count : 0))
+  if (!Array.isArray(plays) || plays.length > maxPlays || (count > 2 && humanSide)) return null
   const frames: HistoryFrame[] = []
-  let frame: HistoryFrame = { ...makeInitialState(), aiTrail: [] }
+  let frame: HistoryFrame = { ...makeInitialState(count), aiTrail: [] }
   for (const play of plays) {
     if (
       !play ||
@@ -112,7 +157,10 @@ export function replay(plays: RecordedPlay[], humanSide: Player | null) {
     const { action } = play
     const computer = humanSide && humanSide !== frame.turn
     if (computer && !play.automatic) return null
-    if (!computer && action.type === 'move' && play.automatic) return null
+    if (!computer && action.type === 'move' && play.automatic) {
+      // A timeout can only cross a wall if no stone can build in place.
+      if (!action.breakWall || !legalTurns(frame, true)[0]?.breakWall) return null
+    }
     const next = advanceFrame(frame, play, humanSide)
     if (!next) return null
     frames.push(frame)
@@ -126,14 +174,10 @@ export function decodeGame(raw: string) {
   if (raw.length > 128 * 1024) return null
   try {
     const data: Save = JSON.parse(raw)
-    const { config, plays, cursor, selections, remainingMs, runningSince, progress } = data
+    const config = readConfig(data)
+    const { plays, cursor, selections, remainingMs, runningSince, progress } = data
     if (
-      data.version !== 1 ||
-      data.rules !== RULES ||
       !config ||
-      !['ai', 'pvp'].includes(config.mode) ||
-      !AI_LEVELS.includes(config.level) ||
-      !PLAYER_LIST.includes(config.side) ||
       !Array.isArray(selections) ||
       selections.length !== plays.length + 1 ||
       !Number.isInteger(cursor) ||
@@ -146,8 +190,8 @@ export function decodeGame(raw: string) {
       (runningSince !== undefined && (!Number.isSafeInteger(runningSince) || runningSince < 0))
     )
       return null
-    const humanSide: Player | null = config.mode === 'pvp' ? null : config.side === 'R' ? 'B' : 'R'
-    const frames = replay(plays, humanSide)
+    const humanSide = humanColor(config)
+    const frames = replay(plays, humanSide, config.count)
     if (!frames || frames[frames.length - 1].phase === 'finished') return null
     // Undo, reselection and redo can change a frame's selected stone independently
     // of the recorded action. Keep these UI choices separate from the replay.

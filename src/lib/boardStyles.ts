@@ -11,7 +11,9 @@ export const boards = {
     aim: '#087e72',
     R: '#e74364',
     B: '#595cdb',
-    land: { R: '#fbd8e3', B: '#dcdeff' },
+    G: '#168047',
+    Y: '#b77a00',
+    land: { R: '#fbd8e3', B: '#dcdeff', G: '#cff1dc', Y: '#fff0bf' },
   },
   chamber: {
     frame: '#142a26',
@@ -21,7 +23,9 @@ export const boards = {
     aim: '#f9d78a',
     R: '#be4b43',
     B: '#3967aa',
-    land: { R: '#663535', B: '#264669' },
+    G: '#40a867',
+    Y: '#c9922c',
+    land: { R: '#663535', B: '#264669', G: '#1e5038', Y: '#5a4623' },
   },
   ink: {
     frame: '#f6f0e3',
@@ -31,7 +35,9 @@ export const boards = {
     aim: '#137063',
     R: '#b53b29',
     B: '#244974',
-    land: { R: '#f2cbbb', B: '#c6d9e6' },
+    G: '#336944',
+    Y: '#9f6500',
+    land: { R: '#f2cbbb', B: '#c6d9e6', G: '#cee3c7', Y: '#f4df9c' },
   },
   night: {
     frame: '#151722',
@@ -41,7 +47,9 @@ export const boards = {
     aim: '#64ecd4',
     R: '#ff766e',
     B: '#77abff',
-    land: { R: '#56303c', B: '#263d64' },
+    G: '#7bde8e',
+    Y: '#ffcc58',
+    land: { R: '#56303c', B: '#263d64', G: '#234b37', Y: '#55431f' },
   },
 } as const
 
@@ -68,6 +76,8 @@ export function boardColors(style: BoardStyle) {
   return {
     '--red': palette.R,
     '--blue': palette.B,
+    '--green': palette.G,
+    '--yellow': palette.Y,
     '--goal': palette.aim,
     '--mark': palette.face,
   } as CSSProperties

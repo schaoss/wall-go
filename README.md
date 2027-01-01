@@ -1,10 +1,10 @@
 # Wall Go
 
-Move a stone up to two squares, then build a wall. Every wall is permanent, and your opponent can use it too. Can you claim a corner without cutting yourself off from the rest of the board?
+Move a stone up to two squares, then build a wall. A wall can protect your territory or give a rival the boundary they need. Can you claim a corner without cutting yourself off from the rest of the board?
 
 **[Play Wall Go](https://wallgo.garyc.fyi/)** · [Illustrated rules](https://wallgo.garyc.fyi/rules/)
 
-Wall Go is a free, two-player territory game on a 7×7 board. Play against the computer or share a device with a friend. All you need is a browser.
+Wall Go is a free territory game on a 7×7 board. Play against the computer or share one device with two to four players. All you need is a browser.
 
 [![Play Wall Go on a 7×7 board with red and blue stones and walls](public/share.png)](https://wallgo.garyc.fyi/)
 
@@ -13,6 +13,7 @@ Wall Go is a free, two-player territory game on a 7×7 board. Play against the c
 - **Guided tutorial** lets you try moves without a timer. Seal a four-square corner, count the points, then watch five turns unfold before you play the final wall. You can retry a move, go back or skip the playback. Reopen an unfinished lesson in the same tab to resume at the last step.
 - **Play vs AI** offers four difficulty levels. Go first as Red, go second as Blue or let the game pick your side.
 - **2 Players** starts a local match. Pass the device after each turn, except when Blue places twice in a row during setup.
+- **3 or 4 players** start on an empty board. Each person places two stones in a snake draft and can break one wall per game.
 - **Continue game** appears when this browser has an unfinished match. The game saves automatically. Use **Menu → Save & exit** to take a break, or **Discard game** to clear the save. Starting a different match asks before replacing it.
 
 Prefer to watch first? The home screen shows two Easy AIs playing a live game. You can pause it at any time. Starting your own match gives you a fresh board.
@@ -23,7 +24,11 @@ Prefer to watch first? The home screen shows two Easy AIs playing a live game. Y
 
 Made with ♡ by [Gary](https://garyc.fyi/).
 
-## How to play
+## History and replay
+
+This browser keeps the last 50 completed games. Review each turn, see your results by AI difficulty or download the final board. See the [roadmap](docs/roadmap.md) and [multiplayer rules](docs/saved-games.md#record-version-2).
+
+## How to play with two players
 
 1. **Set up.** Red starts at B6 and F2, Blue at B2 and F6. Place four more stones on empty squares in this order — Red, Blue, Blue, Red. Each player now has four stones.
 2. **Move.** Red goes first. Pick one of your stones. Stay put or take up to two steps up, down, left or right. You may turn a corner. You cannot cross walls or jump over stones.

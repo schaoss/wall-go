@@ -1,5 +1,8 @@
 import { boardColors, useBoardStyle } from '@/lib/boardStyles'
-import { PLAYER_LIST, type Player } from '@/lib/types'
+import type { Player } from '@/lib/types'
+import { colorName } from '@/lib/playerNames'
+import { breakDestinations } from '@/utils/rules'
+import MatchReview from './MatchReview'
 import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import GameButton from './ui/GameButton'
@@ -7,6 +10,7 @@ import Navbar from './ui/Navbar'
 import ConfirmDialog from './ui/ConfirmDialog'
 import Board from './Board/Board'
 import RuleDialog from './ui/RuleDialog'
+import { BreakIcon } from './ui/MultiplayerRules'
 import { squareName } from '@/utils/region'
 import { useGame } from '@/store'
 import { checkGameEnd } from '@/utils/game'
@@ -39,10 +43,13 @@ export default function Game({
   const [replay, setReplay] = useState(0)
   const [showRule, setShowRule] = useState(false)
   const [confirm, setConfirm] = useState(false)
+  const [review, setReview] = useState(false)
   const {
     events,
     clock: turnClock,
     available,
+    completed,
+    archived,
     visibility,
     fallback,
     keep,
@@ -55,10 +62,12 @@ export default function Game({
   const thinking = !finished && gameMode === 'ai' && turn === aiSide
   const active = !finished && !thinking
   const placing = phase === 'placing'
-  const color = (p: Player) => t(p === 'R' ? 'game.red' : 'game.blue')
+  const multi = players.length > 2
+  const color = (p: Player) => colorName(t, p)
   const last = state.lastPlay
   const lastDir = last?.action.followUp?.dir ?? last?.action.dir
   const choices = active && selected ? getLegalWallActions(board, selected.x, selected.y) : []
+  const breaks = active && selected ? breakDestinations(state, selected) : []
   useEffect(() => {
     if (finished) events.end(useGame.getState())
   }, [events, finished])
@@ -72,14 +81,13 @@ export default function Game({
   )
   const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
   const liveClock = finished ? undefined : t('game.turn', { color: color(turn) }) + ' · ' + clock
+  const autoDir = auto?.action.followUp?.dir ?? auto?.action.dir
   const notice =
     auto &&
-    t(auto.action.dir ? 'game.autoWall' : 'game.autoPlace', {
+    t(auto.action.breakWall ? 'multi.autoBreak' : autoDir ? 'game.autoWall' : 'game.autoPlace', {
       color: color(auto.side),
       square: squareName(auto.action.pos),
-      direction: auto.action.dir
-        ? wallArrow[auto.action.dir] + ' ' + t('game.wall.' + auto.action.dir)
-        : '',
+      direction: autoDir ? wallArrow[autoDir] + ' ' + t('game.wall.' + autoDir) : '',
     })
   const showTrail = gameMode === 'ai' && !thinking && !selected && state.aiTrail.length > 0
   const marks = useMemo(
@@ -89,21 +97,33 @@ export default function Game({
       ) : null,
     [showTrail, aiSide, state.turnId, state.aiTrail, replay],
   )
-  const placement = state.stonesPlaced.R + state.stonesPlaced.B - 3
-  const instruction = thinking
-    ? t('game.thinking')
-    : placing
-      ? placement === 3
-        ? t('game.againBlue')
+  const placement = players.reduce(
+    (total, p) => total + (state.stonesPlaced[p] ?? 0),
+    multi ? 1 : -3,
+  )
+  function instruction() {
+    if (thinking) return t('game.thinking')
+    if (placing) {
+      return placement === players.length + 1
+        ? t('game.placeAgain', { color: color(turn) })
         : t('game.place')
-      : !selected
-        ? t('game.select')
-        : stepsTaken === 2 || !legal.size
-          ? t('game.build')
-          : t('game.steps', { count: 2 - stepsTaken })
+    }
+    if (!selected) return t('game.select')
+    if (breaks.length) {
+      return choices.length
+        ? t('multi.breakChoice', { count: 2 - stepsTaken })
+        : t('multi.mustBreak')
+    }
+    if (stepsTaken === 2 || !legal.size) return t('game.build')
+    return t('game.steps', { count: 2 - stepsTaken })
+  }
 
   return (
-    <main style={boardColors(style)} className="match" data-turn={turn}>
+    <main
+      style={boardColors(style)}
+      className={multi ? 'match multiplayer' : 'match'}
+      data-turn={turn}
+    >
       <header>
         <Navbar
           clock={finished ? undefined : clock}
@@ -129,7 +149,8 @@ export default function Game({
             <div>
               <p className="game-phase text-xs font-semibold">
                 Wall Go · {t('game.phase.' + phase)}
-                {placing && ' ' + placement + '/4'}
+                {multi && ' · ' + t('multi.players', { count: players.length })}
+                {placing && ' ' + placement + '/' + players.length * 2}
                 {gameMode === 'ai' ? ' · ' + t('menu.ai.levels.' + aiLevel) : ''}
               </p>
               <h1 className="turn-title font-extrabold" aria-live="polite">
@@ -164,8 +185,8 @@ export default function Game({
               />
             </div>
           )}
-          <div className="flex gap-2">
-            {PLAYER_LIST.map((p) => (
+          <div className="scores flex gap-2">
+            {players.map((p) => (
               <div
                 key={p}
                 className="player-score"
@@ -177,8 +198,18 @@ export default function Game({
                   {color(p)}
                   {gameMode === 'ai' && aiSide === p ? ' · AI' : ''}
                 </span>
+                {multi &&
+                  !placing &&
+                  !finished &&
+                  (state.breaksUsed.includes(p) ? (
+                    <span className="sr-only">{t('multi.spent')}</span>
+                  ) : (
+                    <span role="img" aria-label={t('multi.available')} title={t('multi.available')}>
+                      <BreakIcon />
+                    </span>
+                  ))}
                 <b className="ml-auto tabular-nums">
-                  {placing ? state.stonesPlaced[p] + '/4' : live.score[p]}
+                  {placing ? state.stonesPlaced[p] + '/' + state.stonesLimit : live.score[p]}
                 </b>
               </div>
             ))}
@@ -191,7 +222,8 @@ export default function Game({
           {finished ? (
             <div data-testid="result" className="text-sm space-y-1">
               <p>
-                {t('game.largest')} · {color('R')} {live.largest.R} / {color('B')} {live.largest.B}
+                {t('game.largest')} ·{' '}
+                {players.map((p) => color(p) + ' ' + live.largest[p]).join(' / ')}
               </p>
               <p className="font-semibold">{t('game.reason.' + live.decidedBy)}</p>
             </div>
@@ -200,7 +232,7 @@ export default function Game({
               {selected && active && (
                 <span className="mr-2 inline-block font-mono">{squareName(selected)}</span>
               )}
-              {instruction}
+              {instruction()}
             </p>
           )}
         </section>
@@ -209,6 +241,7 @@ export default function Game({
             [
               t('game.board.last'),
               color(last.side),
+              last.action.breakWall && t('multi.break'),
               squareName(last.action.pos),
               lastDir && t('game.board.walls') + ' ' + t('game.wall.' + lastDir),
             ]
@@ -243,30 +276,79 @@ export default function Game({
             <ReplayButton trail={state.aiTrail} replay={() => setReplay((n) => n + 1)} />
           )}
           {finished ? (
-            <div className="flex gap-2">
+            <div className="end-actions flex flex-wrap gap-2">
               <GameButton
                 variant="success"
                 onClick={() => {
                   events.restart(state)
                   setConfirm(false)
                   setAuto(undefined)
-                  state.resetGame()
+                  state.resetGame(match.config.count)
                 }}
               >
                 {t('game.again')}
               </GameButton>
+              {completed && (
+                <button
+                  type="button"
+                  className="game-button"
+                  data-testid="review-game"
+                  onClick={() => setReview(true)}
+                >
+                  {t('review.open')}
+                </button>
+              )}
               <GameButton onClick={home}>{t('menu.home')}</GameButton>
             </div>
           ) : selected && active ? (
-            <WallChoices
-              dirs={choices.flatMap(({ dir }) => (dir ? [dir] : []))}
-              choose={(dir) => {
-                const square = document.querySelector<HTMLElement>('.square[aria-selected=true]')
-                state.buildWall(selected, dir)
-                square?.focus({ preventScroll: true })
-              }}
-            />
+            <>
+              <WallChoices
+                dirs={choices.flatMap(({ dir }) => (dir ? [dir] : []))}
+                choose={(dir) => {
+                  const square = document.querySelector<HTMLElement>('.square[aria-selected=true]')
+                  state.buildWall(selected, dir)
+                  square?.focus({ preventScroll: true })
+                }}
+              />
+              {!!breaks.length && (
+                <div className="directions break-actions">
+                  {breaks.map((pos) => {
+                    const dir =
+                      pos.x !== selected.x
+                        ? pos.x > selected.x
+                          ? 'right'
+                          : 'left'
+                        : pos.y > selected.y
+                          ? 'bottom'
+                          : 'top'
+                    return (
+                      <button
+                        key={dir}
+                        data-break={dir}
+                        type="button"
+                        aria-label={t('multi.breakLabel', {
+                          direction: t('game.wall.' + dir),
+                          square: squareName(pos),
+                        })}
+                        onClick={() => {
+                          setAuto(undefined)
+                          if (state.play({ type: 'move', from: selected, pos, breakWall: true }))
+                            document
+                              .querySelector<HTMLElement>(
+                                `[data-cell-x="${pos.x}"][data-cell-y="${pos.y}"]`,
+                              )
+                              ?.focus({ preventScroll: true })
+                        }}
+                      >
+                        {t('multi.break')} {wallArrow[dir]} {squareName(pos)}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </>
           ) : null}
+          {finished && completed && !archived && <p role="status">{t('multi.historyFailure')}</p>}
           <GameButton
             text
             onClick={() => {
@@ -278,7 +360,9 @@ export default function Game({
           </GameButton>
         </div>
       </div>
+      {review && completed && <MatchReview initial={completed} onClose={() => setReview(false)} />}
       <RuleDialog
+        count={players.length}
         open={showRule}
         onClose={() => setShowRule(false)}
         clock={liveClock}

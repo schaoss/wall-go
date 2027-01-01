@@ -1,10 +1,54 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { prepare } from './retain-assets.mjs'
+import { prepare, verifyPublic } from './retain-assets.mjs'
+
+test('only publish site files, including after asset retention', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'wallgo-public-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  mkdirSync(join(dir, 'assets'))
+  mkdirSync(join(dir, 'node_modules/.tmp'), { recursive: true })
+  writeFileSync(join(dir, 'index.html'), 'home')
+  writeFileSync(join(dir, 'assets/index-AAAAAAAA.js'), 'bundle')
+  verifyPublic(dir)
+  for (const name of ['.env', 'notes.tmp', 'assets/index-AAAAAAAA.js.map', 'node_modules/.tmp/app.tsbuildinfo']) {
+    const file = join(dir, name)
+    writeFileSync(file, 'private')
+    assert.throws(() => verifyPublic(dir), /Unexpected public file/)
+    rmSync(file)
+  }
+  symlinkSync('index.html', join(dir, 'cover.png'))
+  assert.throws(() => verifyPublic(dir), /Unexpected public file/)
+})
+
+test('Workers build checks every retained AI Worker and requires at least one', t => {
+  const cwd = mkdtempSync(join(tmpdir(), 'wallgo-workers-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  const { build } = JSON.parse(readFileSync(new URL('../cloudflare-build.json', import.meta.url), 'utf8'))
+  const check = (branch = 'workers-dist') => spawnSync('sh', ['-c', build], {
+    cwd, env: { WORKERS_CI_BRANCH: branch },
+  }).status
+  const assets = join(cwd, 'public/assets')
+  mkdirSync(assets, { recursive: true })
+  mkdirSync(join(cwd, 'public/zh-Hant/rules'), { recursive: true })
+  writeFileSync(join(cwd, 'public/index.html'), 'home')
+  writeFileSync(join(cwd, 'public/zh-Hant/rules/index.html'), 'rules')
+  assert.equal(check(), 1)
+  writeFileSync(join(assets, 'AIWorker-AAAAAAAA.js'), 'current')
+  assert.equal(check(), 0)
+  const previous = join(assets, 'AIWorker-BBBBBBBB.js')
+  writeFileSync(previous, 'previous')
+  assert.equal(check(), 0)
+  assert.equal(check('main'), 1)
+  writeFileSync(previous, '')
+  assert.equal(check(), 1)
+  writeFileSync(previous, 'previous')
+  writeFileSync(join(cwd, 'public/CNAME'), 'old domain')
+  assert.equal(check(), 1)
+})
 
 test('retain two previous releases, exclude old HTML and reject collisions', t => {
   const base = mkdtempSync(join(tmpdir(), 'wallgo-check-'))

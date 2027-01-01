@@ -68,6 +68,10 @@ The custom event schema uses `funnel_version=2` and `ui_language`. It excludes c
 
 ### Release review
 
+- Keep the Workers Builds trigger in sync with [the build command](../cloudflare-build.json). The trigger runs after retaining old assets. A single `test -s public/assets/AIWorker-*.js` fails when both current and previous Workers are present. Verify the exact command with `node --test scripts/retain-assets.check.mjs` and keep the pre-retention check in GitHub Actions.
+- Check the final public tree after retaining assets. The release script rejects unexpected paths, source maps and symbolic links. Review the allowlist when adding a new page, locale or static file.
+- For local multiplayer, check `player_count` on match events and each participating color's total on completion. Verify that browsing history, scrubbing, exporting and deleting records do not emit any match events.
+
 - Compare consenting sessions that read a guide and later reach a human first action against all consenting guide sessions. Segment by landing page, source, device, UI language and mode. Report paths with and without the tutorial separately.
 - Divide completions with a human action by first actions. For the replay rate, divide restarts by completions, filtering both to `has_human_action=1`. This measures button presses. Check for a subsequent first action to measure continued play. Divide summed AI timeouts by summed AI turns on end events. A first action counts once even if undone. An exit can be missed. Avoid joining individual GA sessions with Cloudflare traffic. Keep opt-in coverage and AI level changes in mind when comparing versions.
 - Check the static JSON-LD on each language pair. Home describes the browser game. Its guide references the same game ID and links back to the localized home in its breadcrumb. Verify the canonical URL, social image, language and title after a client-side language change too.
@@ -82,6 +86,11 @@ The custom event schema uses `funnel_version=2` and `ui_language`. It excludes c
 - The six home pages and six rules pages should declare their own 1200 × 630 PNG in Open Graph and Twitter metadata. They all use the Ink on Paper palette. Search and social platforms control when they refresh cached previews.
 
 ## Board, replay and tutorial
+
+- On a 320 × 568 phone and in landscape, the local seat buttons and the three- and four-player note must fit with and without a resume action. Activating a seat count should start play directly unless an unfinished game needs confirmation.
+- Check the static rules with scripts disabled. Compare each seat number, color name and symbol with the in-game rules. The last seat places twice, so the instruction should change even though the active color stays the same. Use Tab to reach a wall break, confirm its direction and cost, then press Enter and verify focus returns to the landing square.
+- Start three- and four-seat matches in each language. Check the placement order and make sure a wall break takes one step, consumes the correct seat's ability, and survives reload, undo and redo. Compare the final score and artwork with the last replay frame. Verify that Play Again keeps the seat count and restores everyone's break.
+- Check that a review leaves the resume slot alone. Export a board while viewing an earlier turn, then confirm the SVG shows the final position. Delete a record and recheck AI statistics. Verify that a failed history write leaves immediate review available.
 
 - Play a two-step turn with a bend. The marks must respect occupied squares and walls. A replay of a stationary wall only highlights the stone and its wall. The Worker supplies endpoints, so the displayed route follows the first shortest legal path in the move generator's direction order.
 - Replay must leave the position, active clock and Worker untouched. Test both AI colors, including consecutive placements and Red's final placement followed by its first wall. Undo and redo restore the corresponding marks. Rematches clear them. Reduced motion shows the same marks without animation.
