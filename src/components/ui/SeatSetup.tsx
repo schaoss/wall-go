@@ -5,7 +5,7 @@ import { duelLevel } from '@/lib/preferences'
 import { colorName } from '@/lib/playerNames'
 import { ALL_PLAYERS, AI_LEVELS, type AiLevel, type Seat } from '@/lib/types'
 import { configFor, type MatchConfig } from '@/store/seats'
-import { placingTurnIndex } from '@/store/actions'
+import PlacementSequence from './PlacementSequence'
 import { Wordmark } from './SiteLayout'
 import '@/assets/seats.css'
 
@@ -288,23 +288,15 @@ export default function SeatSetup({
         </div>
         <div className="seat-order">
           <span>{t('setup.order')}</span>
-          <ol className="seat-symbols">
-            {Array.from({ length: 2 * count }, (_, i) => {
-              const index = placingTurnIndex(i, count)
-              const seat = seats[index]
-              return (
-                <li key={i}>
-                  <i data-player={seat.side} aria-hidden="true" />
-                  {index + 1}
-                  <span className="sr-only">
-                    {seat.controller === 'ai'
-                      ? ' AI ' + t('menu.ai.levels.' + seat.level)
-                      : t('setup.human')}
-                  </span>
-                </li>
-              )
+          <PlacementSequence
+            labels={seats.map((seat) => {
+              const who =
+                seat.controller === 'ai'
+                  ? 'AI ' + t('menu.ai.levels.' + seat.level)
+                  : t('setup.human')
+              return colorName(t, seat.side) + ' ' + who
             })}
-          </ol>
+          />
         </div>
         <p id="setup-rules">{count === 2 ? t('multi.duelNote') : t('multi.note')}</p>
         <button

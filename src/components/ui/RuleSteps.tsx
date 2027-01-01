@@ -1,6 +1,6 @@
 import type { Language } from '@/site'
 import { ALL_PLAYERS } from '@/lib/types'
-import { placingTurnIndex } from '@/store/actions'
+import PlacementSequence from './PlacementSequence'
 
 export function BreakIcon() {
   return (
@@ -99,22 +99,12 @@ function PlacementOrder({ count, language }: { count?: number; language: Languag
           </li>
         ))}
       </ul>
-      {(count ? [count] : [2, 3, 4]).map((n) => {
-        const order = Array.from({ length: n * 2 }, (_, i) => placingTurnIndex(i, n))
-        return (
-          <div className="placement" key={n} data-players={n}>
-            <span>{count ? setup.order : multi.players.replace('{{count}}', String(n))}</span>
-            <span className="sequence seat-symbols" aria-hidden="true">
-              {order.map((idx, turn) => (
-                <span key={turn}>
-                  <i data-player={ALL_PLAYERS[idx]} />
-                </span>
-              ))}
-            </span>
-            <span className="sr-only">{order.map((idx) => colors[idx]).join(', ')}</span>
-          </div>
-        )
-      })}
+      {(count ? [count] : [2, 3, 4]).map((n) => (
+        <div className="placement" key={n} data-players={n}>
+          <span>{count ? setup.order : multi.players.replace('{{count}}', String(n))}</span>
+          <PlacementSequence labels={colors.slice(0, n)} />
+        </div>
+      ))}
     </div>
   )
 }

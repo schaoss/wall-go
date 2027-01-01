@@ -410,7 +410,7 @@ h3,
   gap: 3px 12px;
 }
 .setup-order li,
-.setup-order .sequence > span {
+.sequence.seat-symbols > span {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -424,15 +424,15 @@ h3,
 .setup-order .placement > span:first-child {
   min-width: 6em;
 }
-.setup-order .sequence {
+.sequence.seat-symbols {
   gap: 4px;
   color: var(--muted);
 }
-.setup-order .sequence i {
+.sequence.seat-symbols i {
   width: 14px;
   height: 14px;
 }
-.setup-order .sequence > span + span::before {
+.sequence.seat-symbols > span + span::before {
   content: '';
   width: 6px;
   height: 6px;
@@ -447,7 +447,7 @@ h3,
   }
 }
 @media (forced-colors: active) {
-  .setup-order .seat-symbols i {
+  .seat-symbols i {
     forced-color-adjust: none;
     background: CanvasText;
   }

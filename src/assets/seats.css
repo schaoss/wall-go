@@ -12,8 +12,7 @@
 .seat-count,
 .seat-count > div,
 .duel-presets,
-.seat-order,
-.seat-order li {
+.seat-order {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -185,19 +184,6 @@
   gap: 3px;
   color: var(--muted);
 }
-.seat-order ol {
-  gap: 9px;
-  flex-wrap: wrap;
-}
-.seat-order li {
-  gap: 3px;
-  color: var(--ink);
-  font-size: 14px;
-}
-.seat-order i {
-  width: 10px;
-  height: 10px;
-}
 .seat-bottom p {
   font-size: 13px;
   color: var(--muted);
@@ -299,9 +285,6 @@
   .seat-bottom {
     gap: 5px;
   }
-  .seat-order ol {
-    gap: 6px;
-  }
   .seat-switch button {
     font-size: 13px;
   }
@@ -356,17 +339,6 @@
   .seat-switch {
     padding: 1px;
   }
-  .seat-order ol {
-    gap: 3px;
-  }
-  .seat-order li {
-    gap: 2px;
-    font-size: 12px;
-  }
-  .seat-order i {
-    width: 9px;
-    height: 9px;
-  }
   .seat-summary .all-human {
     max-width: 44%;
   }
@@ -419,9 +391,6 @@
   }
   .seat-row {
     padding-block: 1px;
-  }
-  .seat-order ol {
-    gap: 5px;
   }
   .seat-summary {
     font-size: 13px;

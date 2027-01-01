@@ -183,8 +183,16 @@ test('all six languages fit four seat controls and the longest level on small sc
     await page.goto('/' + lang)
     await page.locator('.mode.new-game').click()
     const more = page.locator('.seat-count button').last()
-    await more.click()
-    await more.click()
+    const preview = page.locator('.seat-order')
+    for (const order of ['RBBR', 'RBGGBR', 'RBGYYGBR']) {
+      if (order !== 'RBBR') await more.click()
+      const sequence = preview.locator('.sequence')
+      await expect(sequence).toBeVisible()
+      expect(await preview.innerText()).not.toMatch(/\d/)
+      expect(
+        await sequence.locator('i').evaluateAll((icons) => icons.map((i) => i.dataset.player)),
+      ).toEqual([...order])
+    }
     await picker(page, 'Y').click()
     await page.locator('[data-level=beginner]').click()
     for (const [width, height] of [
@@ -228,6 +236,9 @@ test('adding a seat copies only the current last row and all-human games keep th
   await more.click()
   await expect(picker(page, 'Y')).toContainText('Beginner')
   await expect(picker(page, 'B')).toContainText('Hard')
+  expect(await page.locator('.seat-order').ariaSnapshot()).toContain(
+    'Red Human, Blue AI 👾 Hard, Green AI 🌱 Beginner, Yellow AI 🌱 Beginner',
+  )
   await button(page, 'Fewer players').click()
   await page.getByRole('button', { name: /3P Green.*Human/ }).click()
   await more.click()
