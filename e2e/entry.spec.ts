@@ -72,6 +72,9 @@ test('rules are readable and linked in all languages without scripts', async ({
       expect(JSON.parse(json!)).toMatchObject({
         url,
         inLanguage: lang.code,
+        headline: ruleCopy[lang.code].heading,
+        author: { '@id': origin + '#author', url: 'https://garyc.fyi/' },
+        isAccessibleForFree: true,
         image: origin + image,
         '@type': 'WebPage',
         '@id': url + '#webpage',

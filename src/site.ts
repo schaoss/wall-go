@@ -39,19 +39,32 @@ export function detectLanguage(preferences: readonly string[]) {
 export function localize(
   doc: Document,
   lang: Language,
-  guide?: { title: string; description: string; alt: string },
+  guide?: { title: string; description: string; alt: string; heading: string },
 ) {
   const { title, description, alt } = guide ?? lang.translation.seo
   const home = origin + directory(lang)
-  const url = home + (guide ? 'rules/' : '')
+  const rulesUrl = home + 'rules/'
+  const url = guide ? rulesUrl : home
   doc.documentElement.lang = lang.code
   doc.title = title
   doc.querySelector('link[rel=canonical]')!.setAttribute('href', url)
   const image = origin + shareImage(lang, !!guide)
   const json = doc.querySelector('script[type="application/ld+json"]')
   if (json) {
-    const author = { '@type': 'Person', name: 'Gary Chu', url: 'https://garyc.fyi/' }
-    const game = { '@type': 'VideoGame', '@id': origin + '#game', name: 'Wall Go', url: origin }
+    const author = {
+      '@type': 'Person',
+      '@id': origin + '#author',
+      name: 'Gary Chu',
+      url: 'https://garyc.fyi/',
+    }
+    // All translations describe the same game. The play and help links are local to each edition.
+    const game = {
+      '@type': 'VideoGame',
+      '@id': origin + '#game',
+      name: 'Wall Go',
+      alternateName: lang.translation.menu.title.split(' · ')[1],
+      url: origin,
+    }
     json.textContent = JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'WebPage',
@@ -60,6 +73,7 @@ export function localize(
       url,
       description,
       inLanguage: lang.code,
+      isAccessibleForFree: true,
       image,
       primaryImageOfPage: {
         '@type': 'ImageObject',
@@ -77,6 +91,8 @@ export function localize(
       },
       ...(guide
         ? {
+            headline: guide.heading,
+            author,
             about: game,
             breadcrumb: {
               '@type': 'BreadcrumbList',
@@ -92,8 +108,17 @@ export function localize(
               creator: author,
               description,
               image,
+              applicationCategory: 'GameApplication',
+              genre: ['Board game', 'Strategy'],
               gamePlatform: 'Web browser',
               isAccessibleForFree: true,
+              offers: { '@type': 'Offer', price: 0, url: home },
+              softwareHelp: {
+                '@type': 'WebPage',
+                '@id': rulesUrl + '#webpage',
+                url: rulesUrl,
+                inLanguage: lang.code,
+              },
               numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 4 },
               playMode: ['https://schema.org/SinglePlayer', 'https://schema.org/MultiPlayer'],
               inLanguage: languages.map(({ code }) => code),

@@ -45,7 +45,9 @@ test('six indexable language pages work without client scripts', async ({
       }
       const card = await request.get('/' + shareImage(language))
       const json = await page.locator('script[type="application/ld+json"]').textContent()
-      expect(JSON.parse(json!)).toMatchObject({
+      const data = JSON.parse(json!)
+      expect(data).toMatchObject({
+        '@context': 'https://schema.org',
         '@type': 'WebPage',
         '@id': url + '#webpage',
         url,
@@ -60,20 +62,32 @@ test('six indexable language pages work without client scripts', async ({
         isPartOf: {
           '@type': 'WebSite',
           '@id': origin + '#site',
-          author: { url: 'https://garyc.fyi/' },
+          author: { '@id': origin + '#author', url: 'https://garyc.fyi/' },
         },
         mainEntity: {
           '@type': 'VideoGame',
           '@id': origin + '#game',
           name: 'Wall Go',
+          creator: { '@id': origin + '#author' },
+          applicationCategory: 'GameApplication',
+          genre: ['Board game', 'Strategy'],
           gamePlatform: 'Web browser',
           isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: 0, url },
+          softwareHelp: {
+            '@type': 'WebPage',
+            '@id': url + 'rules/#webpage',
+            url: url + 'rules/',
+            inLanguage: language.code,
+          },
           numberOfPlayers: { '@type': 'QuantitativeValue', minValue: 1, maxValue: 4 },
           description: seo.description,
           playMode: ['https://schema.org/SinglePlayer', 'https://schema.org/MultiPlayer'],
           inLanguage: languages.map(({ code }) => code),
         },
       })
+      if (language.code === 'en') expect(data.mainEntity).not.toHaveProperty('alternateName')
+      else expect(menu.title).toBe('Wall Go · ' + data.mainEntity.alternateName)
       await expect(page.locator('a[href*="ko-fi.com"]')).toHaveCount(0)
       expect(card.status()).toBe(200)
       const png = await card.body()
@@ -121,7 +135,12 @@ test('locale links override a saved preference and switching keeps the same turn
   expect(JSON.parse(json!)).toMatchObject({
     url: origin,
     inLanguage: 'en',
-    mainEntity: { '@id': origin + '#game', image: origin + 'share.png' },
+    mainEntity: {
+      '@id': origin + '#game',
+      image: origin + 'share.png',
+      offers: { url: origin },
+      softwareHelp: { '@id': origin + 'rules/#webpage', inLanguage: 'en' },
+    },
   })
   await expect(page.getByTestId('countdown')).toHaveText(/^0:[45]\d$/)
   await expect(page.getByTestId('instruction')).toContainText('Blue places a second stone')
