@@ -42,7 +42,7 @@ test('rules are readable and linked in all languages without scripts', async ({
       await page.locator('.static-start > a').click()
       await expect(page).toHaveURL('/' + path)
       await expect(page.locator('h1')).toHaveText(ruleCopy[lang.code].heading)
-      const { rule, multi } = lang.translation
+      const { rule, multi, game } = lang.translation
       const steps = page.locator('.guide-steps')
       await expect(steps.locator('section')).toHaveCount(4)
       await expect(steps.locator('details, .house-note')).toHaveCount(0)
@@ -59,17 +59,33 @@ test('rules are readable and linked in all languages without scripts', async ({
       ]) {
         await expect(steps).toContainText(text)
       }
-      await expect(steps.locator('.setup-order li')).toHaveCount(4)
+      const colors = [game.red, game.blue, multi.green, multi.yellow]
+      await expect(steps.locator('.setup-order li')).toHaveText(colors)
       for (const count of [2, 3, 4]) {
         const row = steps.locator('[data-players="' + count + '"]')
         await expect(row).toContainText(multi.players.replace('{{count}}', String(count)))
-        const order = [1, 2, 3, 4].slice(0, count)
-        await expect(row.locator('.sequence')).toHaveText(
-          [...order, ...order.reverse()].join(' → '),
-        )
+        const sequence = row.locator('.sequence')
+        const seats = [0, 1, 2, 3].slice(0, count)
+        const order = [...seats, ...[...seats].reverse()]
+        await expect(sequence).toHaveAttribute('aria-hidden', 'true')
+        await expect(sequence).toHaveText('')
+        await expect(sequence.locator('i').first()).toBeVisible()
+        expect(
+          await sequence.locator('i').evaluateAll((icons) => icons.map((i) => i.dataset.player)),
+        ).toEqual(order.map((i) => 'RBGY'[i]))
+        expect(await row.ariaSnapshot()).toContain(order.map((i) => colors[i]).join(', '))
       }
       await expect(steps.locator('.break-legend')).toHaveCount(1)
       await expect(page.locator('.guide-score')).toContainText(ruleCopy[lang.code].points)
+      const otherPlayer = {
+        en: 'another player’s stone',
+        es: 'una ficha de otro jugador',
+        ja: '他のプレイヤーの石',
+        ko: '다른 플레이어의 돌',
+        'zh-Hans': '其他玩家的棋子',
+        'zh-Hant': '其他玩家的棋子',
+      }
+      await expect(page.locator('.guide-score')).toContainText(otherPlayer[lang.code])
       await expect(page.locator('.guide-faq h3')).toHaveCount(4)
       await expect(page.locator('a[data-guide-link]')).toHaveCount(4)
       await expect(page.locator('a[href*="ko-fi.com"]')).toHaveCount(0)

@@ -22,7 +22,7 @@ export const ruleCopy: Record<Language['code'], Guide> = {
     heading: '牆壁圍棋怎麼玩？',
     example: '領地計分範例',
     points:
-      '紅方圍住左上角的 2×2 區域。棋子占一格，另有三格空地，一共 4 分。若仍有通路連到藍子，這一區就還沒確定歸屬。',
+      '紅方圍住左上角的 2×2 區域。棋子占一格，另有三格空地，一共 4 分。若仍有通路連到其他玩家的棋子，這一區就還沒確定歸屬。',
     tips: '第一次對局常見問題',
     faq: [
       ['可以原地築牆嗎？', '可以。選好棋子後，直接點旁邊的牆線或方向按鈕。築牆就會結束這一手。'],
@@ -48,7 +48,7 @@ export const ruleCopy: Record<Language['code'], Guide> = {
     heading: '墙壁围棋怎么玩？',
     example: '领地计分示例',
     points:
-      '红方围住左上角的 2×2 区域。棋子占一格，另有三格空地，共 4 分。如果还有通路连到蓝子，这一区的归属就还没确定。',
+      '红方围住左上角的 2×2 区域。棋子占一格，另有三格空地，共 4 分。如果还有通路连到其他玩家的棋子，这一区的归属就还没确定。',
     tips: '新手常见问题',
     faq: [
       ['可以原地筑墙吗？', '可以。选好棋子后，直接点旁边的墙线或方向按钮。筑墙就会结束这一回合。'],
@@ -74,7 +74,7 @@ export const ruleCopy: Record<Language['code'], Guide> = {
     heading: 'How to play Wall Go',
     example: 'Scoring example',
     points:
-      'Red has sealed a 2×2 corner. One square holds a red stone and three are empty. All four score, for 4 points. If a path still leads to a blue stone, the region is contested.',
+      'Red has sealed a 2×2 corner. One square holds a red stone and three are empty. All four score, for 4 points. If a path still leads to another player’s stone, the region is contested.',
     tips: 'Questions from new players',
     faq: [
       [
@@ -103,7 +103,7 @@ export const ruleCopy: Record<Language['code'], Guide> = {
     heading: 'Cómo jugar a Wall Go',
     example: 'Ejemplo de puntuación',
     points:
-      'Rojo ha cerrado una esquina de 2×2. Una casilla tiene una ficha roja y las otras tres están vacías. Las cuatro cuentan y suman 4 puntos. Si aún hay un camino hasta una ficha azul, la zona sigue en disputa.',
+      'Rojo ha cerrado una esquina de 2×2. Una casilla tiene una ficha roja y las otras tres están vacías. Las cuatro cuentan y suman 4 puntos. Si aún hay un camino hasta una ficha de otro jugador, la zona sigue en disputa.',
     tips: 'Preguntas frecuentes',
     faq: [
       [
@@ -132,7 +132,7 @@ export const ruleCopy: Record<Language['code'], Guide> = {
     heading: 'ウォール碁の遊び方',
     example: '得点計算の例',
     points:
-      '赤が左上の2×2の区画を囲みました。赤い石がある1マスと空き3マスで、合計4点です。青い石まで道がつながっていれば、まだ赤の陣地にはなりません。',
+      '赤が左上の2×2の区画を囲みました。赤い石がある1マスと空き3マスで、合計4点です。他のプレイヤーの石まで道がつながっていれば、まだ赤の陣地にはなりません。',
     tips: 'よくある質問',
     faq: [
       [
@@ -161,7 +161,7 @@ export const ruleCopy: Record<Language['code'], Guide> = {
     heading: '벽 바둑 하는 법',
     example: '점수 계산 예시',
     points:
-      '빨강이 왼쪽 위의 2×2 영역을 둘러쌌습니다. 빨간 돌이 있는 한 칸과 빈 세 칸을 합해 4점입니다. 파란 돌까지 길이 이어져 있다면 아직 빨강의 영역이 아닙니다.',
+      '빨강이 왼쪽 위의 2×2 영역을 둘러쌌습니다. 빨간 돌이 있는 한 칸과 빈 세 칸을 합해 4점입니다. 다른 플레이어의 돌까지 길이 이어져 있다면 아직 빨강의 영역이 아닙니다.',
     tips: '자주 묻는 질문',
     faq: [
       [

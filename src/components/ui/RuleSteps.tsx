@@ -91,21 +91,25 @@ function PlacementOrder({ count, language }: { count?: number; language: Languag
   const colors = [game.red, game.blue, multi.green, multi.yellow]
   return (
     <div className="setup-order">
-      <ol className="seat-symbols">
+      <ul className="seat-symbols">
         {ALL_PLAYERS.slice(0, count ?? 4).map((side, idx) => (
           <li key={side}>
             <i data-player={side} aria-hidden="true" />
-            {idx + 1} {colors[idx]}
+            {colors[idx]}
           </li>
         ))}
-      </ol>
+      </ul>
       {(count ? [count] : [2, 3, 4]).map((n) => {
         const order = Array.from({ length: n * 2 }, (_, i) => placingTurnIndex(i, n))
         return (
           <div className="placement" key={n} data-players={n}>
             <span>{count ? setup.order : multi.players.replace('{{count}}', String(n))}</span>
-            <span className="sequence" aria-hidden="true">
-              {order.map((idx) => idx + 1).join(' → ')}
+            <span className="sequence seat-symbols" aria-hidden="true">
+              {order.map((idx, turn) => (
+                <span key={turn}>
+                  <i data-player={ALL_PLAYERS[idx]} />
+                </span>
+              ))}
             </span>
             <span className="sr-only">{order.map((idx) => colors[idx]).join(', ')}</span>
           </div>

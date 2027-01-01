@@ -18,24 +18,27 @@ for (const count of [3, 4]) {
     await expect(page.getByRole('grid')).toHaveAccessibleName(/Tab to build or break a wall/)
     await page.locator('.controls .action-link').click()
     const rules = page.getByRole('dialog')
-    await expect(rules.locator('.setup-order li')).toHaveText(
-      ['1 Red', '2 Blue', '3 Green', '4 Yellow'].slice(0, count),
-    )
+    const colors = ['Red', 'Blue', 'Green', 'Yellow'].slice(0, count)
+    await expect(rules.locator('.setup-order li')).toHaveText(colors)
     await expect(rules.locator('.house-note')).toHaveCount(0)
     await expect(rules.locator('.rule-sections section')).toHaveCount(4)
     await expect(rules).not.toContainText('Walls are permanent')
     await expect(rules.locator('.break-legend')).toContainText('one step')
-    await expect(page.getByRole('dialog')).toContainText(
-      count === 3 ? '1 → 2 → 3 → 3 → 2 → 1' : '1 → 2 → 3 → 4 → 4 → 3 → 2 → 1',
+    const sides = 'RBGY'.slice(0, count).split('')
+    const order = [...sides, ...[...sides].reverse()]
+    await expect(rules.locator('.placement')).toHaveAttribute('data-players', String(count))
+    expect(
+      await rules.locator('.sequence i').evaluateAll((icons) => icons.map((i) => i.dataset.player)),
+    ).toEqual(order)
+    expect(await rules.locator('.placement').ariaSnapshot()).toContain(
+      [...colors, ...[...colors].reverse()].join(', '),
     )
     await page.keyboard.press('Escape')
     const cell = (xy: string) => page.getByTestId('cell-' + xy)
     const stones = match.locator('.stone')
-    const sides = 'RBGY'.slice(0, count).split('')
     await expect(stones).toHaveCount(0)
     const first = ['0-0', '6-0', '6-6', '0-6'].slice(0, count)
     const positions = first.concat(['1-5', '5-5', '5-1', '0-5'].slice(-count))
-    const order = [...sides, ...[...sides].reverse()]
     for (const [i, pos] of positions.entries()) {
       await expect(match).toHaveAttribute('data-turn', order[i])
       if (i === count) {
