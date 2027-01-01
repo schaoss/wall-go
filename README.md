@@ -53,7 +53,7 @@ The [WallZero rules overview](https://arxiv.org/html/2606.17847v1#S2.SS1) descri
 
 ### Languages
 
-Use the globe to change languages. Switching languages keeps you on the same page, even in the middle of a turn.
+Each link opens in its own language. The English home page offers a shortcut to your saved language or browser preference. Use the globe to switch languages at any time, even in the middle of a turn.
 
 [English](https://wallgo.garyc.fyi/) · [Spanish](https://wallgo.garyc.fyi/es/) · [Japanese](https://wallgo.garyc.fyi/ja/) · [Korean](https://wallgo.garyc.fyi/ko/) · [Simplified Chinese](https://wallgo.garyc.fyi/zh-Hans/) · [Traditional Chinese](https://wallgo.garyc.fyi/zh-Hant/)
 

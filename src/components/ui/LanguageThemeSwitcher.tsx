@@ -1,24 +1,31 @@
 import { transitionTheme } from '../../lib/transitionTheme'
 import { boardStyles } from '../../lib/boardStyles'
 import BoardStylePicker, { PickerIcon } from './BoardStylePicker'
-import { writePreference } from '../../lib/preferences'
+import { readPreference, writePreference } from '../../lib/preferences'
 import { useTranslation } from 'react-i18next'
 import { useEffect, useRef, useState } from 'react'
 import { useSiteTheme } from '../../lib/useSiteTheme'
-import { directory, languages, type Language } from '../../site'
+import { detectLanguage, directory, languages, type Language } from '../../site'
 
 export default function LanguageThemeSwitcher({
   clock,
+  suggestLanguage = false,
   guide = false,
   dark,
   setDark,
 }: {
   clock?: string
+  suggestLanguage?: boolean
   guide?: boolean
   dark: boolean
   setDark: (d: boolean | ((d: boolean) => boolean)) => void
 }) {
   const { i18n, t } = useTranslation()
+  const preferred =
+    suggestLanguage && i18n.language === 'en' && typeof window !== 'undefined'
+      ? detectLanguage([readPreference('i18nextLng') || '', ...navigator.languages])
+      : 'en'
+  const suggestion = preferred !== 'en' && languages.find((lang) => lang.code === preferred)
   // A reader may have already opened the static menu on a slow connection.
   const [open, setOpen] = useState(
     () => guide && !!document.querySelector('#guide-tools details[open]'),
@@ -41,8 +48,25 @@ export default function LanguageThemeSwitcher({
     setOpen(false)
     trigger.current?.focus()
   }
+  function selectLanguage(code: string) {
+    i18n.changeLanguage(code)
+    close()
+  }
   return (
     <div className="flex gap-1 items-center">
+      {suggestion && (
+        <button
+          type="button"
+          className="language-suggestion"
+          lang={suggestion.code}
+          onClick={() => {
+            writePreference('i18nextLng', suggestion.code)
+            selectLanguage(suggestion.code)
+          }}
+        >
+          {suggestion.label}
+        </button>
+      )}
       <BoardStylePicker clock={clock} />
       <button
         type="button"
@@ -78,14 +102,7 @@ export default function LanguageThemeSwitcher({
           <LanguageIcon />
         </button>
         <nav hidden={!open} aria-label={t('nav.language')} className="language-list">
-          <LanguageLinks
-            current={i18n.language}
-            guide={guide}
-            onSelect={(code) => {
-              i18n.changeLanguage(code)
-              close()
-            }}
-          />
+          <LanguageLinks current={i18n.language} guide={guide} onSelect={selectLanguage} />
         </nav>
       </div>
     </div>

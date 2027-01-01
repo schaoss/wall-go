@@ -112,8 +112,8 @@
     "loading": "Cargando partida…",
     "failed": "No se pudo cargar el juego.",
     "retry": "Reintentar",
-    "title": "Wall Go | De 2 a 4 jugadores en un dispositivo o contra la IA",
-    "description": "Levanta muros y gana terreno en un tablero de 7×7. Juega gratis en un dispositivo con 2 a 4 jugadores o elige entre cuatro niveles de IA. Repasa cada turno.",
+    "title": "Wall Go | Juego de estrategia gratis para 2–4 jugadores o IA",
+    "description": "Juega gratis a Wall Go en el navegador. De 2 a 4 personas pueden compartir un dispositivo. También puedes jugar contra la IA en cuatro niveles y repasar cada turno.",
     "alt": "Tablero de Wall Go con fichas y muros rojos y azules",
     "enable": "Activa JavaScript para jugar."
   },

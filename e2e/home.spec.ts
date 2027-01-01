@@ -116,6 +116,59 @@ test('six indexable language pages work without client scripts', async ({
   }
 })
 
+test('the root offers a language shortcut without changing its URL or metadata', async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({
+    baseURL,
+    locale: 'zh-TW',
+    viewport: { width: 320, height: 568 },
+  })
+  try {
+    await page.goto('/?source=check#play')
+    const suggestion = page.locator('.language-suggestion')
+    await expect(suggestion).toHaveText('繁體中文')
+    await expect(page).toHaveURL('/?source=check#play')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', origin)
+    const json = page.locator('script[type="application/ld+json"]')
+    expect(JSON.parse((await json.textContent())!)).toMatchObject({ url: origin, inLanguage: 'en' })
+    await suggestion.click()
+    await expect(page).toHaveURL('/zh-Hant/?source=check#play')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hant')
+    await expect(suggestion).toHaveCount(0)
+    expect(await page.evaluate(() => localStorage.getItem('i18nextLng'))).toBe('zh-Hant')
+    await page.goto('/ja/')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja')
+    await expect(suggestion).toHaveCount(0)
+    await page.locator('header [data-start=language]').click()
+    await page.getByRole('link', { name: 'English' }).click()
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(suggestion).toHaveCount(0)
+  } finally {
+    await page.close()
+  }
+})
+
+test('a saved language takes priority in the shortcut and fits beside the controls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/')
+  for (const lang of languages.filter((l) => l.code !== 'en')) {
+    await page.evaluate((code) => localStorage.setItem('i18nextLng', code), lang.code)
+    await page.goto('/')
+    const suggestion = page.locator('.language-suggestion')
+    await expect(suggestion).toHaveText(lang.label)
+    await expect(suggestion).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('header [data-start=language]')).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.home-links')).toBeInViewport({ ratio: 1 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  }
+})
+
 test('locale links override a saved preference and switching keeps the same turn', async ({
   page,
 }) => {

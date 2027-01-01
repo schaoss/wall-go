@@ -89,6 +89,31 @@ a:is(:hover, :focus-visible) .link-label::after {
   min-width: 42px;
   padding-inline: 9px;
 }
+.language-suggestion {
+  color: var(--brand);
+  background: var(--hover);
+  border-radius: var(--curve);
+  padding-inline: 10px;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.language-suggestion:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 400px) {
+  .welcome header:has(.language-suggestion) .rules-link svg {
+    display: none;
+  }
+  .welcome header:has(.language-suggestion) .rules-link {
+    font-size: 0.84rem;
+    padding-right: 2px;
+  }
+  .language-suggestion {
+    padding-inline: 5px;
+    font-size: 0.81rem;
+  }
+}
 .tool:hover,
 .rules-link:hover,
 .back:hover {

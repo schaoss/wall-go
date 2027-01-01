@@ -16,9 +16,9 @@ type Guide = {
 export const ruleCopy: Record<Language['code'], Guide> = {
   'zh-Hant': {
     alt: 'Wall Go 遊戲規則說明，7×7 棋盤上的紅藍棋子與牆',
-    title: '牆壁圍棋怎麼玩？Wall Go 圖解規則、計分與同分判定',
+    title: '牆壁圍棋怎麼玩？Wall Go 2–4 人規則、計分與破牆圖解',
     description:
-      '圖解 7×7 牆壁圍棋的開局順序、移動與築牆規則、90 秒回合限制，以及領地計分與同分判定方式。',
+      '圖解牆壁圍棋的開局順序、移動與築牆方式。看範例學會計算領地、判定同分勝負，了解三人和四人局何時能破牆。',
     heading: '牆壁圍棋怎麼玩？',
     example: '領地計分範例',
     points:
@@ -42,9 +42,9 @@ export const ruleCopy: Record<Language['code'], Guide> = {
   },
   'zh-Hans': {
     alt: 'Wall Go 游戏规则说明，7×7 棋盘上的红蓝棋子与墙',
-    title: '墙壁围棋怎么玩？Wall Go 图解规则、计分与平局判定',
+    title: '墙壁围棋怎么玩？Wall Go 2–4 人规则、计分与破墙图解',
     description:
-      '图解 7×7 墙壁围棋的开局顺序、移动与筑墙规则、90 秒回合限制，以及领地计分与平局判定方式。',
+      '图解墙壁围棋的开局顺序、移动和筑墙规则。通过例子学会计算领地、判断同分时的胜负，了解三人和四人对局如何破墙。',
     heading: '墙壁围棋怎么玩？',
     example: '领地计分示例',
     points:
@@ -68,9 +68,9 @@ export const ruleCopy: Record<Language['code'], Guide> = {
   },
   en: {
     alt: 'Wall Go game rules with red and blue stones and walls on a 7×7 board',
-    title: 'How to play Wall Go | Illustrated rules, scoring and tiebreaks',
+    title: 'How to play Wall Go | Rules and scoring for 2–4 players',
     description:
-      'Learn how to play Wall Go on a 7×7 board. Illustrated rules explain the opening, movement, walls, the 90-second turn limit, scoring and tiebreaks.',
+      'See how Wall Go works with illustrated examples of placement, movement, walls and scoring. Learn when you can break a wall in a 3- or 4-player game and how ties are settled.',
     heading: 'How to play Wall Go',
     example: 'Scoring example',
     points:
@@ -97,9 +97,9 @@ export const ruleCopy: Record<Language['code'], Guide> = {
   },
   es: {
     alt: 'Reglas de Wall Go con fichas y muros rojos y azules en un tablero de 7×7',
-    title: 'Cómo jugar a Wall Go | Reglas ilustradas, puntuación y desempate',
+    title: 'Cómo jugar a Wall Go | Reglas y puntuación para 2–4 jugadores',
     description:
-      'Aprende a jugar a Wall Go en un tablero de 7×7. La guía ilustrada explica la colocación inicial, los movimientos, los muros, el límite de 90 segundos, la puntuación y el desempate.',
+      'Aprende a colocar fichas, levantar muros y contar puntos con ejemplos ilustrados. Descubre cómo se resuelven los empates y cuándo romper un muro en partidas de 3 o 4.',
     heading: 'Cómo jugar a Wall Go',
     example: 'Ejemplo de puntuación',
     points:
@@ -126,9 +126,9 @@ export const ruleCopy: Record<Language['code'], Guide> = {
   },
   ja: {
     alt: 'Wall Go のゲームルールと、赤と青の石と壁を配置した7×7の盤面',
-    title: 'ウォール碁の遊び方｜Wall Go の図解ルール・得点計算・同点時の判定',
+    title: 'ウォール碁の遊び方｜Wall Go の2〜4人用ルールと得点計算',
     description:
-      '7×7の盤で遊ぶウォール碁のルールを図解。石を置く順番、移動と壁の作り方、90秒の制限時間、陣地の数え方、同点時の判定を解説します。',
+      '石を置く順番や動かし方、壁の作り方を図解。陣地の数え方や同点時の勝敗に加え、3人戦と4人戦で壁を壊せる条件も紹介します。',
     heading: 'ウォール碁の遊び方',
     example: '得点計算の例',
     points:
@@ -155,9 +155,9 @@ export const ruleCopy: Record<Language['code'], Guide> = {
   },
   ko: {
     alt: 'Wall Go 게임 규칙 안내와 빨간색과 파란색 돌과 벽이 놓인 7×7 게임판',
-    title: '벽 바둑 하는 법 | Wall Go 그림 규칙과 점수 계산, 동점 판정',
+    title: '벽 바둑 하는 법 | Wall Go 2~4인 규칙과 점수 계산',
     description:
-      '7×7 벽 바둑의 규칙을 그림으로 알아보세요. 돌을 놓는 순서, 이동과 벽 세우기, 90초 제한 시간, 영역 점수 계산과 동점 판정을 설명합니다.',
+      '돌을 놓는 순서와 이동 방법, 벽을 세우는 법을 그림으로 알아보세요. 영역 점수 계산과 동점 판정, 3인 및 4인 대전에서 벽을 부수는 방법도 설명합니다.',
     heading: '벽 바둑 하는 법',
     example: '점수 계산 예시',
     points:

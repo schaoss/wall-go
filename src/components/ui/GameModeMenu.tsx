@@ -100,7 +100,10 @@ export default function GameModeMenu({
   const closeHistory = usePanelHistory('history', showHistory, () => setShowHistory(false))
 
   return (
-    <SiteLayout language={language} tools={<LanguageThemeSwitcher dark={dark} setDark={setDark} />}>
+    <SiteLayout
+      language={language}
+      tools={<LanguageThemeSwitcher suggestLanguage dark={dark} setDark={setDark} />}
+    >
       <main className={'start-grid' + (showAiSelect ? ' choosing' : saved ? ' resuming' : '')}>
         <section className="intro">
           <h1>
