@@ -1,3 +1,4 @@
+import { startLocal } from './start'
 import { expect, test } from '@playwright/test'
 
 test('only the production domain loads the Cloudflare beacon', async ({ page, request }) => {
@@ -36,7 +37,7 @@ test('the Google tag is opt-in, revocable and limited to the production host', a
   await page.goto('/')
   await page.evaluate(() => localStorage.setItem('wallgo.analytics', 'yes'))
   await page.reload()
-  await expect(page.locator('.mode.ai')).toBeVisible()
+  await expect(page.locator('.mode.new-game')).toBeVisible()
   expect(tags).toBe(0)
   await page.goto(origin + '/rules/')
   await page.locator('.privacy-open').click()
@@ -53,13 +54,13 @@ test('the Google tag is opt-in, revocable and limited to the production host', a
   expect(await eventNames()).toEqual(['page_view'])
   await page.locator('.home-link').click()
   await expect.poll(() => tags).toBe(2)
-  await page.locator('.mode.ai').click()
+  await page.locator('.mode.new-game').click()
   await page.locator('.options .back').click()
-  await expect(page.locator('.mode.ai')).toBeVisible()
+  await expect(page.locator('.mode.new-game')).toBeVisible()
   expect(await eventNames()).toEqual(['page_view', 'mode_select', 'setup_cancel'])
   await page.locator('.privacy-open').click()
   await page.locator('[data-privacy=no]').click()
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   await page.getByTestId('cell-0-0').locator('button').click()
   expect(await eventNames()).toEqual(['page_view', 'mode_select', 'setup_cancel'])
   await page.reload()

@@ -10,11 +10,11 @@ console.log(
     cards: languages.map((lang) => ({
       file: shareImage(lang),
       guideFile: shareImage(lang, true),
-      topics: lang.translation.rule.content.split('\n\n').map((part) => part.split('\n')[0]),
+      topics: [lang.translation.rule.move, lang.translation.rule.score],
       rules: lang.translation.rule.title,
       lang: lang.code,
       title: lang.translation.menu.title.split(' · ')[1] ?? 'Territory Game',
-      modes: lang.translation.menu.mode,
+      hint: lang.translation.setup.hint.split(/ · |・/),
     })),
   }),
 )

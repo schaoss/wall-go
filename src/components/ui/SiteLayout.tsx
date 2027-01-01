@@ -29,7 +29,7 @@ export default function SiteLayout({
       <header>
         {guide ? (
           <a
-            href={home + '#rules-play'}
+            href={home}
             className="home-link"
             data-guide-link="home"
             aria-label={'Wall Go · ' + menu.home}

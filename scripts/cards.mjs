@@ -13,7 +13,7 @@ const browser = await chromium.launch({
 })
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
-  for (const { lang, title, modes, file, guideFile, topics, rules } of cards) {
+  for (const { lang, title, hint, file, guideFile, topics, rules } of cards) {
     await page.setContent(`<!doctype html><html lang="${lang}"><meta charset="utf-8"><style>
  *{box-sizing:border-box}
  body{margin:0;width:1200px;height:630px;background:#f6f0e3;color:#292d2b;display:flex;align-items:center;padding:0 50px 0 80px}
@@ -35,8 +35,8 @@ try {
  </style>
  <body><main><header>7 × 7</header><h1>Wall <span>Go</span></h1><h2></h2><footer><span></span><i></i><span></span></footer></main>${board}</body></html>`)
     for (const [output, heading, left, right] of [
-      [file, title, modes.pvp, modes.ai],
-      [guideFile, rules, topics[1], topics[3]],
+      [file, title, ...hint],
+      [guideFile, rules, topics[0], topics[1]],
     ]) {
       await page.evaluate(
         async ({ heading, left, right }) => {

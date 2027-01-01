@@ -7,7 +7,13 @@ import { directory, languages, localize } from './site'
 const base = document.querySelector('base')!
 export const isGuide = /\/rules(?:\/(?:index\.html)?)?$/.test(location.pathname)
 export const rulesAction =
-  location.hash === '#rules-tutorial' ? 'tutorial' : location.hash === '#rules-play' ? 'play' : null
+  location.hash === '#rules-tutorial'
+    ? 'tutorial'
+    : location.hash === '#new-game'
+      ? 'setup'
+      : location.hash === '#rules-play'
+        ? 'home'
+        : null
 const current = new URL(
   isGuide && !location.pathname.endsWith('/rules') ? '../' : '.',
   location.href,

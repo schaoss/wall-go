@@ -2,7 +2,6 @@
   "multi": {
     "note": "3–4 players get 2 stones and 1 wall break each.",
     "duelNote": "In a duel each side has 4 stones. Walls are permanent.",
-    "house": "Wall Go house rules",
     "green": "Green",
     "yellow": "Yellow",
     "players": "{{count}} Players",
@@ -11,8 +10,7 @@
     "mustBreak": "Spend 1 step to break through a wall",
     "autoBreak": "{{color}} timed out, broke through to {{square}} and built a wall ({{direction}}).",
     "historyFailure": "History couldn’t be saved. Review this game before leaving.",
-    "rules": "Setup\nStart on an empty 7×7 board. Place one stone at a time, two per player. The last player places twice, then the order reverses back to Red. Red moves first, followed by the other seats in order.\n\nMove and build\nChoose one stone. Stay put or take up to two steps up, down, left or right. You may turn but can’t jump over stones. Finish by building a wall on an open side of that stone.\n\nTime\nSkip players with no legal action. Each placement or turn lasts 90 seconds. On timeout the game places a stone or builds a wall automatically. It only breaks a wall if there is no other way to play.\n\nScoring\nWhen no region contains different colors, each claimed square scores one point. Empty regions score nothing. The highest total wins. Break ties by the largest single region. If still tied, the game is a draw.",
-    "breakRule": "This mark beside your score means you have one wall break left. Step through a wall into an adjacent empty square to remove it. This costs one step. You must still build a wall.",
+    "breakRule": "Each player may break one wall per game. This symbol beside your score means your break is available. Spend one step to cross the wall into an adjacent empty square and remove the wall. You must still build a wall.",
     "breakChoice": "Steps left · {{count}} · Break a wall once per game for 1 step",
     "breakLabel": "Break wall, move {{direction}} to {{square}}. Costs one step, once per game.",
     "spent": "Wall break used",
@@ -20,6 +18,7 @@
   },
   "setup": {
     "title": "New game",
+    "hint": "2–4 players · Mix humans and AI",
     "count": "Players",
     "less": "Fewer players",
     "more": "More players",
@@ -33,7 +32,9 @@
     "swap": "Swap seats",
     "random": "Start with random sides",
     "fallback": "AI fallback",
-    "skip": "Skipped {{colors}}"
+    "skip": "Skipped {{colors}}",
+    "allHuman": "All human",
+    "humans": "{{humans}} human players"
   },
   "save": {
     "resume": "Continue game",
@@ -48,10 +49,7 @@
   "menu": {
     "title": "Wall Go",
     "mode": {
-      "pvp": "2 Players",
-      "pvpHint": "Share one device",
-      "ai": "Play vs AI",
-      "aiHint": "2–4 players · Set each AI level"
+      "pvp": "2 Players"
     },
     "rule": "Game Rules",
     "ai": {
@@ -78,9 +76,22 @@
   },
   "rule": {
     "title": "Game Rules",
-    "content": "Setup\nPlay on one device with a friend or against AI. On the 7×7 board Red starts at B6 and F2, Blue at B2 and F6. Place one stone on an empty square in the order Red, Blue, Blue, Red. Each side now has four stones. Red plays first.\n\nMove and build\nChoose one of your stones. Stay put or take one or two steps up, down, left or right. You can turn but cannot cross walls or other stones. Once you move, keep using that stone. Build one wall on any open side of its square to end the turn. The board edge counts as a wall. Walls are permanent. Skip a player who has no legal action.\n\nTime\nEach placement has 90 seconds. A random empty square is used when time runs out. Moving and building share a single 90-second clock. At timeout a legal wall is built at random, next to the moved stone if you moved.\n\nScoring\nSquares connect through open sides. When no region contains both colors, the game ends. Each region with stones of one color belongs to that side. Count one point per square, including occupied squares. Empty regions score nothing. Higher total wins. Break ties by the largest single region, then declare a draw if still tied.",
     "close": "Close",
-    "clock": "The clock keeps running"
+    "clock": "The clock keeps running",
+    "two": "2 players",
+    "many": "3–4 players",
+    "setup": "Setup",
+    "opening": "Place one stone at a time on an empty square of the 7×7 board. Each player places two stones in the order below. Red then moves first, followed by the other players in seat order.",
+    "duelSetup": "Red starts at B6 and F2, Blue at B2 and F6. After placement each player has 4 stones.",
+    "groupSetup": "Start on an empty board with 2 stones each. The last player places twice in a row, then the order reverses back to Red.",
+    "move": "Move and build",
+    "movement": "Choose one of your stones. Stay put or take one or two steps up, down, left or right. You can turn, but cannot jump over stones or pass through intact walls. Once you move, keep using that stone. Build a wall on an open side of its square to end your turn. Board edges count as walls. Skip anyone with no legal action.",
+    "fixed": "Walls are permanent.",
+    "time": "Time",
+    "timer": "Each placement has 90 seconds. A random empty square is used when time runs out. Moving and building share a single 90-second clock. At timeout a legal wall is built at random, next to the moved stone if you moved.",
+    "forced": "On timeout the game only uses your wall break if you cannot build directly.",
+    "score": "Scoring",
+    "scoring": "Squares connected by open sides form a region. The game ends when no region contains stones of different colors. Each region scores 1 point per square for its only color, including occupied squares. Regions without stones score nothing. The highest total wins. Tied leaders compare their largest single regions. If still tied, the game is a draw."
   },
   "game": {
     "autoPlace": "{{color}} ran out of time. A stone was placed at {{square}}.",

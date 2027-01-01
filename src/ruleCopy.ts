@@ -27,8 +27,8 @@ export const ruleCopy: Record<Language['code'], Guide> = {
     faq: [
       ['可以原地築牆嗎？', '可以。選好棋子後，直接點旁邊的牆線或方向按鈕。築牆就會結束這一手。'],
       [
-        '兩人的總分一樣怎麼辦？',
-        '比各自最大的一塊領地。例如雙方都是 20 分，最大的一塊分別是 12 格和 9 格，擁有 12 格的玩家獲勝。最大領地也相同才是和局。',
+        '最高分有兩人以上並列，怎麼判定勝負？',
+        '只比較同分者各自最大的一塊領地。例如雙方都是 20 分，最大的一塊分別是 12 格和 9 格，擁有 12 格的玩家獲勝。最大領地也相同才是和局。',
       ],
       [
         '第一道牆該放哪裡？',
@@ -53,8 +53,8 @@ export const ruleCopy: Record<Language['code'], Guide> = {
     faq: [
       ['可以原地筑墙吗？', '可以。选好棋子后，直接点旁边的墙线或方向按钮。筑墙就会结束这一回合。'],
       [
-        '双方总分相同怎么办？',
-        '比较各自最大的一块领地。例如双方都是 20 分，最大的一块分别是 12 格和 9 格，拥有 12 格的玩家获胜。最大领地也相同才是平局。',
+        '最高分有多人并列，怎么判定胜负？',
+        '只比较并列第一的玩家各自最大的一块领地。例如双方都是 20 分，最大的一块分别是 12 格和 9 格，拥有 12 格的玩家获胜。最大领地也相同才是平局。',
       ],
       [
         '第一道墙该放在哪里？',
@@ -82,8 +82,8 @@ export const ruleCopy: Record<Language['code'], Guide> = {
         'Yes. Select a stone and tap a wall marker beside it or a direction button. Building ends your turn.',
       ],
       [
-        'What if our scores are equal?',
-        'Compare the largest connected territory on each side. At 20 points each, a largest region of 12 beats one of 9. If those regions are the same size, the game is a draw.',
+        'What if players tie for first place?',
+        'Compare the largest connected territories of the tied players. At 20 points each, a largest region of 12 beats one of 9. If those regions are the same size, the game is a draw.',
       ],
       [
         'Where should I build first?',
@@ -111,8 +111,8 @@ export const ruleCopy: Record<Language['code'], Guide> = {
         'Sí. Elige una ficha y toca una marca de muro a su lado o un botón de dirección. Al construir termina tu turno.',
       ],
       [
-        '¿Qué pasa si empatamos a puntos?',
-        'Se compara el territorio continuo más grande de cada jugador. Con 20 puntos por lado, un territorio de 12 casillas supera a uno de 9. Si también coinciden, la partida acaba en empate.',
+        '¿Qué pasa si hay un empate en el primer puesto?',
+        'Se compara el territorio continuo más grande de cada jugador empatado. Con 20 puntos por lado, un territorio de 12 casillas supera a uno de 9. Si también coinciden, la partida acaba en empate.',
       ],
       [
         '¿Dónde construyo el primer muro?',
@@ -140,8 +140,8 @@ export const ruleCopy: Record<Language['code'], Guide> = {
         'はい。石を選んで隣の壁の印か方向ボタンを押してください。壁を作ると手番が終わります。',
       ],
       [
-        '合計点が同じ場合は？',
-        '最も広い一続きの陣地を比べます。両者が20点で、最大の陣地が12マスと9マスなら、12マスの側が勝ちます。広さも同じなら引き分けです。',
+        '最高得点が同じ場合は？',
+        '同点の首位同士で最も広い一続きの陣地を比べます。両者が20点で、最大の陣地が12マスと9マスなら、12マスの側が勝ちます。広さも同じなら引き分けです。',
       ],
       [
         '最初の壁はどこに作るとよいですか？',
@@ -169,8 +169,8 @@ export const ruleCopy: Record<Language['code'], Guide> = {
         '네. 돌을 선택한 다음 옆의 벽 표시나 방향 버튼을 누르세요. 벽을 세우면 차례가 끝납니다.',
       ],
       [
-        '총점이 같으면 어떻게 되나요?',
-        '각자 가장 넓은 단일 영역을 비교합니다. 둘 다 20점이고 가장 넓은 영역이 각각 12칸과 9칸이면 12칸인 쪽이 이깁니다. 크기도 같으면 무승부입니다.',
+        '최고 점수가 같으면 어떻게 되나요?',
+        '공동 1위인 플레이어끼리 가장 넓은 단일 영역을 비교합니다. 둘 다 20점이고 가장 넓은 영역이 각각 12칸과 9칸이면 12칸인 쪽이 이깁니다. 크기도 같으면 무승부입니다.',
       ],
       [
         '첫 벽은 어디에 세울까요?',

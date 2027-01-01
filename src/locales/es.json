@@ -2,7 +2,6 @@
   "multi": {
     "note": "3 o 4 jugadores · 2 fichas y 1 muro para romper por persona",
     "duelNote": "En partidas de dos, cada lado tiene 4 fichas y los muros son permanentes.",
-    "house": "Variante de Wall Go",
     "green": "Verde",
     "yellow": "Amarillo",
     "players": "{{count}} jugadores",
@@ -11,8 +10,7 @@
     "mustBreak": "Usa 1 paso para romper un muro y avanzar",
     "autoBreak": "Se agotó el tiempo de {{color}}. Rompió un muro, pasó a {{square}} y levantó otro ({{direction}}).",
     "historyFailure": "No se pudo guardar el historial. Puedes revisar la partida antes de salir.",
-    "rules": "Preparación\nEmpieza con el tablero de 7×7 vacío. Cada persona coloca dos fichas, una por turno. La última coloca las dos seguidas y el orden se invierte hasta volver a Rojo. Luego empieza Rojo y se juega por orden de asiento.\n\nMover y construir\nElige una ficha. Puedes dejarla quieta o dar hasta dos pasos en horizontal o vertical. Puedes girar, pero no saltar fichas. Termina levantando un muro en un lado libre de esa ficha.\n\nTiempo\nSi no puedes jugar, pierdes el turno. Cada colocación o turno dura 90 segundos. Al agotarse el tiempo, se coloca una ficha o un muro automáticamente. Solo se rompe un muro si no hay otra jugada.\n\nPuntuación\nLa partida termina cuando ninguna región contiene varios colores. Cada casilla de una región con fichas vale un punto para su color. Gana el total más alto. En caso de empate gana la mayor región individual. Si persiste, hay empate.",
-    "breakRule": "Este símbolo junto a tu puntuación indica que aún puedes romper un muro. Atraviésalo y pasa a la casilla vacía contigua para quitarlo. Cuenta como un paso. Después debes construir un muro.",
+    "breakRule": "Cada jugador puede romper un muro por partida. Este símbolo junto a tu puntuación indica que aún puedes hacerlo. Gasta un paso para atravesar el muro y entrar en la casilla vacía contigua. El muro desaparece y debes construir otro.",
     "breakChoice": "Pasos · {{count}} · Romper cuesta 1 paso, una vez por partida",
     "breakLabel": "Romper muro y avanzar a {{square}} ({{direction}}). Cuesta un paso, una vez por partida.",
     "spent": "Ya rompiste un muro",
@@ -20,6 +18,7 @@
   },
   "setup": {
     "title": "Nueva partida",
+    "hint": "2–4 jugadores · Personas e IA",
     "count": "Jugadores",
     "less": "Menos jugadores",
     "more": "Más jugadores",
@@ -33,7 +32,9 @@
     "swap": "Cambiar lados",
     "random": "Empezar al azar",
     "fallback": "Jugada automática de la IA",
-    "skip": "Sin jugada posible para {{colors}}"
+    "skip": "Sin jugada posible para {{colors}}",
+    "allHuman": "Todos humanos",
+    "humans": "{{humans}} personas"
   },
   "save": {
     "resume": "Continuar partida",
@@ -52,10 +53,7 @@
   "menu": {
     "title": "Wall Go · Go de Muros",
     "mode": {
-      "pvp": "2 jugadores",
-      "pvpHint": "En el mismo dispositivo",
-      "ai": "Jugar contra la IA",
-      "aiHint": "2–4 jugadores · Ajusta el nivel de cada IA"
+      "pvp": "2 jugadores"
     },
     "rule": "Reglas del Juego",
     "ai": {
@@ -78,9 +76,22 @@
   },
   "rule": {
     "title": "Reglas del Juego",
-    "content": "Inicio\nJuega en el mismo dispositivo con otra persona o contra la IA. En el tablero de 7×7, Rojo empieza en B6 y F2 y Azul en B2 y F6. Coloca una ficha en una casilla vacía por turno en este orden — rojo, azul, azul, rojo. Cada bando tiene cuatro fichas. Empieza Rojo.\n\nMovimiento y muros\nElige una ficha propia. Puedes quedarte o dar uno o dos pasos en horizontal o vertical. Puedes girar, pero no cruzar muros ni fichas. Tras moverte, no puedes cambiar de ficha. Para terminar, pon un muro en un lado libre de su casilla. Los bordes cuentan como muros. Los muros son permanentes. Si no hay acción legal, se pasa el turno.\n\nTiempo\nCada colocación dispone de 90 segundos. Al agotarse, se elige una casilla vacía al azar. Mover y construir comparten 90 segundos. Al agotarse, se construye un muro válido al azar junto a la ficha movida si la hubo.\n\nPuntuación\nLas casillas se conectan por lados abiertos. La partida acaba cuando ninguna región contiene ambos colores. Cada región con fichas de un solo color da a ese bando un punto por casilla, incluidas las ocupadas. Las regiones vacías no puntúan. Gana la mayor suma. En caso de empate se compara el mayor territorio individual. Si persiste el empate, la partida termina en tablas.",
     "close": "Cerrar",
-    "clock": "El reloj sigue en marcha"
+    "clock": "El reloj sigue en marcha",
+    "two": "2 jugadores",
+    "many": "3 o 4 jugadores",
+    "setup": "Inicio",
+    "opening": "Por turnos, coloca una ficha en una casilla vacía del tablero de 7×7. Cada persona coloca dos fichas en el orden indicado. Después mueve primero Rojo y se sigue el orden de los puestos.",
+    "duelSetup": "Rojo empieza con fichas en B6 y F2, y Azul en B2 y F6. Al terminar la colocación, cada uno tiene 4 fichas.",
+    "groupSetup": "El tablero empieza vacío. Cada jugador coloca 2 fichas. El último coloca dos seguidas y el orden se invierte hasta volver a Rojo.",
+    "move": "Movimiento y muros",
+    "movement": "Elige una ficha propia. Puedes quedarte o dar uno o dos pasos en horizontal o vertical. Puedes girar, pero no saltar fichas ni cruzar muros intactos. Tras moverte no puedes cambiar de ficha. Construye un muro en un lado libre de su casilla para terminar el turno. Los bordes cuentan como muros. Si no hay jugada legal, se pasa el turno.",
+    "fixed": "Los muros son permanentes.",
+    "time": "Tiempo",
+    "timer": "Cada colocación dispone de 90 segundos. Al agotarse, se elige una casilla vacía al azar. Mover y construir comparten 90 segundos. Al agotarse, se construye un muro válido al azar junto a la ficha movida si la hubo.",
+    "forced": "Al agotarse el tiempo, solo se rompe un muro si no puedes construir directamente.",
+    "score": "Puntuación",
+    "scoring": "Las casillas conectadas por lados abiertos forman una región. La partida acaba cuando ninguna región contiene fichas de distintos colores. Cada región de un solo color le da 1 punto por casilla, incluidas las ocupadas. Las regiones sin fichas no puntúan. Gana quien tenga más puntos. Si hay empate en cabeza, se compara la mayor región de cada líder. Si siguen empatados, la partida termina en tablas."
   },
   "game": {
     "autoPlace": "Se acabó el tiempo de {{color}}. Se colocó una ficha en {{square}}.",

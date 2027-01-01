@@ -6,9 +6,13 @@ for (const count of [3, 4]) {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
-    const start = page.locator(`[data-players="${count}"]`)
+    await page.getByRole('button', { name: /New game/ }).click()
+    const start = page.locator('.seat-start')
+    await expect(start).toHaveAccessibleDescription(/4 stones/)
+    await page.getByRole('button', { name: /2P Blue.*Human/ }).click()
+    for (let i = 2; i < count; i++) await page.getByRole('button', { name: 'More players' }).click()
     await expect(start).toHaveAccessibleDescription(/2 stones and 1 wall break each/)
-    await expect(page.locator('.mode.pvp')).not.toHaveAttribute('aria-describedby')
+    await expect(page.locator('.seat-summary')).toHaveText(count + ' human players')
     await start.click()
     const match = page.locator('.multiplayer')
     await expect(page.getByRole('grid')).toHaveAccessibleName(/Tab to build or break a wall/)
@@ -17,7 +21,9 @@ for (const count of [3, 4]) {
     await expect(rules.locator('.setup-order li')).toHaveText(
       ['1 Red', '2 Blue', '3 Green', '4 Yellow'].slice(0, count),
     )
-    await expect(rules.locator('.house-note')).toHaveCount(count === 4 ? 1 : 0)
+    await expect(rules.locator('.house-note')).toHaveCount(0)
+    await expect(rules.locator('.rule-sections section')).toHaveCount(4)
+    await expect(rules).not.toContainText('Walls are permanent')
     await expect(rules.locator('.break-legend')).toContainText('one step')
     await expect(page.getByRole('dialog')).toContainText(
       count === 3 ? '1 → 2 → 3 → 3 → 2 → 1' : '1 → 2 → 3 → 4 → 4 → 3 → 2 → 1',

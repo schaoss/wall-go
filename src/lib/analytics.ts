@@ -1,4 +1,4 @@
-import type { GameMode, GameSnapshot, Player, Seats } from './types'
+import type { GameSnapshot, Player, Seats } from './types'
 import { aiLevel, seatsFor, type MatchConfig } from '@/store/seats'
 
 declare global {
@@ -48,12 +48,12 @@ export function guideClick(link: HTMLAnchorElement) {
   send('guide_link_click', { action, placement })
 }
 
-export function chooseMode(mode: GameMode) {
-  send('mode_select', { mode })
+export function openSetup() {
+  send('mode_select', {})
 }
 
 export function cancelSetup() {
-  send('setup_cancel', { mode: 'ai' })
+  send('setup_cancel', {})
 }
 
 export function tutorialEvent(event: Extract<Event, `tutorial_${string}`>, chapter: string) {

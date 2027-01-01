@@ -23,9 +23,9 @@ Open a review from the result or Game history. Step, scrub or play through the o
 
 ### Three and four players on one device
 
-Both released local variants support human players on one device. See [the versioned rules and seat order](saved-games.md#record-version-2). Collect feedback on the four-player house rules, especially the value of breaking a wall late in the game. [The original four-player contribution](https://github.com/schaoss/wall-go/pull/9) is useful design history.
+Use **New game** to configure two to four human or AI seats on one device. Keep **Continue game** separate for an unfinished match. See [the versioned rules and seat order](saved-games.md#record-version-2). [The original four-player contribution](https://github.com/schaoss/wall-go/pull/9) is useful design history.
 
-Keep one-tap starts. Explain the two-stone limit and one wall break under the local seats. The guide and the in-game rules share a numbered color key and derive the placement sequence from the game rules. During setup, explicitly prompt the last player to place again. The guided tutorial teaches the two-player rules.
+The guide explains shared rules once and compares placement, wall breaks and timeouts by player count. The in-game dialog shows only the rules for that match. Both derive the placement sequence from the game logic. During setup, explicitly prompt the last player to place again. The guided tutorial teaches the two-player rules.
 
 ## Phase 3 · Strategy and AI
 

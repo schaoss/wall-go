@@ -2,14 +2,12 @@ import { languages } from '../../site'
 import LanguageThemeSwitcher from './LanguageThemeSwitcher'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ALL_PLAYERS } from '@/lib/types'
 import SeatSetup from './SeatSetup'
-import { chooseMode, cancelSetup } from '../../lib/analytics'
+import { openSetup, cancelSetup } from '../../lib/analytics'
 import { readSlot, SAVE_KEY, type MatchConfig, type MatchStart } from '../../store/savedGame'
 import ConfirmDialog from './ConfirmDialog'
 import { usePanelHistory } from '../usePanelHistory'
 import { colorName, seatSummary } from '@/lib/playerNames'
-import { boardColors, useBoardStyle } from '@/lib/boardStyles'
 import '@/assets/multi.css'
 import MatchReview from '../MatchReview'
 import Demo from '../Board/Demo'
@@ -28,10 +26,9 @@ export default function GameModeMenu({
 }) {
   const { t, i18n } = useTranslation()
   const language = languages.find((l) => l.code === i18n.language)!
-  const style = useBoardStyle((s) => s.style)
   const [showHistory, setShowHistory] = useState(false)
-  const [showAiSelect, setShowAiSelect] = useState(false)
-  const aiButton = useRef<HTMLButtonElement>(null)
+  const [showSetup, setShowSetup] = useState(false)
+  const setupButton = useRef<HTMLButtonElement>(null)
   const secondaryTitle = t('menu.title').split(' · ')[1]
   const [slot, setSlot] = useState(readSlot)
   const [pending, setPending] = useState<MatchConfig>()
@@ -76,18 +73,18 @@ export default function GameModeMenu({
   useEffect(() => {
     const forward = () => {
       if (history.state?.wallGoPanel === 'history') setShowHistory(true)
-      if (!showAiSelect && history.state?.wallGoPanel === 'setup') {
-        chooseMode('ai')
-        setShowAiSelect(true)
+      if (!showSetup && history.state?.wallGoPanel === 'setup') {
+        openSetup()
+        setShowSetup(true)
       }
     }
     window.addEventListener('popstate', forward)
     return () => window.removeEventListener('popstate', forward)
-  }, [showAiSelect])
-  const back = usePanelHistory('setup', showAiSelect, () => {
+  }, [showSetup])
+  const back = usePanelHistory('setup', showSetup, () => {
     cancelSetup()
-    setShowAiSelect(false)
-    requestAnimationFrame(() => aiButton.current?.focus())
+    setShowSetup(false)
+    requestAnimationFrame(() => setupButton.current?.focus())
   })
   const closeHistory = usePanelHistory('history', showHistory, () => setShowHistory(false))
 
@@ -96,8 +93,8 @@ export default function GameModeMenu({
       language={language}
       tools={<LanguageThemeSwitcher suggestLanguage dark={dark} setDark={setDark} />}
     >
-      <main className={'start-grid' + (showAiSelect ? ' choosing' : saved ? ' resuming' : '')}>
-        {!showAiSelect && (
+      <main className={'start-grid' + (showSetup ? ' choosing' : saved ? ' resuming' : '')}>
+        {!showSetup && (
           <>
             <section className="intro">
               <h1>
@@ -114,7 +111,7 @@ export default function GameModeMenu({
             <Demo />
           </>
         )}
-        {!showAiSelect ? (
+        {!showSetup ? (
           <div className="modes">
             {saved && (
               <button className="mode resume" type="button" onClick={resume}>
@@ -159,33 +156,18 @@ export default function GameModeMenu({
               </button>
             )}
             <button
-              data-start="ai"
-              ref={aiButton}
+              data-start="setup"
+              ref={setupButton}
               type="button"
-              className="mode ai"
+              className="mode new-game"
               onClick={() => {
-                chooseMode('ai')
-                setShowAiSelect(true)
+                openSetup()
+                setShowSetup(true)
               }}
             >
-              <svg
-                width="28"
-                height="28"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <rect x="4" y="7" width="16" height="13" rx="4" />
-                <path d="M12 7V3M2 12v3m20-3v3M9 12v2m6-2v2M10 17h4" />
-                <circle cx="12" cy="3" r="1" />
-              </svg>
               <span>
-                <strong>{t('menu.mode.ai')}</strong>
-                <small>{t('menu.mode.aiHint')}</small>
+                <strong>{t('setup.title')}</strong>
+                <small>{t('setup.hint')}</small>
               </span>
               <svg
                 width="20"
@@ -201,32 +183,6 @@ export default function GameModeMenu({
                 <path d="M3 10h13m-5-5 5 5-5 5" />
               </svg>
             </button>
-            <div className="local-seats" style={boardColors(style)}>
-              {([2, 3, 4] as const).map((count) => (
-                <button
-                  type="button"
-                  key={count}
-                  data-start={count === 2 ? 'pvp' : 'local-' + count}
-                  data-players={count}
-                  aria-describedby={count > 2 ? 'multiplayer-note' : undefined}
-                  className={count === 2 ? 'mode pvp' : 'mode local'}
-                  onClick={() => {
-                    chooseMode('pvp')
-                    begin({ mode: 'pvp', level: 'middle', side: 'B', ...(count > 2 && { count }) })
-                  }}
-                >
-                  <span className="seat-symbols" aria-hidden="true">
-                    {ALL_PLAYERS.slice(0, count).map((p) => (
-                      <i key={p} data-player={p} />
-                    ))}
-                  </span>
-                  <strong>
-                    {count === 2 ? t('menu.mode.pvp') : t('multi.players', { count })}
-                  </strong>
-                </button>
-              ))}
-              <p id="multiplayer-note">{t('multi.note')}</p>
-            </div>
             <div className="home-links">
               <button type="button" className="learn" data-start="lesson" onClick={learn}>
                 <svg

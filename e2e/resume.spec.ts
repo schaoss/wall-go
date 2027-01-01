@@ -1,3 +1,4 @@
+import { startLocal } from './start'
 import { expect, test, type Page } from '@playwright/test'
 import { spyEvents } from './metrics'
 
@@ -21,7 +22,7 @@ test('a reload preserves a partial turn, its deadline, keyboard focus and undo/r
   page,
 }) => {
   await page.clock.install()
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   for (const xy of ['0-0', '6-0', '6-6', '0-6'])
     await page
       .getByTestId('cell-' + xy)
@@ -60,7 +61,7 @@ test('a reload preserves a partial turn, its deadline, keyboard focus and undo/r
 test('save, tutorial, cancel overwrite, resume and replace do not double count the game', async ({
   page,
 }) => {
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   await page.getByTestId('cell-0-0').locator('button').click()
   await button(page, 'Menu').click()
   await button(page, 'Save & exit').click()
@@ -68,15 +69,17 @@ test('save, tutorial, cancel overwrite, resume and replace do not double count t
   const before = await raw(page)
   await page.locator('.learn').click()
   await page.locator('.exit-lesson').click()
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   await expect(page.getByRole('dialog')).toContainText('replace')
   await page.keyboard.press('Escape')
+  await expect(page.locator('.seat-start')).toBeVisible()
   expect(await raw(page)).toBe(before)
+  await page.locator('.seat-heading .back').click()
   await page.locator('.resume').click()
   await page.getByTestId('cell-6-0').locator('button').click()
   await button(page, 'Menu').click()
   await button(page, 'Save & exit').click()
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   await button(page, 'Replace game').click()
   await expect(stones(page)).toHaveCount(4)
   await expect(button(page, 'Undo')).toBeDisabled()
@@ -90,9 +93,9 @@ test('save, tutorial, cancel overwrite, resume and replace do not double count t
 test('reload, replace from AI setup, save and return home with a single guard', async ({
   page,
 }) => {
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   await page.reload()
-  await page.locator('.mode.ai').click()
+  await page.locator('.mode.new-game').click()
   await page.locator('[data-seat=B] .ai-toggle').click()
   await page.getByRole('menuitemradio', { name: /Hard/ }).click()
   await button(page, 'Start game').click()
@@ -114,7 +117,7 @@ test('reload during AI search resumes only the pending turn and keeps both repli
   await page.route(pattern, (r) =>
     r.fulfill({ contentType: 'text/javascript', body: 'self.onmessage = () => {}' }),
   )
-  await page.locator('.mode.ai').click()
+  await page.locator('.mode.new-game').click()
   await page.locator('[data-seat=B] .ai-toggle').click()
   await page.getByRole('menuitemradio', { name: /Hard/ }).click()
   await button(page, 'Start game').click()
@@ -150,7 +153,7 @@ test('an unreadable save or blocked storage still allows play and a safe exit', 
       },
     }),
   )
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   await expect(page.getByText(/isn’t being saved/)).toBeVisible()
   await page.getByTestId('cell-0-0').locator('button').click()
   await expect(stones(page)).toHaveCount(5)
@@ -163,7 +166,7 @@ test('an unreadable save or blocked storage still allows play and a safe exit', 
 test('a failed overwrite keeps the previous save and reports no abandonment for it', async ({
   page,
 }) => {
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   await page.getByTestId('cell-0-0').locator('button').click()
   await button(page, 'Menu').click()
   await button(page, 'Save & exit').click()
@@ -176,7 +179,7 @@ test('a failed overwrite keeps the previous save and reports no abandonment for 
       original.call(this, key, value)
     }
   })
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   await button(page, 'Replace game').click()
   await expect(page.getByText(/isn’t being saved/)).toBeVisible()
   expect(await raw(page)).toBe(before)
@@ -191,7 +194,7 @@ test('a second tab takes over without stale writes or extra outcome events', asy
   page,
   context,
 }) => {
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   await expect(stones(page)).toHaveCount(4)
   const second = await context.newPage()
   await second.goto('/')
@@ -211,7 +214,7 @@ test('a second tab takes over without stale writes or extra outcome events', asy
 test('six localized continue buttons fit on small phones in either orientation', async ({
   page,
 }) => {
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   for (const lang of ['', 'es/', 'ja/', 'ko/', 'zh-Hans/', 'zh-Hant/']) {
     await page.goto('/' + lang)
     for (const [width, height] of [
@@ -221,7 +224,7 @@ test('six localized continue buttons fit on small phones in either orientation',
     ]) {
       await page.setViewportSize({ width, height })
       await expect(page.locator('.resume')).toBeInViewport({ ratio: 1 })
-      await expect(page.locator('#multiplayer-note')).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('.mode.new-game')).toBeInViewport({ ratio: 1 })
       await expect(
         page.locator('.learn'),
         `Tutorial on /${lang} at ${width}×${height}`,

@@ -1,3 +1,4 @@
+import { startLocal } from './start'
 import { spyEvents } from './metrics'
 import { expect, test, type Page } from '@playwright/test'
 
@@ -14,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function start(page: Page) {
-  await page.getByRole('button', { name: /2 Players/ }).click()
+  await startLocal(page)
   await expect(page.getByTestId('board-grid').locator('[data-cell-x]')).toHaveCount(49)
   for (const xy of ['0-0', '6-0', '6-6', '0-6']) {
     const cell = page.getByTestId('cell-' + xy)
@@ -58,7 +59,7 @@ test('all four Spanish wall choices fit on a small phone in both orientations', 
 
 test('AI plays first on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('button', { name: /vs AI/ }).click()
+  await page.getByRole('button', { name: /New game/ }).click()
   const levels = page.locator('[data-seat=B] .ai-toggle')
   await expect(levels).toContainText('🐵 Medium')
   await levels.click()
@@ -158,7 +159,7 @@ test('a real worker plays a full turn, survives undo/redo and releases the board
 }) => {
   const workers: string[] = []
   page.on('worker', (worker) => workers.push(worker.url()))
-  await page.getByRole('button', { name: /vs AI/ }).click()
+  await page.getByRole('button', { name: /New game/ }).click()
   await page.locator('[data-seat=B] .ai-toggle').click()
   await page.getByRole('menuitemradio', { name: /Hard/ }).click()
   await page.getByRole('button', { name: 'Swap seats' }).click()
@@ -192,7 +193,7 @@ test('a real worker plays a full turn, survives undo/redo and releases the board
   await page.getByRole('button', { name: 'Close' }).click()
   await page.getByRole('button', { name: 'Menu' }).click()
   await page.getByRole('button', { name: 'Discard game' }).click()
-  await page.getByRole('button', { name: /2 Players/ }).click()
+  await startLocal(page)
   await expect(grid.locator('button.rounded-full')).toHaveCount(4)
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
   expect(workers).toHaveLength(1)
@@ -222,7 +223,7 @@ test('rules show the live clock and closing dialogs restores keyboard focus', as
 test('keyboard explores all cells from a single stop and announces both sides of a wall', async ({
   page,
 }) => {
-  await page.locator('.mode.pvp').press('Enter')
+  await startLocal(page, 'keyboard')
   const grid = page.getByRole('grid')
   await expect(grid.getByRole('gridcell')).toHaveCount(49)
   await expect(grid.locator('[tabindex="0"]')).toHaveCount(1)
@@ -250,7 +251,7 @@ test('keyboard explores all cells from a single stop and announces both sides of
 
 test('timeout, undo and redo leave the first-human event untouched', async ({ page }) => {
   await page.clock.install()
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   await page.clock.fastForward(91000)
   await page.getByRole('button', { name: 'Undo' }).click()
   await page.getByRole('button', { name: 'Redo' }).click()

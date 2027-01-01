@@ -378,8 +378,55 @@ h3,
   margin-right: 12px;
   letter-spacing: 0.05em;
 }
-.rule-sections p {
+.rule-sections .rule-copy {
   grid-area: copy;
+  min-width: 0;
+}
+.rule-sections p + p {
+  margin-top: 10px;
+}
+.rule-copy strong {
+  color: var(--ink);
+}
+.rule-copy .break-legend svg {
+  display: inline;
+  vertical-align: -0.14em;
+  color: var(--brand);
+  margin-inline-end: 5px;
+}
+.setup-order {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.setup-order .seat-symbols {
+  flex-wrap: wrap;
+  gap: 3px 12px;
+}
+.setup-order li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.setup-order .placement {
+  display: flex;
+  align-items: baseline;
+  gap: 2px 10px;
+  flex-wrap: wrap;
+}
+.setup-order .placement > span:first-child {
+  min-width: 6em;
+}
+.setup-order .sequence {
+  color: var(--brand);
+  font-weight: 650;
+}
+.rule-sections p {
   font-size: 16px;
   line-height: 1.7;
   color: var(--muted);

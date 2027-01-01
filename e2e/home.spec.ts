@@ -1,3 +1,4 @@
+import { startLocal } from './start'
 import { expect, test } from '@playwright/test'
 import { directory, languages, origin, shareImage } from '../src/site'
 
@@ -96,7 +97,19 @@ test('six indexable language pages work without client scripts', async ({
       await expect(page.locator('.demo-bar')).toBeHidden()
       await expect(page.locator('h1')).toHaveText(menu.title)
       await expect(page.locator('main')).toContainText(menu.intro)
-      await expect(page.locator('details')).toContainText(rule.content)
+      for (const text of [
+        rule.opening,
+        rule.duelSetup,
+        rule.groupSetup,
+        rule.movement,
+        rule.fixed,
+        rule.timer,
+        rule.scoring,
+        rule.forced,
+        language.translation.multi.breakRule,
+      ]) {
+        await expect(page.locator('details')).toContainText(text)
+      }
       await expect(page.locator('.static-start nav a')).toHaveCount(languages.length)
       const footer = page.getByRole('contentinfo')
       await expect(footer.getByRole('link')).toHaveCount(2)
@@ -174,7 +187,7 @@ test('locale links override a saved preference and switching keeps the same turn
 }) => {
   await page.addInitScript(() => localStorage.setItem('i18nextLng', 'ko'))
   await page.goto('/zh-Hant/?utm_source=check#play')
-  await page.getByRole('button', { name: /雙人對戰/ }).click()
+  await startLocal(page)
   await page.clock.install()
   await page.getByTestId('cell-0-0').locator('button').click()
   await page.getByTestId('cell-1-0').locator('button').click()
@@ -214,7 +227,7 @@ for (const [width, height] of [
   test('landscape AI choices and board fit at ' + width + '×' + height, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.goto('/zh-Hant/')
-    await page.getByRole('button', { name: /挑戰 AI/ }).click()
+    await page.getByRole('button', { name: /開新對局/ }).click()
     await expect(page.locator('[data-seat=B] .ai-toggle')).toBeInViewport({ ratio: 1 })
     for (const name of ['開始對戰', '隨機先後手開局', '交換座位'])
       await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
@@ -263,7 +276,7 @@ test('site styles reach the header, typography, surface and scrollable rulebook'
     await expect(page.locator('.guide')).toHaveCSS('background-color', color)
     await expect(page.locator('.rule-diagram')).toHaveCount(4)
     await page.goBack()
-    await page.getByRole('button', { name: /2 Players/ }).click()
+    await startLocal(page)
     await page.getByRole('button', { name: 'Game Rules' }).click()
     const dialog = page.getByRole('dialog')
     await expect(dialog).toHaveCSS('background-color', color)
@@ -279,7 +292,7 @@ test('site styles reach the header, typography, surface and scrollable rulebook'
   expect(fonts.size).toBe(4)
   await page.setViewportSize({ width: 320, height: 568 })
   await page.reload()
-  await page.getByRole('button', { name: /2 Players/ }).click()
+  await startLocal(page)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'night')
   await page.getByRole('button', { name: 'Game Rules' }).click()
   const dialog = page.getByRole('dialog')

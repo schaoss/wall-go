@@ -6,11 +6,11 @@ const picker = (page: Page, side: string) => page.locator('[data-seat=' + side +
 async function open(page: Page, count: number) {
   await page.addInitScript(() => localStorage.setItem('wallgo.pauseDemo', 'true'))
   await page.goto('/')
-  await page.locator('.mode.ai').click()
+  await page.locator('.mode.new-game').click()
   for (let i = 2; i < count; i++) await button(page, 'More players').click()
 }
 
-test('inline levels can be cancelled, changed and restored without shifting rows', async ({
+test('inline levels can be cancelled and changed without shifting rows, and new seats copy the last one', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 })
@@ -48,7 +48,7 @@ test('inline levels can be cancelled, changed and restored without shifting rows
   await expect(page.locator('.seat-row')).toHaveCount(2)
   await button(page, 'More players').click()
   await button(page, 'More players').click()
-  await expect(picker(page, 'Y')).toContainText('Beginner')
+  await expect(picker(page, 'Y')).toContainText('Medium')
   await expect(start).toBeEnabled()
   expect(await read(page)).toBeNull()
 })
@@ -100,6 +100,8 @@ test('four seats preserve six AI decisions, finish, review, rematch and reopen h
     await picker(page, side).click()
     await page.locator('[data-level=' + level + ']').click()
   }
+  await picker(page, 'Y').click()
+  await page.locator('[data-level=hard]').click()
   await button(page, 'Start game').click()
   await page.locator('.place-target').first().click()
   const trail = page.getByTestId('ai-trace').locator(':scope > g')
@@ -179,7 +181,7 @@ test('all six languages fit four seat controls and the longest level on small sc
 }) => {
   for (const lang of ['', 'zh-Hant/', 'zh-Hans/', 'ja/', 'ko/', 'es/']) {
     await page.goto('/' + lang)
-    await page.locator('.mode.ai').click()
+    await page.locator('.mode.new-game').click()
     const more = page.locator('.seat-count button').last()
     await more.click()
     await more.click()
@@ -208,4 +210,70 @@ test('all six languages fit four seat controls and the longest level on small sc
       )
     }
   }
+})
+
+test('adding a seat copies only the current last row and all-human games keep their format', async ({
+  page,
+}) => {
+  await open(page, 2)
+  const more = button(page, 'More players')
+  const all = button(page, 'All human')
+  await expect(all).toHaveCount(0)
+  await picker(page, 'B').click()
+  await page.locator('[data-level=hard]').click()
+  await more.click()
+  await expect(picker(page, 'G')).toContainText('Hard')
+  await picker(page, 'G').click()
+  await page.locator('[data-level=beginner]').click()
+  await more.click()
+  await expect(picker(page, 'Y')).toContainText('Beginner')
+  await expect(picker(page, 'B')).toContainText('Hard')
+  await button(page, 'Fewer players').click()
+  await page.getByRole('button', { name: /3P Green.*Human/ }).click()
+  await more.click()
+  await expect(picker(page, 'Y')).toHaveAttribute('aria-pressed', 'false')
+  await expect(all).toHaveCount(0)
+  await picker(page, 'G').click()
+  await page.locator('[data-level=easy]').click()
+  await all.click()
+  await expect(page.locator('.seat-switch > button[aria-pressed=true]')).toHaveCount(4)
+  await expect(page.getByRole('button', { name: /2P Blue.*Human/ })).toBeFocused()
+  await button(page, 'Start game').click()
+  await expect(page.locator('.match')).toBeVisible()
+  expect((await read(page)).version).toBe(2)
+})
+
+test('only starting a human versus AI duel updates the default difficulty', async ({ page }) => {
+  await open(page, 2)
+  await expect(picker(page, 'B')).toContainText('Medium')
+  await picker(page, 'B').click()
+  await page.locator('[data-level=hard]').click()
+  await button(page, 'Swap seats').click()
+  await expect(picker(page, 'R')).toContainText('Hard')
+  await button(page, 'Start game').click()
+  await expect(page.locator('.match')).toBeVisible()
+  const reopen = async () => {
+    await page.reload()
+    await expect(page.locator('.resume')).toBeVisible()
+    await page.locator('.mode.new-game').click()
+    await expect(page.locator('.seat-row')).toHaveCount(2)
+    await expect(picker(page, 'R')).toHaveAttribute('aria-pressed', 'false')
+    await expect(picker(page, 'B')).toContainText('Hard')
+  }
+  await reopen()
+  const original = await read(page)
+  await picker(page, 'B').click()
+  await page.locator('[data-level=easy]').click()
+  await button(page, 'Start game').click()
+  await expect(button(page, 'Replace game')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  expect(await read(page)).toEqual(original)
+  await button(page, 'More players').click()
+  await expect(picker(page, 'G')).toContainText('Easy')
+  await button(page, 'Start game').click()
+  await button(page, 'Replace game').click()
+  await expect(page.locator('.match')).toBeVisible()
+  expect((await read(page)).version).toBe(3)
+  await reopen()
 })

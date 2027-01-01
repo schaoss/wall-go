@@ -56,7 +56,7 @@ Phase 1 reads two-player v1 saves only. Phase 2 continues reading and writing th
 }
 ```
 
-- `local-3p-v1` uses the first three seats. Reject duplicate, missing, reordered or computer seats. The four-player version is a Wall Go house rule. Give any incompatible change to movement, setup or scoring a new rules ID.
+- `local-3p-v1` uses the first three seats. Reject duplicate, missing, reordered or computer seats. Give any incompatible change to movement, setup or scoring a new rules ID.
 - Start on an empty 7×7 board. Each player places two stones, first in seat order and then in reverse order. Red starts the regular turns. Skip seats with no legal action, including a possible break.
 - Each player may spend one step per game breaking through any adjacent interior wall into an empty square. Record it as a `move` with `from`, `pos` and `breakWall: true`. An ordinary step can precede or follow it. Building a wall still ends the turn. A timeout chooses a stationary wall when possible, otherwise it records the forced break and wall with `followUp`.
 - Undo restores the removed edge and the player's unused break. Replaying derives both from the log. The game ends after a wall leaves no mixed region. Unoccupied regions score zero. Compare totals, then the largest territory among the leaders, then declare a draw if the lead is still shared.

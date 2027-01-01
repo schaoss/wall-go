@@ -1,3 +1,4 @@
+import { startLocal } from './start'
 import { expect, test, type Page } from '@playwright/test'
 
 test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
@@ -8,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 const btn = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 async function play(page: Page) {
   await page.goto('/')
-  await page.locator('.mode.pvp').tap()
+  await startLocal(page, 'tap')
   for (const cell of ['0-0', '6-0', '6-6', '0-6'])
     await page
       .getByTestId('cell-' + cell)
@@ -93,7 +94,7 @@ test('Back closes overlays first, preserves moves, keeps a single exit guard, an
   await expect(page).toHaveURL('/zh-Hant/')
   expect(await page.evaluate(() => history.length)).toEqual(before)
   await btn(page, '放棄對局').tap()
-  await expect(page.locator('.mode.pvp')).toBeVisible()
+  await expect(page.locator('.mode.new-game')).toBeVisible()
   await expect(page).toHaveURL('/zh-Hant/')
   await page.goBack()
   await expect(page).toHaveURL('/rules/')
@@ -146,13 +147,13 @@ test('Back closes the picker before setup, resumes a lesson and leaves the menu 
 }) => {
   await page.goto('/rules/')
   await page.goto('/')
-  await page.locator('.mode.ai').tap()
+  await page.locator('.mode.new-game').tap()
   await btn(page, 'Board style').tap()
   await page.goBack()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.locator('.options [data-seat=B] .ai-toggle')).toBeVisible()
   await page.goBack()
-  await expect(page.locator('.mode.ai')).toBeFocused()
+  await expect(page.locator('.mode.new-game')).toBeFocused()
   await page.locator('.learn').tap()
   await page.getByRole('button', { name: /Place a stone .* D6/ }).tap()
   await page.getByRole('button', { name: 'Red D6' }).tap()
@@ -173,11 +174,11 @@ test('Back closes the picker before setup, resumes a lesson and leaves the menu 
 test('entering an AI game consumes the setup entry', async ({ page }) => {
   await page.goto('/rules/')
   await page.goto('/')
-  await page.locator('.mode.ai').tap()
+  await page.locator('.mode.new-game').tap()
   await btn(page, 'Start game').tap()
   await page.goBack()
   await btn(page, 'Discard game').tap()
-  await expect(page.locator('.mode.ai')).toBeVisible()
+  await expect(page.locator('.mode.new-game')).toBeVisible()
   await page.goBack()
   await expect(page).toHaveURL('/rules/')
 })

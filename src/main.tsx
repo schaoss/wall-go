@@ -20,6 +20,15 @@ if (import.meta.env.DEV && isGuide) {
   if (rulesAction) {
     history.replaceState(history.state, '', location.pathname + location.search)
   }
+  if (rulesAction === 'setup') {
+    window.addEventListener(
+      'wallgo-ready',
+      () => {
+        document.querySelector<HTMLButtonElement>('[data-start="setup"]')?.click()
+      },
+      { once: true },
+    )
+  }
   root.render(
     <StrictMode>
       <App startLesson={rulesAction === 'tutorial'} />

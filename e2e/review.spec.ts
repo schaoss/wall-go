@@ -1,3 +1,4 @@
+import { startLocal } from './start'
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
@@ -7,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function finish(page: Page, move = false) {
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   for (const xy of ['0-0', '6-0', '6-6', '0-6']) {
     await page
       .getByTestId('cell-' + xy)
@@ -87,7 +88,7 @@ test('review a finished game, step whole turns and export the final board from a
 })
 
 test('Back dismisses history without losing the unfinished match', async ({ page }) => {
-  await page.locator('.mode.pvp').click()
+  await startLocal(page)
   await page.reload()
   await expect(page.locator('.resume')).toBeVisible()
   const save = await page.evaluate(() => localStorage.getItem('wallgo.match'))

@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createInstance } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
 import GameModeMenu from '../src/components/ui/GameModeMenu'
+import RuleSteps from '../src/components/ui/RuleSteps'
 import RulesPage from '../src/components/RulesPage'
 import { Artwork } from '../src/components/Board/Artwork'
 import { boardStyles } from '../src/lib/boardStyles'
@@ -93,7 +94,9 @@ async function renderHome(doc: Document, lang: Language) {
   append(main, 'p', seo.enable)
   const rules = append(main, 'details')
   append(rules, 'summary', menu.rule)
-  append(rules, 'p', rule.content)
+  const steps = append(rules, 'div')
+  steps.className = 'guide-steps'
+  steps.innerHTML = renderToStaticMarkup(createElement(RuleSteps, { language: lang }))
   append(main, 'a', rule.title + ' →').setAttribute('href', './' + directory(lang) + 'rules/')
   const nav = append(main, 'nav')
   for (const language of languages) {

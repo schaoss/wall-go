@@ -1,3 +1,4 @@
+import { startLocal } from './start'
 import { spyEvents } from './metrics'
 import { expect, test } from '@playwright/test'
 
@@ -82,7 +83,7 @@ test('finish the tutorial, revisit a step and start a clean local game', async (
   await click('bottom')
   await expect(page.getByRole('button', { name: 'Choose a game' })).toBeInViewport({ ratio: 1 })
   await page.getByRole('button', { name: 'Choose a game' }).click()
-  await page.getByRole('button', { name: /2 Players/ }).click()
+  await startLocal(page)
   await expect(page.locator('.wall')).toHaveCount(0)
   await expect(grid.locator('.stone')).toHaveCount(4)
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
@@ -137,7 +138,7 @@ test('keyboard tutorial supports restart, language changes and leaving early', a
   await page.getByRole('button', { name: /重新教學/ }).click()
   await expect(page.getByRole('heading')).toHaveText('放下最後一子')
   await page.keyboard.press('Escape')
-  await expect(page.getByRole('button', { name: /挑戰 AI/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /開新對局/ })).toBeVisible()
 })
 
 test('replay both blue placements without restarting the clock or the worker', async ({ page }) => {
@@ -146,7 +147,7 @@ test('replay both blue placements without restarting the clock or the worker', a
   await page.clock.install()
   let workers = 0
   page.on('worker', () => workers++)
-  await page.getByRole('button', { name: /vs AI/ }).click()
+  await page.getByRole('button', { name: /New game/ }).click()
   await page.getByRole('button', { name: 'Start game', exact: true }).click()
   await page.getByTestId('cell-0-0').locator('button').click()
   const trace = page.getByTestId('ai-trace')

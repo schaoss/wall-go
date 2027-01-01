@@ -7,15 +7,17 @@ test.beforeEach(async ({ page }) => {
   await page.route('https://www.googletagmanager.com/**', (r) => r.fulfill({ body: '' }))
 })
 
-test('the local rules note and menu actions fit on a small phone in each language', async ({
+test('the unified new game action and its description fit on a small phone in each language', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 568 })
   for (const lang of languages) {
     await page.goto('/' + directory(lang))
-    const note = page.locator('#multiplayer-note')
-    await expect(note).toHaveText(lang.translation.multi.note)
-    await expect(note).toBeInViewport({ ratio: 1 })
+    const start = page.locator('.modes .mode')
+    await expect(start).toHaveCount(1)
+    await expect(start.locator('strong')).toHaveText(lang.translation.setup.title)
+    await expect(start.locator('small')).toHaveText(lang.translation.setup.hint)
+    await expect(start).toBeInViewport({ ratio: 1 })
     await expect(page.locator('.home-links')).toBeInViewport({ ratio: 1 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
   }
@@ -40,16 +42,33 @@ test('rules are readable and linked in all languages without scripts', async ({
       await page.locator('.static-start > a').click()
       await expect(page).toHaveURL('/' + path)
       await expect(page.locator('h1')).toHaveText(ruleCopy[lang.code].heading)
-      const { multi } = lang.translation
-      await expect(page.locator('.rule-comparison p')).toHaveText([multi.duelNote, multi.note])
-      for (const count of [3, 4]) {
-        const variant = page.locator('.variant-guide').nth(count - 3)
-        await expect(variant.locator('summary small')).toHaveCount(count === 4 ? 1 : 0)
-        await variant.locator('summary').click()
-        await expect(variant.locator('.setup-order li')).toHaveCount(count)
-        await expect(variant.locator('.break-legend')).toHaveText(multi.breakRule)
-        await variant.locator('summary').click()
+      const { rule, multi } = lang.translation
+      const steps = page.locator('.guide-steps')
+      await expect(steps.locator('section')).toHaveCount(4)
+      await expect(steps.locator('details, .house-note')).toHaveCount(0)
+      for (const text of [
+        rule.opening,
+        rule.duelSetup,
+        rule.groupSetup,
+        rule.movement,
+        rule.fixed,
+        multi.breakRule,
+        rule.timer,
+        rule.forced,
+        rule.scoring,
+      ]) {
+        await expect(steps).toContainText(text)
       }
+      await expect(steps.locator('.setup-order li')).toHaveCount(4)
+      for (const count of [2, 3, 4]) {
+        const row = steps.locator('[data-players="' + count + '"]')
+        await expect(row).toContainText(multi.players.replace('{{count}}', String(count)))
+        const order = [1, 2, 3, 4].slice(0, count)
+        await expect(row.locator('.sequence')).toHaveText(
+          [...order, ...order.reverse()].join(' → '),
+        )
+      }
+      await expect(steps.locator('.break-legend')).toHaveCount(1)
       await expect(page.locator('.guide-score')).toContainText(ruleCopy[lang.code].points)
       await expect(page.locator('.guide-faq h3')).toHaveCount(4)
       await expect(page.locator('a[data-guide-link]')).toHaveCount(4)
@@ -166,7 +185,7 @@ test('the guide shares the home controls and keeps settings across languages', a
   await expectTheme()
   await page.getByRole('link', { name: /Wall Go · 回到首頁/ }).tap()
   await expect(page).toHaveURL('/zh-Hant/')
-  await expect(page.locator('.mode.pvp')).toContainText('雙人對戰')
+  await expect(page.locator('.mode.new-game')).toContainText('開新對局')
   await expectTheme()
 })
 
@@ -234,9 +253,10 @@ test('the two rule links open the same language and count the intended path only
   events.length = 0
   await page.goto('/rules/')
   await page.locator('.guide-actions a').last().tap()
-  await expect(page.locator('.mode.pvp')).toContainText('2 Players')
+  await expect(page.locator('#setup-title')).toContainText('New game')
   await expect(page).toHaveURL('/')
-  await page.locator('.mode.pvp').tap()
+  await page.locator('[data-seat=B] .seat-switch > button').tap()
+  await page.locator('.seat-start').tap()
   await page.getByRole('button', { name: 'Menu' }).tap()
   await page.getByRole('button', { name: 'Discard game' }).tap()
   await expect(page.locator('.modes')).toBeVisible()
@@ -266,7 +286,7 @@ test('a slow bundle preserves the first tap, hides noscript text and paints save
     await r.continue()
   })
   await page.goto('/zh-Hant/', { waitUntil: 'commit' })
-  const start = page.locator('button.mode.ai')
+  const start = page.locator('button.mode.new-game')
   await expect(start).toBeVisible()
   await expect(page.locator('main noscript')).toBeHidden()
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 30, 27)')
@@ -290,6 +310,6 @@ test('failed bundle provides a retry link and the static rules stay accessible',
   await expect(retry).toBeVisible()
   await retry.tap()
   await expect(page.locator('main noscript')).toHaveCount(0)
-  await page.locator('.mode.ai').tap()
+  await page.locator('.mode.new-game').tap()
   await expect(page.locator('.options')).toBeVisible()
 })

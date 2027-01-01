@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { boardColors, useBoardStyle } from '@/lib/boardStyles'
+import { duelLevel } from '@/lib/preferences'
 import { colorName } from '@/lib/playerNames'
-import { ALL_PLAYERS, AI_LEVELS, type AiLevel, type PlayerCount, type Seat } from '@/lib/types'
+import { ALL_PLAYERS, AI_LEVELS, type AiLevel, type Seat } from '@/lib/types'
 import { configFor, type MatchConfig } from '@/store/seats'
 import { placingTurnIndex } from '@/store/actions'
 import { Wordmark } from './SiteLayout'
@@ -12,12 +13,13 @@ interface Draft {
   ai: boolean
   level: AiLevel
 }
-const defaults: Draft[] = [
-  { ai: false, level: 'middle' },
-  { ai: true, level: 'middle' },
-  { ai: true, level: 'easy' },
-  { ai: true, level: 'hard' },
-]
+function initialSeats(): Draft[] {
+  const level = duelLevel()
+  return [
+    { ai: false, level },
+    { ai: true, level },
+  ]
+}
 
 function Difficulty({
   label,
@@ -152,8 +154,8 @@ export default function SeatSetup({
 }) {
   const { t } = useTranslation()
   const style = useBoardStyle((s) => s.style)
-  const [count, setCount] = useState<PlayerCount>(2)
-  const [rows, setRows] = useState(defaults)
+  const [rows, setRows] = useState(initialSeats)
+  const count = rows.length
   const decrease = useRef<HTMLButtonElement>(null),
     increase = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -164,10 +166,9 @@ export default function SeatSetup({
     if (next !== 2 && next !== 3 && next !== 4) return
     if (next === 2) increase.current?.focus()
     if (next === 4) decrease.current?.focus()
-    setCount(next)
+    setRows(delta > 0 ? [...rows, { ...rows[count - 1] }] : rows.slice(0, -1))
   }
-  const active = rows.slice(0, count)
-  const seats = active.map(
+  const seats = rows.map(
     ({ ai, level }, i): Seat =>
       ai
         ? { side: ALL_PLAYERS[i], controller: 'ai', level }
@@ -177,6 +178,11 @@ export default function SeatSetup({
   const config = configFor(seats)
   function setSeat(index: number, draft: Draft) {
     setRows(rows.map((row, i) => (i === index ? draft : row)))
+  }
+  const secondHuman = useRef<HTMLButtonElement>(null)
+  function makeAllHuman() {
+    setRows(rows.map((row) => ({ ...row, ai: false })))
+    secondHuman.current?.focus({ preventScroll: true })
   }
   function randomStart() {
     if (!config || count !== 2 || humans !== 1) return
@@ -233,7 +239,7 @@ export default function SeatSetup({
           <span>{t('setup.seat')}</span>
           <span>{t('setup.type')}</span>
         </div>
-        {active.map((draft, i) => {
+        {rows.map((draft, i) => {
           const side = ALL_PLAYERS[i],
             color = colorName(t, side)
           const label = i + 1 + 'P ' + color
@@ -246,6 +252,7 @@ export default function SeatSetup({
               <div className="seat-switch">
                 <button
                   type="button"
+                  ref={i === 1 ? secondHuman : undefined}
                   aria-label={label + ' · ' + t('setup.human')}
                   aria-pressed={!draft.ai}
                   onClick={() => setSeat(i, { ...draft, ai: false })}
@@ -263,11 +270,20 @@ export default function SeatSetup({
         })}
       </div>
       <div className="seat-bottom">
-        <div className="seat-summary" aria-live="polite" aria-atomic="true">
-          {config ? (
-            t('setup.summary', { humans, bots: count - humans })
-          ) : (
-            <strong role="alert">{t('setup.atLeastOne')}</strong>
+        <div className="seat-summary">
+          <span aria-live="polite" aria-atomic="true">
+            {!config ? (
+              <strong role="alert">{t('setup.atLeastOne')}</strong>
+            ) : humans === count ? (
+              t('setup.humans', { humans })
+            ) : (
+              t('setup.summary', { humans, bots: count - humans })
+            )}
+          </span>
+          {count - humans >= 2 && (
+            <button type="button" className="all-human" onClick={makeAllHuman}>
+              {t('setup.allHuman')}
+            </button>
           )}
         </div>
         <div className="seat-order">
@@ -290,10 +306,11 @@ export default function SeatSetup({
             })}
           </ol>
         </div>
-        <p>{count === 2 ? t('multi.duelNote') : t('multi.note')}</p>
+        <p id="setup-rules">{count === 2 ? t('multi.duelNote') : t('multi.note')}</p>
         <button
           type="button"
           className="seat-start"
+          aria-describedby="setup-rules"
           disabled={!config}
           onClick={() => config && begin(config)}
         >
@@ -304,7 +321,7 @@ export default function SeatSetup({
             <button
               type="button"
               disabled={humans !== 1}
-              onClick={() => setRows([rows[1], rows[0], ...rows.slice(2)])}
+              onClick={() => setRows([rows[1], rows[0]])}
             >
               {t('setup.swap')}
             </button>

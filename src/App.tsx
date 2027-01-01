@@ -4,6 +4,7 @@ import { useGame } from './store'
 import Game from './components/Game'
 import Tutorial from './components/Tutorial'
 import GameModeMenu from './components/ui/GameModeMenu'
+import { rememberDuelLevel } from './lib/preferences'
 import { seatsFor } from './store/seats'
 import { type MatchStart } from './store/savedGame'
 
@@ -51,6 +52,7 @@ export default function App({ startLesson = false }: { startLesson?: boolean }) 
           useGame.setState({ ...next.saved.position, turnId: useGame.getState().turnId + 1 })
         } else {
           useGame.getState().resetGame(next.config.count, seatsFor(next.config))
+          if (next.config.mode === 'ai' && !next.config.seats) rememberDuelLevel(next.config.level)
         }
         setMatch(next)
       }}

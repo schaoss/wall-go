@@ -1,3 +1,4 @@
+import { startLocal } from './start'
 import { spyEvents } from './metrics'
 import { expect, test, type Page } from '@playwright/test'
 
@@ -36,7 +37,7 @@ test('a visible demo plays both sides, pauses, releases its worker and never ent
   await expect(demo.locator('.board-art')).toHaveAttribute('data-board-style', 'ink')
   await button(page, 'Play AI demo').click()
   await expect(demo.locator('.wall')).toHaveCount(11, { timeout: 12000 })
-  await page.getByRole('button', { name: /2 Players/ }).click()
+  await startLocal(page)
   await expect.poll(() => page.workers().length).toBe(0)
   await expect(page.locator('.board-frame .wall')).toHaveCount(0)
   await expect(page.locator('.board-frame .stone')).toHaveCount(4)
@@ -57,7 +58,7 @@ test('style changes keep a partial turn, deadline, undo and independent interfac
   await page.goto('/')
   await expect(button(page, 'Play AI demo')).toBeVisible()
   await page.clock.install()
-  await page.getByRole('button', { name: /2 Players/ }).click()
+  await startLocal(page)
   for (const xy of ['0-0', '6-0', '6-6', '0-6', '0-0', '1-0'])
     await page
       .getByTestId('cell-' + xy)

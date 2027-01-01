@@ -11,9 +11,9 @@ Wall Go is a free territory game on a 7×7 board. Play against the computer or s
 ## Your first game
 
 - **Guided tutorial** lets you try moves without a timer. Seal a four-square corner, count the points, then watch five turns unfold before you play the final wall. You can retry a move, go back or skip the playback. Reopen an unfinished lesson in the same tab to resume at the last step.
-- **Play vs AI** opens the seat picker. Use − and + for 2–4 players. Choose Human or tap AI on each row to set that seat’s difficulty. Keep at least one human. In a duel, swap sides or start with random sides.
-- **2 Players** starts a local match. Pass the device after each turn, except when Blue places twice in a row during setup.
-- **3 or 4 players** start on an empty board. Each person places two stones in a snake draft and can break one wall per game.
+- **New game** opens with one human and one AI. Choose Human or tap AI on each row to set its difficulty. Duels remember the last AI level you played and let you swap sides or randomize who starts.
+- Use **− / +** for 2–4 players. Each new seat copies the previous one. With two or more AI players, choose **All human** to pass the device around. Keep at least one human.
+- In a duel each side starts with two stones and places two more. In a three- or four-player game, each player places two stones on an empty board and can break one wall per game. The last player places twice before the order reverses.
 - **Continue game** appears when this browser has an unfinished match. The game saves automatically. Use **Menu → Save & exit** to take a break, or **Discard game** to clear the save. Starting a different match asks before replacing it.
 
 Prefer to watch first? The home screen shows two Easy AIs playing a live game. You can pause it at any time. Starting your own match gives you a fresh board.

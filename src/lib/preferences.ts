@@ -1,3 +1,5 @@
+import { AI_LEVELS, type AiLevel } from './types'
+
 // A blocked or full storage area should never prevent a game from starting.
 export function readPreference(key: string) {
   try {
@@ -13,4 +15,14 @@ export function writePreference(key: string, value: string) {
   } catch {
     // The in-memory setting still works for this visit.
   }
+}
+
+const duelKey = 'wallgo.duelLevel'
+export function duelLevel(): AiLevel {
+  const stored = readPreference(duelKey)
+  return AI_LEVELS.find((level) => level === stored) ?? 'middle'
+}
+
+export function rememberDuelLevel(level: AiLevel) {
+  writePreference(duelKey, level)
 }
