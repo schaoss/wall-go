@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { directory, type Language } from '../site'
 import { ruleCopy } from '../ruleCopy'
 import RuleSteps from './ui/RuleSteps'
-import SiteLayout from './ui/SiteLayout'
+import SiteLayout, { NewGameIcon } from './ui/SiteLayout'
 import { GuideLanguages } from './ui/LanguageThemeSwitcher'
 
 export default function RulesPage({ language, tools }: { language: Language; tools?: ReactNode }) {
@@ -23,6 +23,7 @@ export default function RulesPage({ language, tools }: { language: Language; too
     <div className="guide-actions">
       {tutorialLink}
       <a data-guide-link="modes" href={home + '#new-game'}>
+        <NewGameIcon size={20} />
         <span className="link-label">{setup.title}</span>
       </a>
     </div>

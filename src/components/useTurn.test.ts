@@ -199,22 +199,87 @@ it('settles an expired save before starting a new timer', () => {
   hook.unmount()
 })
 
+const mixedSeats = [
+  { side: 'R', controller: 'human' },
+  { side: 'B', controller: 'ai', level: 'easy' },
+  { side: 'G', controller: 'ai', level: 'hard' },
+] as const
+
+function replyWithPlacement(x: number) {
+  const [worker] = MockWorker.live
+  const id = useGame.getState().turnId
+  act(() => worker.onmessage({ data: { id, action: { type: 'place', pos: { x, y: 0 } } } }))
+}
+
+it('counts search time toward each AI turn and plays slow replies immediately', () => {
+  const get = useGame.getState
+  get().resetGame(3, mixedSeats)
+  const hook = renderHook(() => useTurn(timeout))
+  function timeout() {
+    throw Error('Unexpected search timeout')
+  }
+  act(() => get().placeStone({ x: 0, y: 0 }))
+  act(() => vi.advanceTimersByTime(200))
+  replyWithPlacement(1)
+  act(() => vi.advanceTimersByTime(449))
+  expect(get().record).toHaveLength(1)
+  act(() => vi.advanceTimersByTime(1))
+  expect(get().board[0][1].stone).toBe('B')
+  act(() => vi.advanceTimersByTime(850))
+  replyWithPlacement(2)
+  expect(get().board[0][2].stone).toBe('G')
+  // The last seat places twice. Each placement gets its own interval.
+  replyWithPlacement(3)
+  act(() => vi.advanceTimersByTime(649))
+  expect(get().record).toHaveLength(3)
+  act(() => vi.advanceTimersByTime(1))
+  expect(get().board[0][3].stone).toBe('G')
+  hook.unmount()
+  expect(vi.getTimerCount()).toBe(0)
+})
+
+it('cancels queued replies on hide, undo and exit, preserving only visible turn time', () => {
+  const get = useGame.getState
+  get().resetGame(3, mixedSeats)
+  const timeout = vi.fn()
+  const hook = renderHook(() => useTurn(timeout))
+  act(() => get().placeStone({ x: 0, y: 0 }))
+  replyWithPlacement(1)
+  act(() => {
+    vi.advanceTimersByTime(250)
+    window.dispatchEvent(new Event('pagehide'))
+    vi.advanceTimersByTime(TURN_MS)
+  })
+  expect(get().record).toHaveLength(1)
+  act(() => window.dispatchEvent(new Event('pageshow')))
+  replyWithPlacement(2)
+  act(() => vi.advanceTimersByTime(399))
+  expect(get().record).toHaveLength(1)
+  act(() => vi.advanceTimersByTime(1))
+  expect(get().board[0][1].stone).toBeNull()
+  expect(get().board[0][2].stone).toBe('B')
+  replyWithPlacement(3)
+  act(() => get().undo())
+  act(() => vi.advanceTimersByTime(1000))
+  expect(get().turn).toBe('R')
+  expect(get().board[0][3].stone).toBeNull()
+  act(() => get().redo())
+  replyWithPlacement(4)
+  hook.unmount()
+  expect(vi.getTimerCount()).toBe(0)
+  expect(timeout).not.toHaveBeenCalled()
+})
+
 it('switches levels on each placement and redoes only the recorded part of a pending run', () => {
   const get = useGame.getState
-  const seats = [
-    { side: 'R', controller: 'human' },
-    { side: 'B', controller: 'ai', level: 'easy' },
-    { side: 'G', controller: 'ai', level: 'hard' },
-  ] as const
-  get().resetGame(3, seats)
+  get().resetGame(3, mixedSeats)
   const timeout = vi.fn()
   const hook = renderHook(() => useTurn(timeout))
   act(() => get().placeStone({ x: 0, y: 0 }))
   const [initial] = MockWorker.live
   function respond(x: number) {
-    const [worker] = MockWorker.live
-    const id = get().turnId
-    act(() => worker.onmessage({ data: { id, action: { type: 'place', pos: { x, y: 0 } } } }))
+    replyWithPlacement(x)
+    act(() => vi.advanceTimersByTime(650))
   }
   respond(1)
   respond(2)

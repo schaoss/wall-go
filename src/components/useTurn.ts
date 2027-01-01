@@ -8,6 +8,8 @@ import { Computer } from '@/agents/Computer'
 
 export { TURN_MS }
 
+const MULTI_AI_MIN_TURN_MS = 650
+
 // The store subscription and the timer read the same deadline, even before
 // React runs the effect for a newly accepted turn.
 export class TurnClock {
@@ -61,6 +63,7 @@ export function useTurn(
     }
     const level = aiLevel(s.seats, s.turn)
     let timer: ReturnType<typeof setInterval> | undefined
+    let pendingPlay: ReturnType<typeof setTimeout> | undefined
     let cancel: (() => void) | undefined
     const finish = (timedOut: boolean) => {
       const current = useGame.getState()
@@ -77,11 +80,15 @@ export function useTurn(
       if (!left) finish(true)
       return left
     }
-    const hide = () => {
-      clock.pause()
+    const stop = () => {
       clearInterval(timer)
       timer = undefined
+      clearTimeout(pendingPlay)
       cancel?.()
+    }
+    const hide = () => {
+      clock.pause()
+      stop()
       onVisibility?.(true, 0)
     }
     const show = () => {
@@ -91,16 +98,25 @@ export function useTurn(
       if (!tick()) return
       timer = setInterval(tick, 250)
       if (level) {
+        const multipleAI = s.seats.some((seat) => seat.controller === 'ai' && seat.side !== s.turn)
         cancel = computer.request(turnId, snapshotFromState(s), level, ({ action, timedOut }) => {
-          const current = useGame.getState()
-          if (
-            current.turnId !== turnId ||
-            current.turn !== s.turn ||
-            aiLevel(current.seats, current.turn) !== level
-          )
-            return
-          if (timedOut) onTimeout()
-          if (!action || !s.play(action, turnId)) finish(!!timedOut)
+          const play = () => {
+            const current = useGame.getState()
+            if (
+              current.turnId !== turnId ||
+              current.turn !== s.turn ||
+              aiLevel(current.seats, current.turn) !== level
+            )
+              return
+            if (!clock.remaining()) return finish(true)
+            if (timedOut) onTimeout()
+            if (!action || !s.play(action, turnId)) finish(!!timedOut)
+          }
+          // Pace the visible turn, including search time and excluding time in the background.
+          const elapsed = TURN_MS - clock.remaining()
+          if (multipleAI && elapsed < MULTI_AI_MIN_TURN_MS)
+            pendingPlay = setTimeout(play, MULTI_AI_MIN_TURN_MS - elapsed)
+          else play()
         })
       }
     }
@@ -113,8 +129,7 @@ export function useTurn(
       document.removeEventListener('visibilitychange', visibility)
       window.removeEventListener('pagehide', hide)
       window.removeEventListener('pageshow', show)
-      clearInterval(timer)
-      cancel?.()
+      stop()
     }
   }, [turnId, computer, onTimeout, notify, onFallback, clock, onVisibility])
   return seconds

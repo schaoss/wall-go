@@ -11,7 +11,7 @@ import { colorName, seatSummary } from '@/lib/playerNames'
 import '@/assets/multi.css'
 import MatchReview from '../MatchReview'
 import Demo from '../Board/Demo'
-import SiteLayout, { Wordmark } from './SiteLayout'
+import SiteLayout, { NewGameIcon, Wordmark } from './SiteLayout'
 
 export default function GameModeMenu({
   learn,
@@ -165,6 +165,7 @@ export default function GameModeMenu({
                 setShowSetup(true)
               }}
             >
+              <NewGameIcon size={28} />
               <span>
                 <strong>{t('setup.title')}</strong>
                 <small>{t('setup.hint')}</small>

@@ -202,9 +202,6 @@ a:is(:hover, :focus-visible) .link-label::after {
   padding: 16px 21px;
   transition: transform 0.16s;
 }
-.mode.new-game {
-  grid-template-columns: 1fr auto;
-}
 .start-grid:not(.resuming) .mode.new-game,
 .mode.resume {
   background: var(--primary);
@@ -224,6 +221,9 @@ a:is(:hover, :focus-visible) .link-label::after {
   font-size: 0.9rem;
   margin-top: 2px;
   color: var(--muted);
+}
+.new-game small {
+  text-wrap: balance;
 }
 .start-grid:not(.resuming) .new-game small,
 .resume small {
