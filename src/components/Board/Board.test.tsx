@@ -49,14 +49,34 @@ it('allows keyboard selection of a sealed stone only while a break is legal', ()
   expect(selectStone).toHaveBeenCalledOnce()
 })
 
-it.each(boardStyles)('matches stone and wall symbols on the %s board', (style) => {
-  const { container } = render(<Artwork board={enclosed().board} style={style} />)
+it.each(boardStyles)('draws distinct stones and plain colored walls on the %s board', (style) => {
+  const { board } = enclosed()
+  board[0][1].stone = 'B'
+  board[0][2].stone = 'R'
+  board[0][1].wallLeft = 'B'
+  board[0][2].wallLeft = 'R'
+  board[1][0].wallTop = 'Y'
+  board[1][1].wallTop = 'B'
+  const { container } = render(<Artwork board={board} style={style} />)
+  expect(container.querySelector('.disc[data-player=R] circle')).toBeTruthy()
   const symbols = new Set<string>()
-  for (const side of ['G', 'Y'] as const) {
+  for (const side of ['B', 'G', 'Y'] as const) {
     const shape = container.querySelector(`.disc[data-player="${side}"] path`)!.getAttribute('d')!
+    if (side === 'B') expect(shape).toBe('M-25 -25H25V25H-25Z')
+    if (side === 'Y') expect(shape).toBe('M0 -33L33 0L0 33L-33 0Z')
     symbols.add(shape)
-    expect(container.querySelector(`.wall[data-player="${side}"] path[d="${shape}"]`)).toBeTruthy()
     expect(container.querySelector(`rect[fill="${boards[style].land[side]}"]`)).toBeTruthy()
   }
-  expect(symbols.size).toBe(2)
+  expect(symbols.size).toBe(3)
+  for (const side of ['R', 'B', 'G', 'Y'] as const) {
+    const walls = container.querySelectorAll(`.wall[data-player="${side}"]`)
+    expect(walls.length).toBeGreaterThan(0)
+    for (const wall of walls) {
+      expect(wall.childElementCount).toBe(1)
+      const line = wall.firstElementChild!
+      expect([line.getAttribute('fill'), line.getAttribute('stroke')]).toContain(
+        boards[style][side],
+      )
+    }
+  }
 })

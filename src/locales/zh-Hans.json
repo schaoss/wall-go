@@ -1,7 +1,7 @@
 {
   "multi": {
     "note": "3、4 人局每人 2 子，整局可破墙 1 次。",
-    "duelNote": "双人局和 AI 对战每方 4 子，墙不能拆。",
+    "duelNote": "双人局每方 4 子，墙不能拆。",
     "house": "Wall Go 自定义玩法",
     "green": "绿方",
     "yellow": "黄方",
@@ -17,6 +17,23 @@
     "breakLabel": "破墙，向{{direction}}移到 {{square}}，花 1 步，整局限 1 次",
     "spent": "已用过破墙",
     "keyboard": "方向键移动焦点，Enter 操作，Tab 选择筑墙或破墙方向。移动前可按 Esc 取消选择。"
+  },
+  "setup": {
+    "title": "新对局",
+    "count": "玩家人数",
+    "less": "减少玩家人数",
+    "more": "增加玩家人数",
+    "seat": "座位",
+    "type": "玩家类型和 AI 强度",
+    "human": "真人",
+    "summary": "{{humans}} 真人 · {{bots}} AI",
+    "atLeastOne": "请保留至少一位真人玩家",
+    "order": "落子顺序",
+    "start": "开始对战",
+    "swap": "交换座位",
+    "random": "随机先后手开局",
+    "fallback": "AI 自动补步",
+    "skip": "跳过无法行动的{{colors}}"
   },
   "save": {
     "resume": "继续对局",
@@ -38,7 +55,7 @@
       "pvp": "双人对战",
       "pvpHint": "两人共用一台设备",
       "ai": "挑战 AI",
-      "aiHint": "四种难度，从入门到困难"
+      "aiHint": "2–4 人，每位 AI 可自选强度"
     },
     "rule": "游戏规则",
     "ai": {

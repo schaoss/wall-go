@@ -1,3 +1,4 @@
+import { seatsFor } from '@/store/seats'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import { useGame } from '@/store'
@@ -29,7 +30,7 @@ afterEach(() => {
 it('reports the actual automatic placement once, without treating it as a worker timeout', () => {
   const timeout = vi.fn()
   const notify = vi.fn()
-  const hook = renderHook(() => useTurn('easy', timeout, notify))
+  const hook = renderHook(() => useTurn(timeout, notify))
   act(() => {
     vi.advanceTimersByTime(TURN_MS)
   })
@@ -44,7 +45,7 @@ it('reports the actual automatic placement once, without treating it as a worker
 it('keeps the same deadline through movement and uses the moved stone at timeout', () => {
   useGame.setState(playing())
   const timeout = vi.fn()
-  const hook = renderHook(() => useTurn('hard', timeout))
+  const hook = renderHook(() => useTurn(timeout))
   act(() => {
     vi.advanceTimersByTime(40000)
   })
@@ -70,7 +71,7 @@ it('keeps the same deadline through movement and uses the moved stone at timeout
 it('keeps the deadline on undo, redo and a replacement move within one turn', () => {
   useGame.setState(playing())
   const timeout = vi.fn()
-  const hook = renderHook(() => useTurn('middle', timeout))
+  const hook = renderHook(() => useTurn(timeout))
   const s = useGame.getState()
   act(() => {
     vi.advanceTimersByTime(35000)
@@ -97,16 +98,16 @@ it('keeps the deadline on undo, redo and a replacement move within one turn', ()
   hook.unmount()
 })
 it('bounds a stalled worker, ignores late responses and cleans up after 20 restarts', () => {
-  useGame.setState({ humanSide: 'B' })
+  useGame.setState({ seats: seatsFor({ mode: 'ai', side: 'R', level: 'easy' }) })
   const timeout = vi.fn()
-  const hook = renderHook(() => useTurn('easy', timeout))
+  const hook = renderHook(() => useTurn(timeout))
   for (let i = 0; i < 20; i++) {
     expect(MockWorker.live.size).toBe(1)
     const [old] = MockWorker.live
     const s = useGame.getState()
     s.placeStone({ x: 0, y: 0 })
     expect(useGame.getState()).toBe(s)
-    act(() => s.resetGame())
+    act(() => s.resetGame(2, s.seats))
     act(() =>
       old.onmessage({ data: { id: s.turnId, action: { type: 'place', pos: { x: 0, y: 0 } } } }),
     )
@@ -124,9 +125,9 @@ it('bounds a stalled worker, ignores late responses and cleans up after 20 resta
   expect(useGame.getState().stonesPlaced.B).toBe(2)
 })
 it('undo cancels a pending computer turn and redo starts only one new request', () => {
-  useGame.setState({ humanSide: 'R' })
+  useGame.setState({ seats: seatsFor({ mode: 'ai', side: 'B', level: 'middle' }) })
   const timeout = vi.fn()
-  const hook = renderHook(() => useTurn('middle', timeout))
+  const hook = renderHook(() => useTurn(timeout))
   const s = useGame.getState()
   act(() => s.placeStone({ x: 0, y: 0 }))
   const [old] = MockWorker.live
@@ -146,7 +147,7 @@ it('pauses a restored clock across pagehide, then times out exactly once', () =>
   const notify = vi.fn()
   const timeout = vi.fn()
   const clock = new TurnClock(20000)
-  const hook = renderHook(() => useTurn('easy', timeout, notify, undefined, clock))
+  const hook = renderHook(() => useTurn(timeout, notify, undefined, clock))
   act(() => {
     vi.advanceTimersByTime(5000)
     window.dispatchEvent(new Event('pagehide'))
@@ -165,9 +166,9 @@ it('pauses a restored clock across pagehide, then times out exactly once', () =>
 })
 
 it('ignores an obsolete worker even when the same turn resumes', () => {
-  useGame.setState({ humanSide: 'B' })
+  useGame.setState({ seats: seatsFor({ mode: 'ai', side: 'R', level: 'hard' }) })
   const onTimeout = vi.fn()
-  const hook = renderHook(() => useTurn('hard', onTimeout))
+  const hook = renderHook(() => useTurn(onTimeout))
   const [old] = MockWorker.live
   act(() => {
     window.dispatchEvent(new Event('pagehide'))
@@ -191,9 +192,82 @@ it('settles an expired save before starting a new timer', () => {
   const notify = vi.fn()
   const timeout = vi.fn()
   const clock = new TurnClock(0)
-  const hook = renderHook(() => useTurn('easy', timeout, notify, undefined, clock))
+  const hook = renderHook(() => useTurn(timeout, notify, undefined, clock))
   expect(notify).toHaveBeenCalledOnce()
   expect(useGame.getState().stonesPlaced).toEqual({ R: 3, B: 2 })
   expect(hook.result.current).toBe(90)
+  hook.unmount()
+})
+
+it('switches levels on each placement and redoes only the recorded part of a pending run', () => {
+  const get = useGame.getState
+  const seats = [
+    { side: 'R', controller: 'human' },
+    { side: 'B', controller: 'ai', level: 'easy' },
+    { side: 'G', controller: 'ai', level: 'hard' },
+  ] as const
+  get().resetGame(3, seats)
+  const timeout = vi.fn()
+  const hook = renderHook(() => useTurn(timeout))
+  act(() => get().placeStone({ x: 0, y: 0 }))
+  const [initial] = MockWorker.live
+  function respond(x: number) {
+    const [worker] = MockWorker.live
+    const id = get().turnId
+    act(() => worker.onmessage({ data: { id, action: { type: 'place', pos: { x, y: 0 } } } }))
+  }
+  respond(1)
+  respond(2)
+  const invalidated = get().turnId
+  expect(get().turn).toBe('G')
+  expect(get().aiTrail.map((t) => t.side)).toEqual(['B', 'G'])
+  expect(initial.postMessage.mock.calls.map(([q]) => q.level)).toEqual(['easy', 'hard', 'hard'])
+  act(() => get().undo())
+  expect(MockWorker.live.size).toBe(0)
+  expect(get().turn).toBe('R')
+  act(() => get().redo())
+  const [fresh] = MockWorker.live
+  expect(fresh.postMessage).toHaveBeenCalledOnce()
+  expect(fresh.postMessage.mock.calls[0][0]).toMatchObject({ level: 'hard', state: { turn: 'G' } })
+  act(() =>
+    initial.onmessage({
+      data: { id: invalidated, action: { type: 'place', pos: { x: 6, y: 0 } } },
+    }),
+  )
+  expect(get().record).toHaveLength(3)
+  respond(3)
+  respond(4)
+  expect(fresh.postMessage.mock.calls.map(([q]) => q.level)).toEqual(['hard', 'easy'])
+  expect(get().aiTrail.map((t) => t.side)).toEqual(['B', 'G', 'G', 'B'])
+  act(() => get().undo())
+  act(() => get().redo())
+  expect(fresh.postMessage).toHaveBeenCalledTimes(2)
+  expect(get().turn).toBe('R')
+  expect(timeout).not.toHaveBeenCalled()
+  hook.unmount()
+})
+it('distinguishes a failed AI reply from the following human timeout', () => {
+  const get = useGame.getState
+  get().resetGame(3, [
+    { side: 'R', controller: 'ai', level: 'beginner' },
+    { side: 'B', controller: 'human' },
+    { side: 'G', controller: 'human' },
+  ])
+  const timeout = vi.fn(),
+    fallback = vi.fn()
+  const hook = renderHook(() => useTurn(timeout, undefined, fallback))
+  const [worker] = MockWorker.live
+  act(() =>
+    worker.onmessage({
+      data: { id: get().turnId, action: { type: 'place', pos: { x: 88, y: 0 } } },
+    }),
+  )
+  expect(get().record[0]).toMatchObject({ side: 'R', source: 'fallback' })
+  expect(get().canUndo).toBe(false)
+  act(() => vi.advanceTimersByTime(TURN_MS))
+  expect(get().record[1]).toMatchObject({ side: 'B', source: 'timeout' })
+  expect(get().canUndo).toBe(true)
+  expect(timeout).not.toHaveBeenCalled()
+  expect(fallback).toHaveBeenCalledTimes(2)
   hook.unmount()
 })

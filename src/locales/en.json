@@ -1,7 +1,7 @@
 {
   "multi": {
     "note": "3–4 players get 2 stones and 1 wall break each.",
-    "duelNote": "In two-player and AI games, each side has 4 stones. Walls are permanent.",
+    "duelNote": "In a duel each side has 4 stones. Walls are permanent.",
     "house": "Wall Go house rules",
     "green": "Green",
     "yellow": "Yellow",
@@ -17,6 +17,23 @@
     "breakLabel": "Break wall, move {{direction}} to {{square}}. Costs one step, once per game.",
     "spent": "Wall break used",
     "keyboard": "Use arrows to explore, Enter to play, Tab to build or break a wall and Escape to deselect before moving."
+  },
+  "setup": {
+    "title": "New game",
+    "count": "Players",
+    "less": "Fewer players",
+    "more": "More players",
+    "seat": "Seat",
+    "type": "Player and AI level",
+    "human": "Human",
+    "summary": "Human × {{humans}} · AI × {{bots}}",
+    "atLeastOne": "Keep at least one human",
+    "order": "Placement order",
+    "start": "Start game",
+    "swap": "Swap seats",
+    "random": "Start with random sides",
+    "fallback": "AI fallback",
+    "skip": "Skipped {{colors}}"
   },
   "save": {
     "resume": "Continue game",
@@ -34,7 +51,7 @@
       "pvp": "2 Players",
       "pvpHint": "Share one device",
       "ai": "Play vs AI",
-      "aiHint": "Four difficulty levels"
+      "aiHint": "2–4 players · Set each AI level"
     },
     "rule": "Game Rules",
     "ai": {

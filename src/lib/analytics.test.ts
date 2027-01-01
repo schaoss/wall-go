@@ -9,7 +9,7 @@ afterEach(() => {
 it('counts starts and outcomes once, with a separate start per rematch', () => {
   const spy = vi.fn()
   window.gtag = spy
-  const events = new GameEvents('ai', 'middle', 'B')
+  const events = new GameEvents({ mode: 'ai', level: 'middle', side: 'B' })
   const final = applyAction(endgame(), { type: 'wall', pos: { x: 3, y: 0 }, dir: 'right' })!
   openRules()
   events.start()
@@ -57,7 +57,7 @@ it('supports disabled and blocked analytics', () => {
   window.gtag = () => {
     throw Error('blocked')
   }
-  const events = new GameEvents('pvp', 'middle', 'B')
+  const events = new GameEvents({ mode: 'pvp', level: 'middle', side: 'B' })
   events.start()
   events.end(playing())
 })
@@ -65,7 +65,7 @@ it('supports disabled and blocked analytics', () => {
 it('distinguishes the first accepted human action from automatic plays in each game', () => {
   const spy = vi.fn()
   window.gtag = spy
-  const events = new GameEvents('ai', 'easy', 'R')
+  const events = new GameEvents({ mode: 'ai', level: 'easy', side: 'R' })
   events.start()
   events.played('R', true)
   events.played('B', true)

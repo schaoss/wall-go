@@ -2,6 +2,37 @@
 
 ## Playing strength and response time
 
+### Multiplayer and duel update
+
+Local checks on 2027-01-02 with Bun 1.4.5 and a headless Brave browser on macOS. The [multiplayer strategy](multiplayer-ai.md#search-and-cost) runs in the built Worker.
+
+- `bun run bench:tactics` uses [independent rules traversal](../src/test/tactics.ts). In the last eight positions of duel seeds 1–250, 1,362 had at most 44 legal turns and no immediate win. Of these, 231 had a forced three-ply win. Hard at `1c7e7d1` found 207. Updated Hard found all 231. In `bun run bench:matches 100 hard`, it won 78 times against Medium, drew once and lost 21 times.
+- For each multiplayer count, the same tactical check uses the final five playable positions from seeds 1–80. Exclude immediate wins and keep positions where only some moves concede an outright win now or to the next active opponent. Medium and Hard each avoided all 143 three-player and 125 four-player concessions. Tied finishes do not count as concessions. It makes no prediction about later turns.
+- Run `bun run bench:positions` and `bun run bench:ai` with each count from 2 to 4. The first checked 1,000 distinct boards per count at all levels, with 12,000 legal decisions and no changes to the input. The second measured the time between posting a position and receiving the built Worker's reply. All 360 replies were legal and within budget, with ten positions from each stage of play per cell. Measure phone latency independently.
+
+| Players | Beginner p95 | Easy p95 | Medium p95 | Hard p95 |
+| --- | ---: | ---: | ---: | ---: |
+| 2 | 0.4 ms | 1.1 ms | 6.6 ms | 48.4 ms |
+| 3 | 0.4 ms | 1.3 ms | 6.5 ms | 60.1 ms |
+| 4 | 0.6 ms | 1.8 ms | 7.9 ms | 66.5 ms |
+
+`bun run bench:multiplayer 36` played 432 games without a timeout or illegal turn. Each row covers 36 seeded setups (41000–41035) after placement, played twice with A and B swapped. Rotate the tested seats and keep all other seats at Easy with fixed random streams. The first four result columns count outright wins by A, B or a different seat, and games with tied leaders. Pair points compare A's final territory with B's, breaking ties by largest region and awarding half for equality even if a third player wins.
+
+| Players | A vs B | A wins | B wins | Other wins | Draws | A pair points |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 3 | Easy vs Beginner | 32 | 5 | 33 | 2 | 75.0% |
+| 3 | Medium vs Easy | 46 | 9 | 16 | 1 | 79.2% |
+| 3 | Hard vs Medium | 55 | 16 | 1 | 0 | 76.4% |
+| 4 | Easy vs Beginner | 22 | 8 | 41 | 1 | 59.0% |
+| 4 | Medium vs Easy | 42 | 7 | 21 | 2 | 79.9% |
+| 4 | Hard vs Medium | 43 | 17 | 8 | 4 | 69.4% |
+
+Easy and Beginner had the smallest separation with four seats. Extending that pairing to 120 openings including the original 36 (`bun run bench:multiplayer 120 easy`) gave Easy 71.9% of pair points with three seats and 64.0% with four. In the 240 four-seat games, the two tested seats won 62 and 26 games respectively. The other two seats won 148, with four draws. Human playtesting is still needed to assess perceived difficulty.
+
+A separate check started from an empty board for each multiplayer count. Assign the levels in order from Beginner to Hard, rotate the starting level four times, then run one game with all seats on Hard. Use one shared random stream per game seeded 86–90. All ten games finished in a combined 673 turns, including 25 mixed break paths.
+
+### Earlier two-player baseline
+
 The former Easy, Medium and Hard strategies now appear as Beginner, Easy and Medium. Purely random play has been removed. To compare analytics across this release, split by deployment date and map the old `ai_level` values to their new names.
 
 | Level | Decision | Target p95 | Observed p50 | Observed p95 |
@@ -27,6 +58,13 @@ Run the commands in the README after changing search, scoring or movement. These
 | Hard | Medium | 38 | 39 | 1 | 22 | 77.5% |
 
 All 300 games finished without a timeout. Each win earns one point and a draw earns half. The command fails below 60%, on a duplicate setup, or on an invalid, unfinished or timed-out turn. Run `bun run bench:matches 100 hard` to test only the top pair. Human win rates require separate playtesting.
+
+## Mixed-seat regression checks
+
+- Use `src/store/mixed.test.ts` to cover all 439 valid combinations of players, controllers and levels. Check pending decisions, malformed headers, the redo suffix, both break orders and final scores. The turn hook test checks Easy → Hard → Hard → Easy across consecutive placements and invalidates a reply from before undo.
+- Run `e2e/seats.spec.ts` against the built site. Verify cancellation with Escape and browser Back, keyboard focus, all-AI validation, no row shift, and restoring an inactive seat. Six languages should fit the narrow portrait and landscape views. Check the longest translated difficulty and a disabled start.
+- Resume a pending computer between two humans. Undo and redo across six computer placements. Compare the final board and score with the archived match. Start a rematch with the same levels. Keep mixed games outside the duel statistics.
+- Red uses a circle, Blue a square, Green a triangle and Yellow a diamond on all four themes. Match the symbols in setup, scores and exported artwork. Keep horizontal and vertical walls free of player symbols. The existing territory fills have only around 1.14–1.71 times the luminance contrast of the empty board. A simulated color vision check found red, green and yellow hard to separate on some boards and blue and green close in the tritanopia view. See the [planned high-contrast palette](roadmap.md#accessibility--one-high-contrast-board) for the remaining work.
 
 ## Browser and lifecycle coverage
 
@@ -92,7 +130,7 @@ The custom event schema uses `funnel_version=2` and `ui_language`. It excludes c
 - Start three- and four-seat matches in each language. Check the placement order and make sure a wall break takes one step, consumes the correct seat's ability, and survives reload, undo and redo. Compare the final score and artwork with the last replay frame. Verify that Play Again keeps the seat count and restores everyone's break.
 - Check that a review leaves the resume slot alone. Export a board while viewing an earlier turn, then confirm the SVG shows the final position. Delete a record and recheck AI statistics. Verify that a failed history write leaves immediate review available.
 
-- Play a two-step turn with a bend. The marks must respect occupied squares and walls. A replay of a stationary wall only highlights the stone and its wall. The Worker supplies endpoints, so the displayed route follows the first shortest legal path in the move generator's direction order.
+- Play a two-step turn with a bend. The marks must respect occupied squares and walls. A replay of a stationary wall only highlights the stone and its wall. Ordinary moves follow the first shortest legal path in the move generator's direction order. A mixed break path uses the exact intermediate square from the Worker.
 - Replay must leave the position, active clock and Worker untouched. Test both AI colors, including consecutive placements and Red's final placement followed by its first wall. Undo and redo restore the corresponding marks. Rematches clear them. Reduced motion shows the same marks without animation.
 - The guided tutorial uses one local game and the shared rules. Try the board edges and separate direction controls, navigate with the keyboard, change languages midway, repeat a step and restart. Starting a real match afterwards must show four initial stones, no walls and no undo history. The tutorial emits no match events.
 - At B5, compare a left wall (still contested) with a top wall (four red squares, including B6). Retry should remove the preview wall. Check both scoring hints before choosing 4. B6 should have three destinations inside the corner, while B5 can reach B4.

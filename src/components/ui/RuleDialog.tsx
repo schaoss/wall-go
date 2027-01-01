@@ -48,8 +48,8 @@ export function Diagram({ index }: { index: number }) {
             <>
               <circle cx="16.3" cy="16.3" r="4.5" fill="var(--red-ink)" />
               <circle cx="59.7" cy="59.7" r="4.5" fill="var(--red-ink)" />
-              <circle cx="59.7" cy="16.3" r="4.5" fill="var(--blue-ink)" />
-              <circle cx="16.3" cy="59.7" r="4.5" fill="var(--blue-ink)" />
+              <rect x="55.7" y="12.3" width="8" height="8" rx=".7" fill="var(--blue-ink)" />
+              <rect x="12.3" y="55.7" width="8" height="8" rx=".7" fill="var(--blue-ink)" />
             </>
           )}
           {index === 1 && (
@@ -69,7 +69,7 @@ export function Diagram({ index }: { index: number }) {
             <>
               <path d="M51 0V76" stroke="currentColor" strokeWidth="3" />
               <circle cx="13" cy="38" r="8" fill="var(--red-ink)" />
-              <circle cx="63" cy="13" r="8" fill="var(--blue-ink)" />
+              <rect x="56" y="6" width="14" height="14" rx="1" fill="var(--blue-ink)" />
             </>
           )}
         </g>

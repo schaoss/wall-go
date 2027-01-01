@@ -1,4 +1,5 @@
 import { boardColors, useBoardStyle } from '@/lib/boardStyles'
+import { aiLevel as levelFor } from '@/store/seats'
 import type { Player } from '@/lib/types'
 import { colorName } from '@/lib/playerNames'
 import { breakDestinations } from '@/utils/rules'
@@ -57,15 +58,25 @@ export default function Game({
   } = useSavedMatch(match)
   const onTimeout = useCallback(() => events.timeout(useGame.getState()), [events])
   const [auto, setAuto] = useState<AutoPlay>()
-  const seconds = useTurn(aiLevel, onTimeout, setAuto, fallback, turnClock, visibility)
+  const seconds = useTurn(onTimeout, setAuto, fallback, turnClock, visibility)
   const finished = phase === 'finished'
-  const thinking = !finished && gameMode === 'ai' && turn === aiSide
+  const currentLevel = levelFor(state.seats, turn)
+  const thinking = !finished && !!currentLevel
   const active = !finished && !thinking
   const placing = phase === 'placing'
   const multi = players.length > 2
   const color = (p: Player) => colorName(t, p)
   const last = state.lastPlay
-  const lastDir = last?.action.followUp?.dir ?? last?.action.dir
+  const lastStep = last?.action.followUp?.type === 'move' ? last.action.followUp : last?.action
+  const lastDir = lastStep?.followUp?.dir ?? lastStep?.dir
+  const skipped: Player[] = []
+  if (multi && phase === 'playing' && lastDir && last) {
+    for (let i = 1; i < players.length; i++) {
+      const next = players[(players.indexOf(last.side) + i) % players.length]
+      if (next === turn) break
+      skipped.push(next)
+    }
+  }
   const choices = active && selected ? getLegalWallActions(board, selected.x, selected.y) : []
   const breaks = active && selected ? breakDestinations(state, selected) : []
   useEffect(() => {
@@ -89,20 +100,30 @@ export default function Game({
       square: squareName(auto.action.pos),
       direction: autoDir ? wallArrow[autoDir] + ' ' + t('game.wall.' + autoDir) : '',
     })
-  const showTrail = gameMode === 'ai' && !thinking && !selected && state.aiTrail.length > 0
+  // Several AIs can finish the game after the last human move. Keep the final board clear for scoring.
+  const showTrail =
+    gameMode === 'ai' && !(multi && finished) && !thinking && !selected && state.aiTrail.length > 0
   const marks = useMemo(
     () =>
       showTrail ? (
-        <ReplayMarks side={aiSide} key={state.turnId + '-' + replay} trail={state.aiTrail} />
+        <ReplayMarks
+          side={aiSide ?? turn}
+          key={state.turnId + '-' + replay}
+          trail={state.aiTrail}
+        />
       ) : null,
-    [showTrail, aiSide, state.turnId, state.aiTrail, replay],
+    [showTrail, aiSide, turn, state.turnId, state.aiTrail, replay],
   )
   const placement = players.reduce(
     (total, p) => total + (state.stonesPlaced[p] ?? 0),
     multi ? 1 : -3,
   )
   function instruction() {
-    if (thinking) return t('game.thinking')
+    if (thinking)
+      return (
+        (multi ? color(turn) + ' · ' + t('menu.ai.levels.' + currentLevel) + ' · ' : '') +
+        t('game.thinking')
+      )
     if (placing) {
       return placement === players.length + 1
         ? t('game.placeAgain', { color: color(turn) })
@@ -151,7 +172,7 @@ export default function Game({
                 Wall Go · {t('game.phase.' + phase)}
                 {multi && ' · ' + t('multi.players', { count: players.length })}
                 {placing && ' ' + placement + '/' + players.length * 2}
-                {gameMode === 'ai' ? ' · ' + t('menu.ai.levels.' + aiLevel) : ''}
+                {gameMode === 'ai' && !multi ? ' · ' + t('menu.ai.levels.' + aiLevel) : ''}
               </p>
               <h1 className="turn-title font-extrabold" aria-live="polite">
                 {finished ? (
@@ -196,7 +217,15 @@ export default function Game({
                 <span className="rounded-full w-3 h-3" />
                 <span className="text-sm">
                   {color(p)}
-                  {gameMode === 'ai' && aiSide === p ? ' · AI' : ''}
+                  {levelFor(state.seats, p) &&
+                    (multi ? (
+                      <small className="seat-level">
+                        <span className="ai-prefix">AI · </span>
+                        {t('menu.ai.levels.' + levelFor(state.seats, p))}
+                      </small>
+                    ) : (
+                      ' · AI'
+                    ))}
                 </span>
                 {multi &&
                   !placing &&
@@ -232,6 +261,9 @@ export default function Game({
               {selected && active && (
                 <span className="mr-2 inline-block font-mono">{squareName(selected)}</span>
               )}
+              {skipped.length > 0 && (
+                <span>{t('setup.skip', { colors: skipped.map(color).join(' / ') })} · </span>
+              )}
               {instruction()}
             </p>
           )}
@@ -241,8 +273,8 @@ export default function Game({
             [
               t('game.board.last'),
               color(last.side),
-              last.action.breakWall && t('multi.break'),
-              squareName(last.action.pos),
+              (last.action.breakWall || lastStep?.breakWall) && t('multi.break'),
+              squareName(lastStep!.pos),
               lastDir && t('game.board.walls') + ' ' + t('game.wall.' + lastDir),
             ]
               .filter(Boolean)
@@ -272,9 +304,6 @@ export default function Game({
               {t('save.unavailable')}
             </p>
           )}
-          {showTrail && (
-            <ReplayButton trail={state.aiTrail} replay={() => setReplay((n) => n + 1)} />
-          )}
           {finished ? (
             <div className="end-actions flex flex-wrap gap-2">
               <GameButton
@@ -283,7 +312,7 @@ export default function Game({
                   events.restart(state)
                   setConfirm(false)
                   setAuto(undefined)
-                  state.resetGame(match.config.count)
+                  state.resetGame(match.config.count, state.seats)
                 }}
               >
                 {t('game.again')}
@@ -348,6 +377,13 @@ export default function Game({
               )}
             </>
           ) : null}
+          {showTrail && (
+            <ReplayButton
+              showSide={multi}
+              trail={state.aiTrail}
+              replay={() => setReplay((n) => n + 1)}
+            />
+          )}
           {finished && completed && !archived && <p role="status">{t('multi.historyFailure')}</p>}
           <GameButton
             text

@@ -1,3 +1,4 @@
+import { seatsFor } from '@/store/seats'
 import { beforeEach, expect, it } from 'vitest'
 import { useGame } from '@/store'
 import { snapshotFromState } from '@/store/gameState'
@@ -26,19 +27,19 @@ it('replays a legal bend instead of crossing a wall or a stone', () => {
 })
 
 it('remembers the exact side of an in-place wall only after accepting a computer reply', () => {
-  useGame.setState({ ...playing(), humanSide: 'B' })
+  useGame.setState({ ...playing(), seats: seatsFor({ mode: 'ai', side: 'R', level: 'middle' }) })
   const s = useGame.getState()
   const action = { type: 'wall' as const, pos: a, dir: 'right' as const }
   expect(s.play(action, s.turnId - 1)).toBe(false)
   expect(useGame.getState().aiTrail).toEqual([])
   expect(s.play(action, s.turnId)).toBe(true)
-  expect(useGame.getState().aiTrail).toEqual([{ path: [a], wall: 'right' }])
+  expect(useGame.getState().aiTrail).toEqual([{ side: 'R', path: [a], wall: 'right' }])
   expect(snapshotFromState(useGame.getState())).not.toHaveProperty('aiTrail')
 })
 
 it('preserves consecutive placements through undo and redo, clearing on play or reset', () => {
   const s = useGame.getState()
-  s.setHumanSide('R')
+  s.resetGame(2, seatsFor({ mode: 'ai', side: 'B', level: 'middle' }))
   s.placeStone(a)
   for (const pos of [c, { x: 0, y: 2 }]) {
     const current = useGame.getState()

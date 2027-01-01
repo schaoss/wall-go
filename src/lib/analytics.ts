@@ -1,4 +1,5 @@
-import type { AiLevel, GameMode, GameSnapshot, Player } from './types'
+import type { GameMode, GameSnapshot, Player, Seats } from './types'
+import { aiLevel, seatsFor, type MatchConfig } from '@/store/seats'
 
 declare global {
   interface Window {
@@ -51,8 +52,8 @@ export function chooseMode(mode: GameMode) {
   send('mode_select', { mode })
 }
 
-export function cancelSetup(level: AiLevel) {
-  send('setup_cancel', { mode: 'ai', ai_level: level })
+export function cancelSetup() {
+  send('setup_cancel', { mode: 'ai' })
 }
 
 export function tutorialEvent(event: Extract<Event, `tutorial_${string}`>, chapter: string) {
@@ -82,8 +83,12 @@ export class GameEvents {
   private humanTimeouts = 0
   private fallbacks = 0
   private fields: Record<string, string | number>
-  constructor(mode: GameMode, level: AiLevel, side: Player, count = 2) {
-    this.fields = mode === 'ai' ? { mode, ai_level: level, ai_side: side } : { mode }
+  private seats: Seats
+  constructor(config: MatchConfig) {
+    const { mode, level, side, count = 2 } = config
+    this.seats = seatsFor(config)
+    this.fields =
+      mode === 'ai' && level && side ? { mode, ai_level: level, ai_side: side } : { mode }
     if (count > 2) this.fields.player_count = count
   }
   start(saved?: MatchProgress) {
@@ -121,7 +126,7 @@ export class GameEvents {
   }
   played(side: Player, automatic: boolean) {
     if (this.ended) return
-    if (this.fields.ai_side === side) this.aiTurns++
+    if (aiLevel(this.seats, side)) this.aiTurns++
     else if (automatic) this.humanTimeouts++
     else if (!this.humanAction) {
       this.humanAction = true

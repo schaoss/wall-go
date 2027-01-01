@@ -1,11 +1,33 @@
 import { budgets, type AiLevel, type GameSnapshot, type PlayerAction } from '@/lib/types'
 import { legalTurns, applyAction } from '@/utils/rules'
 import { positionScorer, WIN } from './evaluation'
+import { chooseMultiplayer } from './multiplayer'
 
 interface Candidate {
   action: PlayerAction
   state?: GameSnapshot
   score: number
+}
+
+// In small duels the winning first move can rank well outside the beam.
+// Check every legal defense, using the fast terminal scorer at the leaves.
+function shortWin(s: GameSnapshot, actions: PlayerAction[], check: () => void) {
+  const target = s.turn === 'R' ? WIN : -WIN
+  function wins(state: GameSnapshot, remaining: number): boolean {
+    if (state.result) return state.result.winner === s.turn
+    const turns = legalTurns(state)
+    if (!turns.length) return false
+    const score = remaining === 1 ? positionScorer(state) : undefined
+    const test = (turn: PlayerAction) => {
+      check()
+      return score ? score(turn) === target : wins(applyAction(state, turn)!, remaining - 1)
+    }
+    return state.turn === s.turn ? turns.some(test) : turns.every(test)
+  }
+  return actions.find((action) => {
+    check()
+    return wins(applyAction(s, action)!, 2)
+  })
 }
 
 export function choose(
@@ -15,6 +37,7 @@ export function choose(
   limit = budgets[level] * 0.75,
 ) {
   const deadline = performance.now() + limit
+  if (s.players.length > 2) return chooseMultiplayer(s, level, random, deadline)
   const actions = legalTurns(s)
   const pick = (length: number) => Math.floor(random() * length)
   let best: PlayerAction | undefined = actions[pick(actions.length)]
@@ -102,6 +125,14 @@ export function choose(
       return report()
     }
     if (Math.abs(root[0].score) === WIN) return report()
+    if (level === 'hard' && s.phase === 'playing' && actions.length <= 44) {
+      const finish = shortWin(s, actions, check)
+      if (finish) {
+        best = finish
+        depth = 3
+        return report()
+      }
+    }
     const max = s.turn === 'R'
     for (let target = 2; target <= depthLimit; target++) {
       let value = max ? -Infinity : Infinity

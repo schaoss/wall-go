@@ -79,14 +79,23 @@
   color: var(--brand);
   margin-top: 0.3em;
 }
+.seat-symbols [data-player='B'],
+.player-score[data-player='B'] > span:first-child,
+.review-scores [data-player='B']::before,
+.demo-label [data-player='B']::before {
+  border-radius: 2px;
+}
 .seat-symbols [data-player='G'],
-.multiplayer .player-score[data-player='G'] span:first-child {
+.player-score[data-player='G'] > span:first-child,
+.review-scores [data-player='G']::before {
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
   border-radius: 0;
 }
 .seat-symbols [data-player='Y'],
-.multiplayer .player-score[data-player='Y'] span:first-child {
-  border-radius: 2px;
+.player-score[data-player='Y'] > span:first-child,
+.review-scores [data-player='Y']::before {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 .home-links {
   display: flex;

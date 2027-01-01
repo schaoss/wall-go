@@ -274,8 +274,9 @@ test('a slow bundle preserves the first tap, hides noscript text and paints save
   await start.tap()
   await expect(page.locator('#startup')).toBeVisible()
   resume()
-  await expect(page.locator('.options select')).toBeVisible()
+  await expect(page.locator('.options [data-seat=B] .ai-toggle')).toBeVisible()
   await expect(page.locator('#startup')).toHaveCount(0)
+  await page.locator('.options .back').click()
   await expect(page.locator('.demo-position svg')).toBeVisible()
 })
 

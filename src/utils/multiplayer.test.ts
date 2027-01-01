@@ -1,12 +1,69 @@
 import { expect, it } from 'vitest'
-import { BOARD_SIZE, type GameSnapshot, type PlayerAction } from '@/lib/types'
+import {
+  BOARD_SIZE,
+  WallDirArray,
+  type Pos,
+  type GameSnapshot,
+  type PlayerAction,
+} from '@/lib/types'
 import { advanceTurn } from '@/store/actions'
 import { makeInitialState, snapshotFromState } from '@/store/gameState'
 import { seeded } from '@/test/fixtures'
+import { line } from '@/test/positions'
 import { checkGameEnd } from './game'
 import { applyAction, breakDestinations, fallback, legalTurns, select } from './rules'
 import { getTerritoryMap } from './territory'
 import { isWallBetween } from './wall'
+
+// Enumerate the manual controls one square at a time, independently of
+// legalTurns. Different ordinary paths can reach the same final board.
+function manualResults(s: GameSnapshot) {
+  const results = new Set<string>()
+  function walk(state: GameSnapshot, from: Pos) {
+    for (const dir of WallDirArray) {
+      const next = applyAction(state, { type: 'wall', pos: from, dir })
+      if (next) results.add(JSON.stringify(next))
+    }
+    if (state.stepsTaken >= 2) return
+    for (const [dx, dy] of [
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ]) {
+      const pos = { x: from.x + dx, y: from.y + dy }
+      for (const breakWall of [undefined, true] as const) {
+        const step = applyAction(state, { type: 'move', from, pos, breakWall })
+        if (step) walk(step, pos)
+      }
+    }
+  }
+  s.board.forEach((row, y) =>
+    row.forEach((cell, x) => {
+      if (cell.stone === s.turn) walk(s, { x, y })
+    }),
+  )
+  return results
+}
+
+it.each([3, 4] as const)('generates the same %i-player results as manual controls', (count) => {
+  const states = line(158, count)
+  const orders = new Set<string>()
+  for (const s of states.slice(2 * count)) {
+    const actions = legalTurns(s)
+    const outcomes = actions.map((action) => {
+      if (action.followUp?.type === 'move') {
+        orders.add(action.breakWall ? 'first' : 'second')
+        if (action.from?.x === action.followUp.pos.x && action.from.y === action.followUp.pos.y)
+          orders.add('return')
+      }
+      return JSON.stringify(applyAction(s, action))
+    })
+    expect(new Set(outcomes)).toEqual(manualResults(s))
+    expect(legalTurns(s, true).every((a) => a.followUp?.type !== 'move')).toBe(true)
+  }
+  expect(orders).toEqual(new Set(['first', 'second', 'return']))
+})
 
 it.each([3, 4] as const)('places two stones per player in snake order for %i seats', (count) => {
   let state = makeInitialState(count)

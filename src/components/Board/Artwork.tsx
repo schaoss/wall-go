@@ -83,15 +83,26 @@ function Frame({ style }: { style: BoardStyle }) {
   )
 }
 
-// Match each extra player's stone outline to the badge on their walls.
 const shapes = {
+  B: 'M-25 -25H25V25H-25Z',
   G: 'M0 -34L30 20H-30Z',
-  Y: 'M-25 -25H25V25H-25Z',
+  Y: 'M0 -33L33 0L0 33L-33 0Z',
 }
 
 function Stone({ style, player }: { style: BoardStyle; player: Player }) {
   const color = boards[style][player]
-  if (player === 'G' || player === 'Y') {
+  if (style === 'night' && player === 'B')
+    return (
+      <path
+        d={shapes.B}
+        transform="scale(.86)"
+        fill="none"
+        stroke={color}
+        strokeWidth="12"
+        strokeLinejoin="round"
+      />
+    )
+  if (player !== 'R') {
     const gold = style === 'chamber'
     return (
       <g strokeLinejoin="round">
@@ -118,62 +129,31 @@ function Stone({ style, player }: { style: BoardStyle; player: Player }) {
       <>
         <circle r="35" fill={color} stroke="#ccaf74" strokeWidth="2.5" />
         <circle r="28" fill="none" stroke="#edcf93" strokeWidth="1.6" />
-        {player === 'R' ? (
-          <path
-            d="M0 -16L13 0L0 16L-13 0ZM0 -7L6 0L0 7L-6 0Z"
-            stroke="#edcf93"
-            strokeWidth="2.4"
-            fill="none"
-          />
-        ) : (
-          <>
-            <circle r="13" fill="none" stroke="#edcf93" strokeWidth="2.4" />
-            <circle r="5" fill="#edcf93" />
-          </>
-        )}
+        <path
+          d="M0 -16L13 0L0 16L-13 0ZM0 -7L6 0L0 7L-6 0Z"
+          stroke="#edcf93"
+          strokeWidth="2.4"
+          fill="none"
+        />
       </>
     )
-  if (style === 'night' && player === 'B')
-    return <circle r="24" fill="none" stroke={color} strokeWidth="14" />
   return <circle r={style === 'classic' ? 33 : 32} fill={color} />
 }
 
 function Wall({ style, player }: { style: BoardStyle; player: Player }) {
-  return (
-    <>
-      <WallBody style={style} player={player} />
-      {(player === 'G' || player === 'Y') && (
-        <path
-          d={shapes[player]}
-          transform="scale(.28)"
-          fill={boards[style].face}
-          stroke={boards[style][player]}
-          strokeWidth="10"
-          strokeLinejoin="round"
-        />
-      )}
-    </>
-  )
-}
-
-function WallBody({ style, player }: { style: BoardStyle; player: Player }) {
   const color = boards[style][player]
   if (style === 'chamber')
     return (
-      <>
-        <rect
-          x="-43"
-          y="-7"
-          width="86"
-          height="14"
-          rx="2"
-          fill={color}
-          stroke="#ccaf74"
-          strokeWidth="2"
-        />
-        <circle cx="-35" r="2" fill="#edcf93" />
-        <circle cx="35" r="2" fill="#edcf93" />
-      </>
+      <rect
+        x="-43"
+        y="-7"
+        width="86"
+        height="14"
+        rx="2"
+        fill={color}
+        stroke="#ccaf74"
+        strokeWidth="2"
+      />
     )
   if (style === 'night' && player === 'B')
     return <path d="M-46 -5H46M-46 5H46" stroke={color} strokeWidth="5" />

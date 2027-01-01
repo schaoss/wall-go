@@ -21,7 +21,9 @@ export function usePanelHistory(
       if (history.state?.wallGoPanel === panel) return
       history.replaceState(history.state, '', url)
       const modal = document.querySelector('dialog[open]')
-      const menu = document.querySelector<HTMLButtonElement>('header button[aria-expanded=true]')
+      const menu = document.querySelector<HTMLButtonElement>(
+        'header button[aria-expanded=true], .seat-picker button[aria-expanded=true]',
+      )
       if (!closing.current && (modal || menu)) {
         push()
         if (modal) modal.dispatchEvent(new Event('cancel', { cancelable: true }))

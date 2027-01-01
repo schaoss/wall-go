@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { TURN_MS, type AiLevel, type Player, type PlayerAction } from '@/lib/types'
+import { aiLevel } from '@/store/seats'
+import { TURN_MS, type Player, type PlayerAction } from '@/lib/types'
 import { useGame } from '@/store'
 import { snapshotFromState } from '@/store/gameState'
 import { fallback } from '@/utils/rules'
@@ -41,7 +42,6 @@ export class TurnClock {
 export type AutoPlay = { side: Player; action: PlayerAction }
 
 export function useTurn(
-  level: AiLevel,
   onTimeout: () => void,
   notify?: (play: AutoPlay) => void,
   onFallback?: () => void,
@@ -59,13 +59,14 @@ export function useTurn(
       computer.dispose()
       return
     }
+    const level = aiLevel(s.seats, s.turn)
     let timer: ReturnType<typeof setInterval> | undefined
     let cancel: (() => void) | undefined
     const finish = (timedOut: boolean) => {
       const current = useGame.getState()
       if (current.turnId !== turnId) return
       const action = fallback(current)
-      if (action && current.play(action, turnId)) {
+      if (action && current.play(action, turnId, true)) {
         onFallback?.()
         if (timedOut) notify?.({ side: current.turn, action })
       }
@@ -89,9 +90,15 @@ export function useTurn(
       if (pausedMs !== undefined) onVisibility?.(false, pausedMs)
       if (!tick()) return
       timer = setInterval(tick, 250)
-      if (s.humanSide && s.turn !== s.humanSide) {
+      if (level) {
         cancel = computer.request(turnId, snapshotFromState(s), level, ({ action, timedOut }) => {
-          if (useGame.getState().turnId !== turnId) return
+          const current = useGame.getState()
+          if (
+            current.turnId !== turnId ||
+            current.turn !== s.turn ||
+            aiLevel(current.seats, current.turn) !== level
+          )
+            return
           if (timedOut) onTimeout()
           if (!action || !s.play(action, turnId)) finish(!!timedOut)
         })
@@ -109,6 +116,6 @@ export function useTurn(
       clearInterval(timer)
       cancel?.()
     }
-  }, [turnId, level, computer, onTimeout, notify, onFallback, clock, onVisibility])
+  }, [turnId, computer, onTimeout, notify, onFallback, clock, onVisibility])
   return seconds
 }

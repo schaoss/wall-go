@@ -2,19 +2,13 @@ import { languages } from '../../site'
 import LanguageThemeSwitcher from './LanguageThemeSwitcher'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  AI_LEVELS,
-  ALL_PLAYERS,
-  type AiLevel,
-  type GameMode,
-  type AiSide,
-  type PlayerCount,
-} from '@/lib/types'
+import { ALL_PLAYERS } from '@/lib/types'
+import SeatSetup from './SeatSetup'
 import { chooseMode, cancelSetup } from '../../lib/analytics'
 import { readSlot, SAVE_KEY, type MatchConfig, type MatchStart } from '../../store/savedGame'
 import ConfirmDialog from './ConfirmDialog'
 import { usePanelHistory } from '../usePanelHistory'
-import { colorName } from '@/lib/playerNames'
+import { colorName, seatSummary } from '@/lib/playerNames'
 import { boardColors, useBoardStyle } from '@/lib/boardStyles'
 import '@/assets/multi.css'
 import MatchReview from '../MatchReview'
@@ -37,7 +31,6 @@ export default function GameModeMenu({
   const style = useBoardStyle((s) => s.style)
   const [showHistory, setShowHistory] = useState(false)
   const [showAiSelect, setShowAiSelect] = useState(false)
-  const [selectedLevel, setSelectedLevel] = useState<AiLevel>('middle')
   const aiButton = useRef<HTMLButtonElement>(null)
   const secondaryTitle = t('menu.title').split(' · ')[1]
   const [slot, setSlot] = useState(readSlot)
@@ -58,18 +51,17 @@ export default function GameModeMenu({
       window.removeEventListener('pageshow', refresh)
     }
   }, [])
-  function begin(mode: GameMode, level: AiLevel, side: AiSide, count: PlayerCount = 2) {
+  function begin(config: MatchConfig) {
     const current = readSlot()
-    const config = { mode, level, side, ...(count > 2 && { count }) }
-    if (current.saved) {
+    if (current.raw !== null) {
       setSlot(current)
       setPending(config)
     } else start({ config, raw: current.raw })
   }
   function replace() {
     const current = readSlot()
-    if (pending && saved && current.raw === slot.raw) {
-      start({ config: pending, raw: slot.raw, replaced: saved })
+    if (pending && current.raw === slot.raw) {
+      start({ config: pending, raw: slot.raw, replaced: saved ?? undefined })
     } else {
       setSlot(current)
       setPending(undefined)
@@ -93,7 +85,7 @@ export default function GameModeMenu({
     return () => window.removeEventListener('popstate', forward)
   }, [showAiSelect])
   const back = usePanelHistory('setup', showAiSelect, () => {
-    cancelSetup(selectedLevel)
+    cancelSetup()
     setShowAiSelect(false)
     requestAnimationFrame(() => aiButton.current?.focus())
   })
@@ -105,19 +97,23 @@ export default function GameModeMenu({
       tools={<LanguageThemeSwitcher suggestLanguage dark={dark} setDark={setDark} />}
     >
       <main className={'start-grid' + (showAiSelect ? ' choosing' : saved ? ' resuming' : '')}>
-        <section className="intro">
-          <h1>
-            <Wordmark />
-            {secondaryTitle && (
-              <small>
-                <span className="sr-only"> · </span>
-                {secondaryTitle}
-              </small>
-            )}
-          </h1>
-          <p>{t('menu.intro')}</p>
-        </section>
-        <Demo />
+        {!showAiSelect && (
+          <>
+            <section className="intro">
+              <h1>
+                <Wordmark />
+                {secondaryTitle && (
+                  <small>
+                    <span className="sr-only"> · </span>
+                    {secondaryTitle}
+                  </small>
+                )}
+              </h1>
+              <p>{t('menu.intro')}</p>
+            </section>
+            <Demo />
+          </>
+        )}
         {!showAiSelect ? (
           <div className="modes">
             {saved && (
@@ -138,11 +134,13 @@ export default function GameModeMenu({
                 <span>
                   <strong>{t('save.resume')}</strong>
                   <small>
-                    {saved.config.mode === 'ai'
-                      ? 'AI · ' + t('menu.ai.levels.' + saved.config.level)
-                      : saved.config.count
-                        ? t('multi.players', { count: saved.config.count })
-                        : t('menu.mode.pvp')}
+                    {saved.config.seats
+                      ? seatSummary(t, saved.config.seats)
+                      : saved.config.mode === 'ai'
+                        ? 'AI · ' + t('menu.ai.levels.' + saved.config.level)
+                        : saved.config.count
+                          ? t('multi.players', { count: saved.config.count })
+                          : t('menu.mode.pvp')}
                     {' · '}
                     {t('game.turn', {
                       color: colorName(t, saved.position.turn),
@@ -214,7 +212,7 @@ export default function GameModeMenu({
                   className={count === 2 ? 'mode pvp' : 'mode local'}
                   onClick={() => {
                     chooseMode('pvp')
-                    begin('pvp', selectedLevel, 'B', count)
+                    begin({ mode: 'pvp', level: 'middle', side: 'B', ...(count > 2 && { count }) })
                   }}
                 >
                   <span className="seat-symbols" aria-hidden="true">
@@ -270,47 +268,7 @@ export default function GameModeMenu({
             </div>
           </div>
         ) : (
-          <div
-            className="options"
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') back()
-            }}
-          >
-            <label>
-              {t('menu.ai.level')}
-              <select
-                autoFocus
-                value={selectedLevel}
-                onChange={(e) => setSelectedLevel(e.target.value as AiLevel)}
-              >
-                {AI_LEVELS.map((l) => (
-                  <option key={l} value={l}>
-                    {t('menu.ai.levels.' + l)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <fieldset>
-              <legend>{t('menu.ai.select')}</legend>
-              <div className="sides">
-                <button type="button" onClick={() => begin('ai', selectedLevel, 'B')}>
-                  {t('menu.ai.first')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => begin('ai', selectedLevel, Math.random() < 0.5 ? 'B' : 'R')}
-                >
-                  {t('menu.ai.random')}
-                </button>
-                <button type="button" onClick={() => begin('ai', selectedLevel, 'R')}>
-                  {t('menu.ai.second')}
-                </button>
-              </div>
-            </fieldset>
-            <button className="back" type="button" onClick={back}>
-              ← {t('menu.ai.back')}
-            </button>
-          </div>
+          <SeatSetup begin={begin} back={back} />
         )}
       </main>
       {showHistory && <MatchReview onClose={closeHistory} />}

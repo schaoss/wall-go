@@ -1,3 +1,4 @@
+import { seatsFor } from '@/store/seats'
 import { expect, it } from 'vitest'
 import { playing, endgame } from '@/test/fixtures'
 import { createEmptyBoard, makeInitialState } from '@/store/gameState'
@@ -73,7 +74,14 @@ it('permits a corner in two steps but not crossing a wall, stone or boundary', (
 })
 
 it('commits a complete AI action atomically or leaves the original board intact', () => {
-  useGame.setState({ ...useGame.getInitialState(), ...playing(), humanSide: 'B' }, true)
+  useGame.setState(
+    {
+      ...useGame.getInitialState(),
+      ...playing(),
+      seats: seatsFor({ mode: 'ai', side: 'R', level: 'middle' }),
+    },
+    true,
+  )
   const s = useGame.getState()
   const move = { type: 'move' as const, from, pos }
   expect(s.play(move, s.turnId)).toBe(false)

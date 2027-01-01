@@ -1,25 +1,12 @@
-import { BOARD_SIZE as n, type GameSnapshot, type PlayerAction, type WallDir } from '@/lib/types'
+import { BOARD_SIZE as n, type GameSnapshot, type PlayerAction } from '@/lib/types'
 import { applyAction } from '@/utils/rules'
 import type { GameResult } from '@/utils/game'
+import { distanceGrid, edges, size, unreachable } from './distances'
 
-const size = n * n
-const unreachable = size + 1
 export const WIN = 10000
 
 function outcome(result: GameResult) {
   return result.winner === 'R' ? WIN : result.winner === 'B' ? -WIN : 0
-}
-
-const up = 1,
-  down = 2,
-  left = 4,
-  right = 8
-// The bit on this square, the offset to its neighbor and the opposing bit.
-const edges: Record<WallDir, [number, number, number]> = {
-  top: [up, -n, down],
-  bottom: [down, n, up],
-  left: [left, -1, right],
-  right: [right, 1, left],
 }
 
 // Rank siblings on a private copy of the open edges and stone locations.
@@ -28,55 +15,18 @@ const edges: Record<WallDir, [number, number, number]> = {
 export function positionScorer(state: GameSnapshot) {
   const turn = state.turn
   if (state.players.length !== 2 || (turn !== 'R' && turn !== 'B'))
-    throw new Error('AI requires a two-player game')
-  const open = new Uint8Array(size)
+    throw new Error('Duel scoring requires a two-player game')
+  const { open, load, distances } = distanceGrid()
+  load(state.board)
   const stones = { R: [] as number[], B: [] as number[] }
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++) {
       const i = y * n + x
       const c = state.board[y][x]
       if (c.stone === 'R' || c.stone === 'B') stones[c.stone].push(i)
-      if (x && !c.wallLeft) {
-        open[i] |= left
-        open[i - 1] |= right
-      }
-      if (y && !c.wallTop) {
-        open[i] |= up
-        open[i - n] |= down
-      }
     }
   const red = new Uint8Array(size),
-    blue = new Uint8Array(size),
-    queue = new Uint8Array(size)
-  function distances(sources: number[], d: Uint8Array) {
-    d.fill(unreachable)
-    let end = 0
-    for (const i of sources) {
-      d[i] = 0
-      queue[end++] = i
-    }
-    for (let j = 0; j < end; j++) {
-      const i = queue[j],
-        next = d[i] + 1,
-        mask = open[i]
-      if (mask & up && d[i - n] === unreachable) {
-        d[i - n] = next
-        queue[end++] = i - n
-      }
-      if (mask & down && d[i + n] === unreachable) {
-        d[i + n] = next
-        queue[end++] = i + n
-      }
-      if (mask & left && d[i - 1] === unreachable) {
-        d[i - 1] = next
-        queue[end++] = i - 1
-      }
-      if (mask & right && d[i + 1] === unreachable) {
-        d[i + 1] = next
-        queue[end++] = i + 1
-      }
-    }
-  }
+    blue = new Uint8Array(size)
 
   return (action?: PlayerAction) => {
     const own = stones[turn]

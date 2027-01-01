@@ -1,52 +1,40 @@
 import {
   AI_LEVELS,
-  ALL_PLAYERS,
   BOARD_SIZE,
   PLAYER_LIST,
   TURN_MS,
-  WallDirArray,
-  type AiLevel,
-  type AiSide,
-  type GameMode,
   type HistoryFrame,
-  type Player,
-  type PlayerCount,
-  type PlayerAction,
   type Pos,
   type RecordedPlay,
   type State,
+  type Seats,
 } from '@/lib/types'
 import type { MatchProgress } from '@/lib/analytics'
 import { readPreference } from '@/lib/preferences'
-import { legalTurns, select } from '@/utils/rules'
+import { select } from '@/utils/rules'
 import { same } from '@/utils/move'
+import { aiLevel, configFor, seatsFor, type MatchConfig } from './seats'
+import { validPos, validPlay } from './validation'
 import { advanceFrame, history } from './index'
 import { makeInitialState } from './gameState'
+
+export type { MatchConfig } from './seats'
 
 export const SAVE_KEY = 'wallgo.match'
 const RULES = 'classic-2p-v1'
 // Each break reopens one edge, allowing at most one extra complete turn.
 const EDGES = 2 * BOARD_SIZE * (BOARD_SIZE - 1)
 
-export interface MatchConfig {
-  mode: GameMode
-  level: AiLevel
-  side: AiSide // Computer color, ignored in local games.
-  count?: PlayerCount
-}
-
-type Seat = { side: Player; controller: 'human' }
 export type RecordHeader =
   | { version: 1; rules: typeof RULES; config: MatchConfig }
-  | { version: 2; rules: 'local-3p-v1' | 'local-4p-v1'; seats: Seat[] }
+  | { version: 2 | 3; rules: 'local-3p-v1' | 'local-4p-v1'; seats: Seats }
 
-// Keep two-player records readable by the original release, including older open tabs.
 export function recordHeader(config: MatchConfig): RecordHeader {
   if (!config.count || config.count === 2) return { version: 1, rules: RULES, config }
   return {
-    version: 2,
+    version: config.seats ? 3 : 2,
     rules: config.count === 3 ? 'local-3p-v1' : 'local-4p-v1',
-    seats: ALL_PLAYERS.slice(0, config.count).map((side) => ({ side, controller: 'human' })),
+    seats: seatsFor(config),
   }
 }
 
@@ -55,6 +43,7 @@ export function readConfig(data: RecordHeader): MatchConfig | null {
     const c = data.config
     if (
       !c ||
+      c.seats !== undefined ||
       !['ai', 'pvp'].includes(c.mode) ||
       !AI_LEVELS.includes(c.level) ||
       !PLAYER_LIST.includes(c.side) ||
@@ -63,20 +52,12 @@ export function readConfig(data: RecordHeader): MatchConfig | null {
       return null
     return { mode: c.mode, level: c.level, side: c.side }
   }
-  if (data.version !== 2) return null
+  if (data.version !== 2 && data.version !== 3) return null
   const count = data.rules === 'local-3p-v1' ? 3 : data.rules === 'local-4p-v1' ? 4 : null
-  if (
-    !count ||
-    !Array.isArray(data.seats) ||
-    data.seats.length !== count ||
-    !data.seats.every((seat, i) => seat?.side === ALL_PLAYERS[i] && seat.controller === 'human')
-  )
-    return null
-  return { mode: 'pvp', count, level: 'middle', side: 'B' }
-}
-
-export function humanColor(config: MatchConfig): Player | null {
-  return config.mode === 'pvp' ? null : config.side === 'R' ? 'B' : 'R'
+  if (!Array.isArray(data.seats) || data.seats.length !== count) return null
+  const config = configFor(data.seats)
+  if (!config || (data.version === 3) !== !!config.seats) return null
+  return config
 }
 
 type Save = RecordHeader & {
@@ -106,21 +87,6 @@ export function encodeGame(
   } satisfies Save)
 }
 
-function validPos(p: Pos) {
-  return !!p && [p.x, p.y].every((n) => Number.isInteger(n) && n >= 0 && n < BOARD_SIZE)
-}
-
-function validAction(a: PlayerAction, automatic: boolean): boolean {
-  if (!a || !validPos(a.pos)) return false
-  if (a.breakWall !== undefined && (a.type !== 'move' || a.breakWall !== true)) return false
-  if (a.type === 'place') return !a.followUp && !a.dir && !a.from
-  if (a.type === 'wall') return !a.followUp && !!a.dir && WallDirArray.includes(a.dir)
-  if (a.type !== 'move' || !a.from || !validPos(a.from) || a.dir) return false
-  if (!automatic) return a.followUp === undefined
-  const wall = a.followUp
-  return wall?.type === 'wall' && same(wall.pos, a.pos) && validAction(wall, true)
-}
-
 function validProgress(p: MatchProgress) {
   return (
     p &&
@@ -131,37 +97,26 @@ function validProgress(p: MatchProgress) {
   )
 }
 
-function withSelection(frame: HistoryFrame, pos: Pos | undefined, humanSide: Player | null) {
+function withSelection(frame: HistoryFrame, pos: Pos | undefined, seats: Seats) {
   if (frame.stepsTaken) return same(frame.selected, pos) ? frame : null
   if (pos === undefined) return frame
-  if (!validPos(pos) || (humanSide && frame.turn !== humanSide)) return null
+  if (!validPos(pos) || aiLevel(seats, frame.turn)) return null
   const selection = select(frame, pos)
   return selection && { ...frame, ...selection }
 }
 
 // Check every action, including redo, before changing the live store. No board
 // cells, legal moves, Worker IDs or executable store methods come from storage.
-export function replay(plays: RecordedPlay[], humanSide: Player | null, count: PlayerCount = 2) {
+export function replay(plays: RecordedPlay[], config: MatchConfig) {
+  const count = config.count ?? 2
+  const seats = seatsFor(config)
   const maxPlays = count * 2 + 3 * (EDGES + (count > 2 ? count : 0))
-  if (!Array.isArray(plays) || plays.length > maxPlays || (count > 2 && humanSide)) return null
+  if (!Array.isArray(plays) || plays.length > maxPlays) return null
   const frames: HistoryFrame[] = []
   let frame: HistoryFrame = { ...makeInitialState(count), aiTrail: [] }
   for (const play of plays) {
-    if (
-      !play ||
-      play.side !== frame.turn ||
-      typeof play.automatic !== 'boolean' ||
-      !validAction(play.action, play.automatic)
-    )
-      return null
-    const { action } = play
-    const computer = humanSide && humanSide !== frame.turn
-    if (computer && !play.automatic) return null
-    if (!computer && action.type === 'move' && play.automatic) {
-      // A timeout can only cross a wall if no stone can build in place.
-      if (!action.breakWall || !legalTurns(frame, true)[0]?.breakWall) return null
-    }
-    const next = advanceFrame(frame, play, humanSide)
+    if (!validPlay(frame, play, seats)) return null
+    const next = advanceFrame(frame, play, seats)
     if (!next) return null
     frames.push(frame)
     frame = next
@@ -190,13 +145,16 @@ export function decodeGame(raw: string) {
       (runningSince !== undefined && (!Number.isSafeInteger(runningSince) || runningSince < 0))
     )
       return null
-    const humanSide = humanColor(config)
-    const frames = replay(plays, humanSide, config.count)
+    const seats = seatsFor(config)
+    const frames = replay(plays, config)
     if (!frames || frames[frames.length - 1].phase === 'finished') return null
+    // An AI turn is atomic. A pending computer can only be at the tip
+    // of the log, otherwise starting its Worker would discard recorded redo.
+    if (config.seats && cursor < plays.length && aiLevel(seats, frames[cursor].turn)) return null
     // Undo, reselection and redo can change a frame's selected stone independently
     // of the recorded action. Keep these UI choices separate from the replay.
     for (let i = 0; i < frames.length; i++) {
-      const frame = withSelection(frames[i], selections[i] ?? undefined, humanSide)
+      const frame = withSelection(frames[i], selections[i] ?? undefined, seats)
       if (!frame) return null
       frames[i] = frame
     }
@@ -207,9 +165,9 @@ export function decodeGame(raw: string) {
       runningSince,
       position: {
         ...frames[cursor],
-        ...history(frames.slice(0, cursor), frames.slice(cursor + 1), humanSide),
+        ...history(frames.slice(0, cursor), frames.slice(cursor + 1), seats),
         record: plays,
-        humanSide,
+        seats,
         lastPlay: undefined,
       },
     }

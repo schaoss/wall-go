@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { boardColors, boards, useBoardStyle } from '@/lib/boardStyles'
-import { colorName } from '@/lib/playerNames'
+import { aiLevel } from '@/store/seats'
+import { colorName, seatSummary } from '@/lib/playerNames'
 import { AI_LEVELS, ALL_PLAYERS, type HistoryFrame, type Player } from '@/lib/types'
 import {
   clearArchive,
@@ -21,6 +22,7 @@ import Modal from './ui/Modal'
 import '@/assets/review.css'
 
 function matchup(t: TFunction, { config }: ArchivedMatch) {
+  if (config.seats) return seatSummary(t, config.seats)
   return config.mode === 'ai'
     ? t('review.versus', {
         level: t('menu.ai.levels.' + config.level),
@@ -55,7 +57,7 @@ function Scores({ players, result }: { players: Player[]; result: GameResult }) 
 
 function Stats({ games }: { games: ArchivedMatch[] }) {
   const { t, i18n } = useTranslation()
-  const ai = games.filter((game) => game.config.mode === 'ai')
+  const ai = games.filter((game) => game.config.mode === 'ai' && !game.config.seats)
   if (!ai.length) return null
   const percent = new Intl.NumberFormat(i18n.language, { style: 'percent' })
   return (
@@ -210,21 +212,31 @@ function Replay({ game }: { game: ArchivedMatch }) {
   // Human steps are separate actions. An AI move can carry its wall as a follow-up.
   const trace = first && traceAction(frames[index - 1].position.board, first.action)
   for (const { action } of plays.slice(1)) {
-    if (action.type === 'move') trace.path.push(action.pos)
+    if (action.type === 'move') {
+      if (action.breakWall) trace.breakStep = trace.path.length
+      trace.path.push(action.pos)
+    }
     if (action.dir) trace.wall = action.dir
   }
   const path = trace?.path.map(squareName).join(' → ')
+  const level = game.config.seats && first && aiLevel(game.config.seats, first.side)
   const move =
     trace &&
     [
       colorName(t, first.side),
+      level && 'AI ' + t('menu.ai.levels.' + level),
       first.action.type === 'place' ? t('review.place', { square: path }) : path,
-      plays.some((play) => play.action.breakWall) && t('review.break'),
+      trace.breakStep && t('review.break'),
       trace.wall &&
         wallArrow[trace.wall] + ' ' + t('review.wall', { direction: t('game.wall.' + trace.wall) }),
       plays.some(
-        (play) => play.automatic && (game.config.mode !== 'ai' || play.side !== game.config.side),
+        (play) =>
+          play.source === 'timeout' ||
+          (!play.source &&
+            play.automatic &&
+            (game.config.mode !== 'ai' || play.side !== game.config.side)),
       ) && t('review.timeout'),
+      first.source === 'fallback' && t('setup.fallback'),
     ]
       .filter(Boolean)
       .join(' · ')

@@ -227,52 +227,11 @@ a:is(:hover, :focus-visible) .link-label::after {
   color: inherit;
   opacity: 0.92;
 }
-.mode:hover,
-.sides button:hover {
+.mode:hover {
   transform: translateY(-2px);
 }
-.mode:active,
-.sides button:active {
+.mode:active {
   transform: translateY(2px);
-}
-.options label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  justify-content: space-between;
-  font-weight: 700;
-}
-.options select {
-  flex: 1;
-  min-width: 0;
-  padding: 0 8px;
-  border-radius: var(--curve);
-  background: var(--panel);
-  border: 1px solid var(--line);
-}
-.options legend {
-  font-size: 0.95rem;
-  margin-bottom: 10px;
-  color: var(--muted);
-}
-.sides {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.sides button {
-  border-radius: var(--curve);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  font-weight: 650;
-}
-.sides button:first-child {
-  color: var(--red-ink);
-  border-color: var(--red-ink);
-}
-.sides button:last-child {
-  color: var(--blue-ink);
-  border-color: var(--blue-ink);
 }
 .back {
   justify-self: start;

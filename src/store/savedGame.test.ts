@@ -1,3 +1,4 @@
+import { seatsFor } from '@/store/seats'
 import { beforeEach, expect, it } from 'vitest'
 import { GameEvents } from '@/lib/analytics'
 import { placements } from '@/test/fixtures'
@@ -7,8 +8,9 @@ import { decodeGame, encodeGame, replay, SaveSlot, SAVE_KEY, type MatchConfig } 
 
 const local: MatchConfig = { mode: 'pvp', level: 'middle', side: 'B' }
 const ai: MatchConfig = { mode: 'ai', level: 'hard', side: 'B' }
-const progress = new GameEvents('pvp', 'middle', 'B').snapshot()
-const save = (config = local) => encodeGame(useGame.getState(), config, 19250, true, progress)
+const progress = new GameEvents({ mode: 'pvp', level: 'middle', side: 'B' }).snapshot()
+const save = (config: MatchConfig = local) =>
+  encodeGame(useGame.getState(), config, 19250, true, progress)
 
 beforeEach(() => {
   useGame.setState(useGame.getInitialState(), true)
@@ -83,7 +85,7 @@ it('keeps a free selection at the very end of the redo branch', () => {
 
 it('replays automatic double placements, an in-place wall and a combined AI move exactly', () => {
   const s = useGame.getState()
-  s.setHumanSide('R')
+  s.resetGame(2, seatsFor(ai))
   s.placeStone(placements[0])
   for (const pos of placements.slice(1, 3))
     s.play({ type: 'place', pos }, useGame.getState().turnId)
@@ -97,7 +99,7 @@ it('replays automatic double placements, an in-place wall and a combined AI move
   const { position, config } = decodeGame(save(ai))!
   expect(config).toEqual(ai)
   expect(position).toMatchObject({
-    humanSide: 'R',
+    seats: seatsFor({ mode: 'ai', side: 'B', level: 'hard' }),
     board: live.board,
     aiTrail: live.aiTrail,
     turn: 'R',
@@ -121,7 +123,7 @@ it('replays a completed game through the last score but never offers it for resu
   }
   const end = useGame.getState()
   expect(end.result?.finished).toBe(true)
-  const frames = replay(end.record, null)!
+  const frames = replay(end.record, local)!
   expect(frames.at(-1)?.result).toEqual(end.result)
   expect(decodeGame(save())).toBeNull()
 })

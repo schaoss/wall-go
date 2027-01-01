@@ -5,14 +5,21 @@ import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { isDeepStrictEqual } from 'node:util'
 
+const players = process.argv[2] ?? '2'
 const { budgets, samples } = JSON.parse(
-  execFileSync('bun', ['--tsconfig-override', './tsconfig.app.json', 'scripts/samples.ts']),
+  execFileSync('bun', [
+    '--tsconfig-override',
+    './tsconfig.app.json',
+    'scripts/samples.ts',
+    players,
+  ]),
 )
 const file = readdirSync('dist/assets').find((name) => /^AIWorker-.*\.js$/.test(name))
 assert(file, 'Build the site first')
 const browser = await chromium.launch({
   executablePath:
-    !process.env.CI && existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined,
+    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ||
+    (!process.env.CI && existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),
 })
 const server = await preview({ preview: { host: '127.0.0.1', port: 4182 } })
 try {
@@ -53,6 +60,7 @@ try {
     ).length
     const timeouts = results.filter((r) => r.timedOut || r.ms >= budget).length
     console.log({
+      players,
       level,
       samples: ms.length,
       p50: p(0.5),

@@ -4,7 +4,7 @@ import { playing, seeded } from '@/test/fixtures'
 import { applyAction, legalTurns } from '@/utils/rules'
 import { choose } from './search'
 import { evaluate, positionScorer } from './evaluation'
-import type { GameSnapshot, Player } from '@/lib/types'
+import { canForceWin } from '@/test/tactics'
 
 const wins = [2, 5, 9, 10, 11, 12, 13, 14, 16, 20, 23, 24, 31, 33, 38]
 const traps = [1, 3, 4, 6, 7, 8, 15, 17, 18, 19, 21, 22, 25, 26, 27]
@@ -68,15 +68,6 @@ it('keeps the previous Easy, Medium and Hard decisions one tier lower', () => {
   })
 })
 
-// Independent of candidate ranking. Check every legal defense and require
-// an actual win before the horizon, even if the evaluation favors the mover.
-function canForceWin(s: GameSnapshot, side: Player, plies: number): boolean {
-  if (s.result) return s.result.winner === side
-  if (!plies) return false
-  const actions = legalTurns(s)
-  const wins = (a: (typeof actions)[number]) => canForceWin(applyAction(s, a)!, side, plies - 1)
-  return s.turn === side ? actions.some(wins) : actions.every(wins)
-}
 it('Hard finds a five-ply win that the former Hard misses', () => {
   const s = line(79)[49]
   expect(s.turn).toBe('B')
@@ -89,3 +80,19 @@ it('Hard finds a five-ply win that the former Hard misses', () => {
   expect(canForceWin(next, s.turn, 4)).toBe(true)
   expect(canForceWin(applyAction(s, medium.action!)!, s.turn, 4)).toBe(false)
 })
+
+it.each([
+  [1, 50],
+  [17, 41],
+  [28, 41],
+  [36, 42],
+] as const)(
+  'Hard secures a win against every defense in three plies, seed %i at %i',
+  (seed, index) => {
+    const s = line(seed)[index]
+    expect(canForceWin(s, s.turn, 1)).toBe(false)
+    const reply = choose(s, 'hard', seeded(7))
+    expect(reply.timedOut).toBe(false)
+    expect(canForceWin(applyAction(s, reply.action!)!, s.turn, 2)).toBe(true)
+  },
+)

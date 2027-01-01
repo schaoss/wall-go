@@ -1,3 +1,4 @@
+import { seatsFor } from '@/store/seats'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { GameEvents } from '@/lib/analytics'
 import { ALL_PLAYERS } from '@/lib/types'
@@ -13,8 +14,8 @@ import {
   reviewFrames,
 } from './archive'
 
-const local: MatchConfig = { mode: 'pvp', level: 'middle', side: 'B' }
-const progress = new GameEvents('pvp', 'middle', 'B').snapshot()
+const local = { mode: 'pvp', level: 'middle', side: 'B' } as const satisfies MatchConfig
+const progress = new GameEvents({ mode: 'pvp', level: 'middle', side: 'B' }).snapshot()
 const game = useGame.getState
 const save = (config: MatchConfig) => encodeGame(game(), config, 30000, true, progress)
 
@@ -37,7 +38,7 @@ it('loads a Phase 1 AI position without rewriting its header', () => {
   })
   const saved = decodeGame(raw)!
   expect(saved.position.turn).toBe('B')
-  expect(saved.position.humanSide).toBe('R')
+  expect(saved.position.seats).toEqual(seatsFor({ mode: 'ai', level: 'middle', side: 'B' }))
   useGame.setState(saved.position)
   expect(JSON.parse(save(saved.config))).toEqual({ ...JSON.parse(raw), remainingMs: 30000 })
 })

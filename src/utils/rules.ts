@@ -46,8 +46,31 @@ export function select(state: GameSnapshot, pos: Pos) {
   return { selected: pos, legal: available(board, pos, 0) }
 }
 
-// Complete actions include the mandatory wall. Partial moves are only exposed
-// to local input. At timeout a moved piece must finish on its current square.
+// A break changes the graph. Keep the intermediate square even if both
+// routes reach the same destination or the piece returns to its origin.
+function mixedTurns(s: GameSnapshot, from: Pos, actions: PlayerAction[]) {
+  function finish(first: PlayerAction, pos: Pos, board: Cell[][]) {
+    for (const wall of getLegalWallActions(board, pos.x, pos.y)) {
+      const second: PlayerAction = { type: 'move', from: first.pos, pos, followUp: wall }
+      if (!first.breakWall) second.breakWall = true
+      actions.push({ ...first, followUp: second })
+    }
+  }
+  for (const via of adjacentBreaks(s.board, from)) {
+    const first: PlayerAction = { type: 'move', from, pos: via, breakWall: true }
+    const opened = applyAction(s, first)!
+    for (const { pos } of destinations(opened.board, via, 1)) finish(first, pos, opened.board)
+  }
+  for (const { pos: via } of destinations(s.board, from, 1)) {
+    // The vacated origin is across an open edge, so it cannot be a break target.
+    for (const pos of adjacentBreaks(s.board, via)) {
+      finish({ type: 'move', from, pos: via }, pos, removeWall(s.board, via, pos))
+    }
+  }
+}
+
+// Complete moves include the mandatory wall. The timeout policy never
+// takes an optional step and spends a break only when forced to.
 export function legalTurns(s: GameSnapshot, timeout = false): PlayerAction[] {
   const actions: PlayerAction[] = []
   if (s.phase !== 'placing' && s.phase !== 'playing') return actions
@@ -71,6 +94,7 @@ export function legalTurns(s: GameSnapshot, timeout = false): PlayerAction[] {
         }
       }
       if (timeout) return
+      if (mayBreak && !s.stepsTaken) mixedTurns(s, from, actions)
       for (const { pos } of destinations(s.board, from, 2 - s.stepsTaken)) {
         for (const followUp of getLegalWallActions(s.board, pos.x, pos.y)) {
           actions.push({ type: 'move', from, pos, followUp })
@@ -144,6 +168,16 @@ export function applyAction(s: GameSnapshot, a: PlayerAction): GameSnapshot | nu
       legal: followUp ? new Set<string>() : available(moved, pos, steps),
     }
     if (!followUp) return next
+    if (followUp.type === 'move') {
+      if (
+        steps !== 1 ||
+        !same(followUp.from, pos) ||
+        !!a.breakWall === !!followUp.breakWall ||
+        followUp.followUp?.type !== 'wall'
+      )
+        return null
+      return applyAction(next, followUp)
+    }
     return followUp.type === 'wall' && same(followUp.pos, pos) ? applyAction(next, followUp) : null
   }
   if (

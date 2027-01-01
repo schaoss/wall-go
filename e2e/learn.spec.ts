@@ -147,7 +147,7 @@ test('replay both blue placements without restarting the clock or the worker', a
   let workers = 0
   page.on('worker', () => workers++)
   await page.getByRole('button', { name: /vs AI/ }).click()
-  await page.getByRole('button', { name: 'First', exact: true }).click()
+  await page.getByRole('button', { name: 'Start game', exact: true }).click()
   await page.getByTestId('cell-0-0').locator('button').click()
   const trace = page.getByTestId('ai-trace')
   const replay = page.getByTestId('replay')

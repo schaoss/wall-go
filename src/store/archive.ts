@@ -1,13 +1,6 @@
 import type { HistoryFrame, RecordedPlay } from '@/lib/types'
 import type { GameResult } from '@/utils/game'
-import {
-  humanColor,
-  readConfig,
-  recordHeader,
-  replay,
-  type MatchConfig,
-  type RecordHeader,
-} from './savedGame'
+import { readConfig, recordHeader, replay, type MatchConfig, type RecordHeader } from './savedGame'
 
 export const HISTORY_KEY = 'wallgo.history'
 const LIMIT = 50
@@ -48,7 +41,7 @@ export function readArchive(): ArchivedMatch[] {
       )
         continue
       // Never trust a stored score. Rebuild it with the original rules.
-      const frames = replay(plays, humanColor(config), config.count)
+      const frames = replay(plays, config)
       const result = frames?.[frames.length - 1].result
       if (result?.finished) matches.push({ id, finishedAt, plays, config, result })
     }
@@ -92,7 +85,7 @@ export function clearArchive() {
 // A setup placement is a turn. During play, group movement with the wall,
 // even when the following turn belongs to the same player after a skip.
 export function reviewFrames({ plays, config }: ArchivedMatch) {
-  const frames = replay(plays, humanColor(config), config.count)
+  const frames = replay(plays, config)
   if (!frames) return []
   const turns: { position: HistoryFrame; plays: RecordedPlay[] }[] = [
     { position: frames[0], plays: [] },

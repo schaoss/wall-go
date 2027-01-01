@@ -6,9 +6,7 @@ import { encodeGame, SaveSlot, SAVE_KEY, type MatchStart } from '@/store/savedGa
 import { TurnClock } from './useTurn'
 
 export function useSavedMatch({ config, raw, saved, replaced }: MatchStart) {
-  const [events] = useState(
-    () => new GameEvents(config.mode, config.level, config.side, config.count),
-  )
+  const [events] = useState(() => new GameEvents(config))
   const [completed, setCompleted] = useState<ArchivedMatch>()
   const [archived, setArchived] = useState(false)
   const [slot] = useState(() => new SaveSlot(raw))
@@ -33,8 +31,7 @@ export function useSavedMatch({ config, raw, saved, replaced }: MatchStart) {
       )
       if (ok && previous.current) {
         const old = previous.current
-        const { mode, level, side } = old.config
-        new GameEvents(mode, level, side, old.config.count).discard(old.progress, old.position)
+        new GameEvents(old.config).discard(old.progress, old.position)
         previous.current = undefined
       }
       if (!ok && slot.isStale()) events.detach()

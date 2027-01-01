@@ -464,7 +464,7 @@ h3,
   .options-grid button,
   .learn,
   .language-list a,
-  .sides button,
+  .seat-setup button,
   .lesson-links button {
     transition:
       background-color 0.16s,
@@ -515,7 +515,7 @@ h3,
       .lesson-answers button,
       .learn,
       .language-list a,
-      .sides button,
+      .seat-setup button,
       .lesson-links button,
       .player-score,
       .lesson-progress span

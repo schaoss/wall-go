@@ -11,7 +11,7 @@ Wall Go is a free territory game on a 7×7 board. Play against the computer or s
 ## Your first game
 
 - **Guided tutorial** lets you try moves without a timer. Seal a four-square corner, count the points, then watch five turns unfold before you play the final wall. You can retry a move, go back or skip the playback. Reopen an unfinished lesson in the same tab to resume at the last step.
-- **Play vs AI** offers four difficulty levels. Go first as Red, go second as Blue or let the game pick your side.
+- **Play vs AI** opens the seat picker. Use − and + for 2–4 players. Choose Human or tap AI on each row to set that seat’s difficulty. Keep at least one human. In a duel, swap sides or start with random sides.
 - **2 Players** starts a local match. Pass the device after each turn, except when Blue places twice in a row during setup.
 - **3 or 4 players** start on an empty board. Each person places two stones in a snake draft and can break one wall per game.
 - **Continue game** appears when this browser has an unfinished match. The game saves automatically. Use **Menu → Save & exit** to take a break, or **Discard game** to clear the save. Starting a different match asks before replacing it.
@@ -45,9 +45,10 @@ The [WallZero rules overview](https://arxiv.org/html/2606.17847v1#S2.SS1) descri
 
 ### Reading the board
 
+- Red uses a circle, Blue a square, Green a triangle and Yellow a diamond. The same symbols mark scores and the placement order. Walls use plain colored lines.
 - Tap a destination marker to move, then tap a short line beside your stone or use a direction button to build. To build in place, choose a wall immediately.
 - **Keyboard** users can navigate all 49 squares with the arrow keys. Press Enter or Space to place, select or move. Before moving, press Escape to deselect. Tab to the direction buttons to build. Square labels include walls on either side and territory ownership.
-- **Replay AI** shows the computer's last response, including consecutive placements. Before moving, tap your selected stone again to deselect it and bring replay back. The clock keeps running during replay and while the rules or exit dialog is open.
+- **Replay AI** shows computer turns since the last human action, including consecutive placements and wall breaks. Before moving, tap your selected stone again to deselect it and bring replay back. The clock keeps running during replay and while the rules or exit dialog is open.
 - **Undo** and **Redo** are available until the final score. Undoing a step within the same turn preserves the remaining time. Against the computer, undo returns you to a human decision.
 - The grid icon previews **Classic**, **The Chamber**, **Ink on Paper** and **Night Play**. The home screen and illustrated rules share the same controls. Your browser remembers the board style and light or dark mode separately. Reduced motion skips theme transitions and starts the demo paused.
 
@@ -63,14 +64,18 @@ One unfinished game stays in this browser profile, including its moves, remainin
 
 ## How the AI plays
 
+The two-player menu offers these levels.
+
 | Level | Decision |
 | --- | --- |
 | Beginner | Scores four randomly sampled legal turns and picks the best. |
 | Easy | Scores every legal turn and picks at random among the top eight that score within three points of the best. |
 | Medium (default) | Considers up to eight first choices and searches up to three turns ahead. |
-| Hard | Considers up to ten first choices and searches up to five turns ahead. |
+| Hard | Checks for forced wins in three turns on small positions, then searches up to ten first choices and five turns ahead. |
 
 A turn in the search is one placement or a player's move and wall together. The depth includes the opponent's replies. Medium and Hard use iterative deepening with alpha-beta pruning. The [search](src/ai/search.ts) runs in a [Web Worker](src/agents/Computer.ts) so the board stays responsive.
+
+The [multiplayer engine](src/ai/multiplayer.ts) supports all four levels for three or four seats. It scores each seat independently and considers breaking a wall before or after a step. See the [seat picker and search design](docs/multiplayer-ai.md) and [mixed-game records](docs/saved-games.md#record-version-3).
 
 ## Development
 
@@ -105,7 +110,11 @@ bun run build
 bun run bench:ai
 bun run bench:positions
 bun run bench:matches 100
+bun run bench:tactics
+bun run bench:multiplayer 36
 ```
+
+Pass `3` or `4` to `bench:ai` and `bench:positions` for multiplayer. For a locally installed Chromium browser, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` when running `bench:ai`. The multiplayer match benchmark takes a number of opening pairs and an optional upper level, for example `bun run bench:multiplayer 36 hard`.
 
 See [quality checks and measurements](docs/quality.md) for test positions, time budgets, match results and analytics events.
 

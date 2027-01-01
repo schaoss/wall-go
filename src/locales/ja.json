@@ -1,7 +1,7 @@
 {
   "multi": {
     "note": "3・4人戦は1人2個。壁を壊せるのは1局に1回です。",
-    "duelNote": "2人戦とAI戦は各自4個で、壁は壊せません。",
+    "duelNote": "2人戦は各自4個で、壁は壊せません。",
     "house": "Wall Go 独自ルール",
     "green": "緑",
     "yellow": "黄",
@@ -17,6 +17,23 @@
     "breakLabel": "壁を壊して{{direction}}の {{square}} へ移動。1歩消費、1局に1回のみ。",
     "spent": "壁はすでに壊しました",
     "keyboard": "矢印キーでマスを移動、Enter で操作、Tab で壁を作るか壊す方向を選択します。石を動かす前は Esc で選択解除。"
+  },
+  "setup": {
+    "title": "対局設定",
+    "count": "プレイヤー数",
+    "less": "人数を減らす",
+    "more": "人数を増やす",
+    "seat": "席",
+    "type": "プレイヤーと AI の強さ",
+    "human": "人間",
+    "summary": "人間 {{humans}} 人 · AI {{bots}} 人",
+    "atLeastOne": "人間を1人以上選んでください",
+    "order": "石を置く順番",
+    "start": "対局開始",
+    "swap": "先後を入れ替え",
+    "random": "先後ランダムで開始",
+    "fallback": "AI の自動手",
+    "skip": "手がないためスキップ · {{colors}}"
   },
   "save": {
     "resume": "対局を再開",
@@ -38,7 +55,7 @@
       "pvp": "2人対戦",
       "pvpHint": "1台の端末を交代で使う",
       "ai": "AIと対戦",
-      "aiHint": "4段階の難易度"
+      "aiHint": "2〜4人・AI ごとに強さを設定"
     },
     "rule": "ルールを見る",
     "ai": {

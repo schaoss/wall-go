@@ -1,3 +1,4 @@
+import { seatsFor } from '@/store/seats'
 import { act, renderHook } from '@testing-library/react'
 import { useGame } from './index'
 import { PLAYER_LIST, type Pos } from '@/lib/types'
@@ -217,7 +218,7 @@ describe('Game Store', () => {
   it('undo 時應跳過 AI 回合', () => {
     const { result } = renderHook(() => useGame())
     act(() => {
-      result.current.setHumanSide('R')
+      result.current.resetGame(2, seatsFor({ mode: 'ai', side: 'B', level: 'middle' }))
     })
     act(() => {
       result.current.placeStone({ x: 0, y: 0 })

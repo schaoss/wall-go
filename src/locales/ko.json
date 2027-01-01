@@ -1,7 +1,7 @@
 {
   "multi": {
     "note": "3·4인전은 1인당 돌 2개, 벽 부수기 1회입니다.",
-    "duelNote": "2인전과 AI 대전에서는 각자 돌 4개를 쓰며 벽을 부술 수 없습니다.",
+    "duelNote": "2인전에서는 각자 돌 4개를 쓰며 벽을 부술 수 없습니다.",
     "house": "Wall Go 자체 규칙",
     "green": "초록",
     "yellow": "노랑",
@@ -17,6 +17,23 @@
     "breakLabel": "벽 부수기, {{direction}} {{square}} 칸으로 이동. 한 걸음 소모, 한 판에 한 번.",
     "spent": "벽 부수기 사용 완료",
     "keyboard": "방향키로 탐색하고 Enter로 선택하세요. Tab으로 벽을 세우거나 부술 방향을 고르고 이동 전에는 Esc로 선택을 취소합니다."
+  },
+  "setup": {
+    "title": "새 게임",
+    "count": "플레이어 수",
+    "less": "인원 줄이기",
+    "more": "인원 늘리기",
+    "seat": "자리",
+    "type": "플레이어 및 AI 난이도",
+    "human": "사람",
+    "summary": "사람 {{humans}}명 · AI {{bots}}명",
+    "atLeastOne": "사람이 한 명 이상 필요합니다",
+    "order": "돌 놓는 순서",
+    "start": "게임 시작",
+    "swap": "자리 바꾸기",
+    "random": "무작위 순서로 시작",
+    "fallback": "AI 자동 진행",
+    "skip": "이동할 수 없어 건너뜀 · {{colors}}"
   },
   "save": {
     "resume": "이어서 두기",
@@ -38,7 +55,7 @@
       "pvp": "2인 대전",
       "pvpHint": "한 기기에서 번갈아 플레이",
       "ai": "AI 대전",
-      "aiHint": "네 가지 난이도"
+      "aiHint": "2–4인 · AI별 난이도 설정"
     },
     "rule": "게임 규칙",
     "ai": {

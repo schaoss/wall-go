@@ -41,7 +41,7 @@ The [roadmap](roadmap.md) separates resuming a live match from browsing complete
 
 ## Record version 2
 
-Phase 1 reads two-player v1 saves only. Phase 2 continues reading and writing that format for local duels and AI. Three or four players use v2 in the same active slot. This example replaces the v1 header through `config`. The fields starting at `plays` are unchanged.
+Phase 1 reads two-player v1 saves only. Phase 2 continues reading and writing that format for local duels and AI. Three or four human players use v2 in the same active slot. This example replaces the v1 header through `config`. The fields starting at `plays` are unchanged.
 
 ```json
 {
@@ -63,6 +63,29 @@ Phase 1 reads two-player v1 saves only. Phase 2 continues reading and writing th
 
 Phase 1 cannot resume v2. Close older tabs before changing versions. A new game in an older build can replace an unrecognized save.
 
+## Record version 3
+
+Mixed three- and four-player matches share the active slot and the v2 rules IDs. Only the controller contract changes. Keep writing v1 for duels and v2 for three or four humans. Both old formats remain readable.
+
+```json
+{
+  "version": 3,
+  "rules": "local-4p-v1",
+  "seats": [
+    { "side": "R", "controller": "human" },
+    { "side": "B", "controller": "ai", "level": "hard" },
+    { "side": "G", "controller": "ai", "level": "beginner" },
+    { "side": "Y", "controller": "ai", "level": "hard" }
+  ]
+}
+```
+
+- [Validate seats](../src/store/seats.ts) in rules order. Require at least one human and one computer for v3. Only computers have a level. Rematches, reloads and reviews use the resolved assignments saved at Start.
+- Each v3 play has a `source`. Use `manual` for a human action, `timeout` for a human deadline, `ai` for a computer reply and `fallback` for a substitute on a computer turn. Only manual actions have `automatic: false`. [Validate the source and plan](../src/store/validation.ts) against the acting seat on every turn.
+- One computer turn is one log entry. A mixed move nests a second move under `followUp`, then a final wall. Each move records the same stone's previous and next square. Exactly one consumes the break. Invalid steps, missing walls, impossible break credits and malformed redo fail before any state is restored.
+- A human may save a partial move. Undo crosses consecutive computers to the previous human action. Redo restores the recorded decisions. A pending computer decision can appear only at the end of the log. On resume it runs at that seat's level. The archive uses these same records and groups actions at turn boundaries.
+- Keep v3 reading enabled when rolling back new starts. Old tabs cannot resume mixed records. An unknown or unreadable slot now requires confirmation before replacement. Test with [mixed fixtures](../src/store/mixed.test.ts) and [browser journeys](../e2e/seats.spec.ts).
+
 ## Rebuild the position
 
 1. Bound the input size and verify the format, configuration, cursor, timer and counters. Reject unknown versions and illegal actions anywhere in the record, including the redo suffix.
@@ -74,7 +97,7 @@ Phase 1 cannot resume v2. Close older tabs before changing versions. A new game 
 
 On completion clear the active slot and prepend the accepted line to `wallgo.history`. Each record contains its original header, `plays`, a local deletion ID and `finishedAt` in Unix milliseconds. The [archive](../src/store/archive.ts) keeps at most 50 entries. It reconstructs scores and territory by replay and skips invalid or incomplete matches. It never runs the AI or uses the live store to seek. With storage unavailable the current result can still be reviewed before leaving.
 
-The AI statistics count retained games by level from the human perspective. A loss or draw ends a win streak. Removing a game updates the statistics. Clearing history leaves `wallgo.match` and settings intact. No log, local identifier or exported board is sent to analytics.
+The AI statistics count retained duels by level from the human perspective. Mixed matches appear in history with each seat and difficulty and stay outside duel win streaks. A loss or draw ends a win streak. Removing a game updates the statistics. Clearing history leaves `wallgo.match` and settings intact. No log, local identifier or exported board is sent to analytics.
 
 ## Interruption and recovery
 

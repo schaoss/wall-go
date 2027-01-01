@@ -19,6 +19,8 @@
     "check": "bun run lint && vitest run && bun run build && bun run test:e2e",
     "bench:ai": "node scripts/browser.mjs",
     "bench:matches": "bun --tsconfig-override ./tsconfig.app.json scripts/matches.ts",
+    "bench:multiplayer": "bun --tsconfig-override ./tsconfig.app.json scripts/multiplayer.ts",
+    "bench:tactics": "bun --tsconfig-override ./tsconfig.app.json scripts/tactics.ts",
     "bench:positions": "bun --tsconfig-override ./tsconfig.app.json scripts/positions.ts"
   },
   "dependencies": {

@@ -1,7 +1,7 @@
 {
   "multi": {
     "note": "3 o 4 jugadores · 2 fichas y 1 muro para romper por persona",
-    "duelNote": "En partidas de dos o contra la IA, cada lado tiene 4 fichas y los muros son permanentes.",
+    "duelNote": "En partidas de dos, cada lado tiene 4 fichas y los muros son permanentes.",
     "house": "Variante de Wall Go",
     "green": "Verde",
     "yellow": "Amarillo",
@@ -17,6 +17,23 @@
     "breakLabel": "Romper muro y avanzar a {{square}} ({{direction}}). Cuesta un paso, una vez por partida.",
     "spent": "Ya rompiste un muro",
     "keyboard": "Usa las flechas para explorar, Enter para jugar y Tab para construir o romper un muro. Esc anula la selección antes de moverte."
+  },
+  "setup": {
+    "title": "Nueva partida",
+    "count": "Jugadores",
+    "less": "Menos jugadores",
+    "more": "Más jugadores",
+    "seat": "Puesto",
+    "type": "Jugador y nivel de IA",
+    "human": "Humano",
+    "summary": "Humanos × {{humans}} · IA × {{bots}}",
+    "atLeastOne": "Se necesita al menos una persona",
+    "order": "Orden de colocación",
+    "start": "Empezar",
+    "swap": "Cambiar lados",
+    "random": "Empezar al azar",
+    "fallback": "Jugada automática de la IA",
+    "skip": "Sin jugada posible para {{colors}}"
   },
   "save": {
     "resume": "Continuar partida",
@@ -38,7 +55,7 @@
       "pvp": "2 jugadores",
       "pvpHint": "En el mismo dispositivo",
       "ai": "Jugar contra la IA",
-      "aiHint": "Cuatro niveles de dificultad"
+      "aiHint": "2–4 jugadores · Ajusta el nivel de cada IA"
     },
     "rule": "Reglas del Juego",
     "ai": {

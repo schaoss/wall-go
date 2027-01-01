@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { colorName } from '@/lib/playerNames'
 import type { Player, Pos, WallDir } from '@/lib/types'
 import { wallArrow, type AiTrace } from '@/utils/aiTrace'
 import { squareName } from '@/utils/region'
@@ -21,13 +22,29 @@ export function ReplayMarks({ trail, side }: { trail: AiTrace[]; side: Player })
       viewBox="0 0 700 700"
       aria-hidden="true"
     >
-      {trail.map(({ path, wall }, i) => {
+      {trail.map(({ path, wall, side: actor, breakStep }, i) => {
         const to = path[path.length - 1]
-        const wait = i * 850
+        const wait = i * Math.min(850, 2800 / trail.length)
         const landing = wait + (path.length - 1) * 210
         const points = path.map(center).join(' ')
         return (
-          <g key={i}>
+          <g key={i} data-player={actor ?? side}>
+            {breakStep && (
+              <g
+                className="trace-land"
+                style={{ animationDelay: wait + breakStep * 210 + 'ms' }}
+                transform={
+                  'translate(' +
+                  (path[breakStep - 1].x + path[breakStep].x + 1) * 50 +
+                  ',' +
+                  (path[breakStep - 1].y + path[breakStep].y + 1) * 50 +
+                  ')'
+                }
+              >
+                <path d="M-10 -10L10 10M-10 10L10 -10" stroke="#fff8dc" strokeWidth={12} />
+                <path d="M-10 -10L10 10M-10 10L10 -10" stroke="currentColor" strokeWidth={6} />
+              </g>
+            )}
             {path.length > 1 && (
               <g className="trace-move" style={{ animationDelay: wait + 'ms' }}>
                 <polyline points={points} stroke="#fff8dc" strokeWidth="15" pathLength="1" />
@@ -61,11 +78,23 @@ export function ReplayMarks({ trail, side }: { trail: AiTrace[]; side: Player })
   )
 }
 
-export function ReplayButton({ trail, replay }: { trail: AiTrace[]; replay: () => void }) {
+export function ReplayButton({
+  trail,
+  replay,
+  showSide = false,
+}: {
+  trail: AiTrace[]
+  replay: () => void
+  showSide?: boolean
+}) {
   const { t } = useTranslation()
   const label = trail
-    .map(({ path, wall }) => {
-      const cells = path.map(squareName).join(' → ')
+    .map(({ path, wall, side, breakStep }) => {
+      const cells =
+        (side && showSide ? colorName(t, side) + ' ' : '') +
+        path
+          .map((p, i) => (breakStep === i ? t('multi.break') + ' ' : '') + squareName(p))
+          .join(' → ')
       return wall ? cells + ' ' + wallArrow[wall] + ' ' + t('game.wall.' + wall) : cells
     })
     .join(' · ')

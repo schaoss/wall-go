@@ -20,6 +20,10 @@ export type GameMode = 'pvp' | 'ai'
 export type AiSide = 'R' | 'B'
 export const AI_LEVELS = ['beginner', 'easy', 'middle', 'hard'] as const
 export type AiLevel = (typeof AI_LEVELS)[number]
+export type Seat =
+  | { side: Player; controller: 'human' }
+  | { side: Player; controller: 'ai'; level: AiLevel }
+export type Seats = readonly Seat[]
 export const budgets = { beginner: 500, easy: 1000, middle: 2000, hard: 3500 } satisfies Record<
   AiLevel,
   number
@@ -36,7 +40,7 @@ export interface PlayerAction {
   pos: Pos // target position (move: to, wall: wall position, place: placement)
   dir?: WallDir
   breakWall?: boolean // move one step across a wall and remove it
-  followUp?: PlayerAction // if present, means auto-build wall after move
+  followUp?: PlayerAction // A complete move ends with a wall. Mixed break paths include both steps.
 }
 
 export interface GameSnapshot {
@@ -63,6 +67,7 @@ export interface RecordedPlay {
   side: Player
   action: PlayerAction
   automatic: boolean
+  source?: 'manual' | 'ai' | 'timeout' | 'fallback' // Required in v3.
 }
 
 export interface State extends HistoryFrame {
@@ -73,16 +78,15 @@ export interface State extends HistoryFrame {
   selectStone: (pos: Pos) => void
   moveTo: (to: Pos) => void
   buildWall: (pos: Pos, dir: WallDir) => void
-  resetGame: (count?: PlayerCount) => void
+  resetGame: (count?: PlayerCount, seats?: Seats) => void
   undo: () => void
   redo: () => void
   canUndo: boolean
   canRedo: boolean
   setPhase: (phase: Phase) => void
   turnId: number
-  play: (action: PlayerAction, expectedTurn?: number) => boolean
+  play: (action: PlayerAction, expectedTurn?: number, fallback?: boolean) => boolean
   _history: HistoryFrame[]
   _future: HistoryFrame[]
-  humanSide: Player | null
-  setHumanSide: (side: Player | null) => void
+  seats: Seats
 }

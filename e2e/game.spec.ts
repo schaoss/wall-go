@@ -59,16 +59,21 @@ test('all four Spanish wall choices fit on a small phone in both orientations', 
 test('AI plays first on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByRole('button', { name: /vs AI/ }).click()
-  const levels = page.getByRole('combobox')
-  await expect(levels.locator('option')).toHaveText([
+  const levels = page.locator('[data-seat=B] .ai-toggle')
+  await expect(levels).toContainText('🐵 Medium')
+  await levels.click()
+  await expect(page.getByRole('menuitemradio')).toHaveText([
     '🌱 Beginner',
     '🌿 Easy',
-    '🐵 Medium',
+    '🐵 Medium✓',
     '👾 Hard',
   ])
-  await expect(levels).toHaveValue('middle')
-  await levels.selectOption('beginner')
-  await page.getByRole('button', { name: /Second/ }).click()
+  await expect(page.locator('[data-level=middle]')).toHaveAttribute('aria-checked', 'true')
+  await page.locator('[data-level=beginner]').click()
+  await expect(levels).toContainText('Beginner')
+  await page.getByRole('button', { name: 'Swap seats' }).click()
+  await expect(page.locator('[data-seat=R] .ai-toggle')).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Start game' }).click()
   await expect(page.locator('.status')).toContainText('Beginner')
   await expect(page.locator('[data-cell-x] button.rounded-full')).toHaveCount(5)
 })
@@ -154,8 +159,11 @@ test('a real worker plays a full turn, survives undo/redo and releases the board
   const workers: string[] = []
   page.on('worker', (worker) => workers.push(worker.url()))
   await page.getByRole('button', { name: /vs AI/ }).click()
-  await page.getByRole('combobox').selectOption('hard')
-  await page.getByRole('button', { name: /Second/ }).click()
+  await page.locator('[data-seat=B] .ai-toggle').click()
+  await page.getByRole('menuitemradio', { name: /Hard/ }).click()
+  await page.getByRole('button', { name: 'Swap seats' }).click()
+  await expect(page.locator('[data-seat=R] .ai-toggle')).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'Start game' }).click()
   for (let i = 0; i < 2; i++)
     await page
       .getByRole('button', { name: /Place a stone/ })
